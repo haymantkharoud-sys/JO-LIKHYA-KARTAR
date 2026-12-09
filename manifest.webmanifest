@@ -1,0 +1,17 @@
+{
+ "name": "Jo Likhya Kartar",
+ "short_name": "Kartar",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#F7F6F2",
+ "theme_color": "#F7F6F2",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

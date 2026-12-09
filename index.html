@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kartar">
+<meta name="theme-color" content="#F7F6F2">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Jo Likhya Kartar</title>
+<style>
+/* =====================================================================
+   Jo Likhya Kartar — visual language
+   Paper, graphite and parchment. Hairlines instead of boxes.
+   Serif for names and moments, sans for work, tabular figures for data.
+   ===================================================================== */
+:root,[data-theme=light]{
+  --bg:#F7F6F2;--surface:#FFFFFF;--raise:#FFFFFF;--ink:#1D1C1A;--ink2:#3A3833;--muted:#7A766E;
+  --hair:rgba(29,28,26,.085);--hair2:rgba(29,28,26,.16);--fill:rgba(29,28,26,.05);--fill2:rgba(29,28,26,.08);
+  --accent:#2F5D8A;--on-accent:#FFFFFF;--ben:#3E7A55;--mal:#B0482F;
+  --chart:rgba(29,28,26,.24);--glass:rgba(247,246,242,.78);
+  --shadow:0 18px 50px rgba(40,32,20,.14),0 2px 6px rgba(40,32,20,.06);--shadow-s:0 1px 2px rgba(40,32,20,.08),0 0 0 .5px rgba(40,32,20,.08)}
+[data-theme=dark]{
+  --bg:#151514;--surface:#1D1D1B;--raise:#232321;--ink:#EEECE7;--ink2:#D2CFC8;--muted:#9A968D;
+  --hair:rgba(255,255,255,.075);--hair2:rgba(255,255,255,.14);--fill:rgba(255,255,255,.055);--fill2:rgba(255,255,255,.09);
+  --accent:#8FB4DD;--on-accent:#0F1B28;--ben:#88C39D;--mal:#E58E76;
+  --chart:rgba(238,236,231,.22);--glass:rgba(21,21,20,.78);
+  --shadow:0 24px 60px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.3);--shadow-s:0 1px 2px rgba(0,0,0,.4),0 0 0 .5px rgba(255,255,255,.06)}
+[data-theme=sand]{
+  --bg:#EFE9DD;--surface:#F8F4EA;--raise:#FBF8F1;--ink:#2B261E;--ink2:#463E31;--muted:#857A66;
+  --hair:rgba(70,50,20,.11);--hair2:rgba(70,50,20,.19);--fill:rgba(90,65,25,.065);--fill2:rgba(90,65,25,.1);
+  --accent:#8B5A2B;--on-accent:#FFFFFF;--ben:#4C7A4D;--mal:#A9432E;
+  --chart:rgba(60,45,20,.27);--glass:rgba(239,233,221,.8);
+  --shadow:0 18px 50px rgba(70,50,15,.18),0 2px 6px rgba(70,50,15,.07);--shadow-s:0 1px 2px rgba(70,50,15,.1),0 0 0 .5px rgba(70,50,15,.1)}
+:root{--serif:"New York",ui-serif,"Iowan Old Style","Palatino",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --rail:76px;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);letter-spacing:-.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{transition:background .25s}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+::selection{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+.num,td,.dt{font-variant-numeric:tabular-nums}
+.sc{font-size:10.5px;letter-spacing:.085em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.mut{color:var(--muted)}.b{color:var(--ben)}.m{color:var(--mal)}.hidden{display:none!important}
+
+/* ---------- controls ---------- */
+button{cursor:pointer;border:0;background:none;border-radius:8px;transition:background .15s,color .15s,box-shadow .15s,transform .12s}
+.btn{height:32px;padding:0 13px;background:var(--fill);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:hover{background:var(--fill2)}.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--on-accent)}.btn.primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+.btn.danger{background:var(--mal);color:#fff}
+.btn.on{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+.ib{width:32px;height:32px;display:inline-grid;place-items:center;color:var(--muted)}.ib:hover{background:var(--fill);color:var(--ink)}
+.ib svg,.btn svg{width:17px;height:17px}
+.link{color:var(--accent);font-size:13px;font-weight:500;padding:0}.link:hover{text-decoration:underline}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+input,select{width:100%;height:38px;padding:0 12px;border:1px solid transparent;border-radius:9px;background:var(--fill);outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 16px,calc(100% - 11px) 16px;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+input:focus,select:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+input[type=checkbox]{width:auto;height:auto;accent-color:var(--accent)}
+label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px;font-weight:500}
+kbd{font:500 11px var(--sans);color:var(--muted);border:1px solid var(--hair2);border-radius:5px;padding:0 5px;min-width:18px;text-align:center;display:inline-block;line-height:17px}
+.seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+.seg button{border-radius:7px;padding:0 12px;height:28px;font-size:12.5px;color:var(--muted);font-weight:500}
+.seg button.on{background:var(--raise);color:var(--ink);box-shadow:var(--shadow-s)}
+
+/* ---------- frame: rail + toolbar ---------- */
+.rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);display:flex;flex-direction:column;align-items:center;padding:14px 0 16px;gap:4px;border-right:1px solid var(--hair);background:var(--glass);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);z-index:30}
+.mark{width:34px;height:34px;margin:2px 0 16px;color:var(--accent)}
+.ri{width:62px;padding:7px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:10.5px;font-weight:500;border-radius:11px;position:relative}
+.ri svg{width:21px;height:21px}
+.ri:hover{color:var(--ink);background:var(--fill)}
+.ri.on{color:var(--accent)}.ri.on::before{content:"";position:absolute;left:-7px;top:11px;bottom:11px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.ri.on svg{stroke-width:1.9}
+.rail .grow{flex:1}
+.main{margin-left:var(--rail);min-height:100vh}
+.tb{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:center;gap:10px;padding:0 32px;background:var(--glass);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-bottom:1px solid var(--hair)}
+.who{min-width:0;cursor:pointer;padding:4px 10px 4px 0;border-radius:10px;display:flex;flex-direction:column;line-height:1.2}
+.who b{font:600 19px/1.2 var(--serif);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.who:hover b{color:var(--accent)}
+.sp{flex:1}
+.search{height:32px;width:210px;display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;background:var(--fill);color:var(--muted);font-size:13px;border-radius:9px}
+.search:hover{background:var(--fill2)}.search svg{width:15px;height:15px}.search span{flex:1;text-align:left}
+.tsep{width:1px;height:22px;background:var(--hair2);margin:0 4px}
+.mob{display:none}
+
+/* ---------- views ---------- */
+.view{max-width:1340px;margin:0 auto;padding:26px 36px 110px}
+.view.enter{animation:enter .28s var(--ease)}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(-4px) scale(.99)}}
+.vh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:4px 0 18px}
+.vh h1{font:600 26px/1.2 var(--serif);letter-spacing:-.015em;margin:0}
+.vh p{margin:0;color:var(--muted);font-size:13px}
+h3{margin:34px 0 10px}
+
+/* glance: metadata line, Apple-Music-album style */
+.glance{display:flex;flex-wrap:wrap;margin:0 0 26px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.glance div{padding:11px 22px 11px 0;margin-right:22px;border-right:1px solid var(--hair)}.glance div:last-child{border:0}
+.glance small{display:block}.glance b{font-weight:600;font-size:14px}
+.glance span{color:var(--muted);font-weight:400}
+
+/* charts */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px}
+.fig .cap{display:flex;align-items:center;gap:10px;margin-bottom:10px;height:28px}
+.fig .cap .t1{font:600 15px var(--serif);letter-spacing:-.01em}
+.fig .cap .t2{color:var(--muted);font-size:12.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fig .ib{opacity:0;transition:opacity .15s}.fig:hover .ib{opacity:1}
+svg.chart{width:100%;height:auto;display:block;overflow:visible;animation:fade .35s ease}
+svg.chart .ln{stroke:var(--chart);stroke-width:1;fill:none}
+svg.chart .cell{fill:none;stroke:var(--chart);stroke-width:1}
+svg.chart .sn{fill:var(--muted);font:500 10.5px var(--sans);opacity:.75;pointer-events:none}
+svg.chart text.t{font:600 17.5px var(--sans);text-anchor:middle;dominant-baseline:central;pointer-events:none;letter-spacing:-.01em}
+svg.chart text.t.d{font-size:15px}svg.chart.south text.t.d{font-size:12.5px}
+svg.chart tspan[data-p]{pointer-events:all;cursor:pointer}svg.chart tspan[data-p]:hover{text-decoration:underline}
+svg.chart .ben{fill:var(--ben)}svg.chart .mal{fill:var(--mal)}svg.chart .asc{fill:var(--ink)}
+svg.chart .tr{fill:var(--accent);font-style:italic;font-weight:500}
+svg.chart .hit{fill:transparent;cursor:pointer;transition:fill .15s}svg.chart .hit:hover{fill:var(--fill)}
+svg.chart .lg{stroke:var(--accent);stroke-width:2}
+svg.chart .ct{fill:var(--muted);font:600 15px var(--serif);text-anchor:middle;opacity:.55;pointer-events:none}
+svg.chart .hl{pointer-events:none;animation:fade .2s ease}
+svg.chart .hl.sel{fill:color-mix(in srgb,var(--accent) 8%,transparent);stroke:var(--accent);stroke-width:1.6}
+svg.chart .hl.asp{fill:color-mix(in srgb,var(--accent) 4%,transparent);stroke:var(--accent);stroke-width:1;stroke-dasharray:4 4}
+svg.chart .hl.glow{fill:color-mix(in srgb,var(--accent) 20%,transparent);stroke:var(--accent);stroke-width:2;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 45%,transparent))}
+svg.chart .dim{fill:var(--bg);opacity:.72;pointer-events:none;animation:fade .2s ease}
+.sheet svg.chart .dim{fill:var(--raise)}
+svg.chart .arrow{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:5 4;fill:none;pointer-events:none;opacity:.85}
+svg.chart .dotg{fill:var(--accent);pointer-events:none}
+svg.chart .glab{pointer-events:none;animation:fade .25s ease}svg.chart .glab rect{fill:var(--accent)}
+svg.chart .glab text{fill:var(--on-accent);font:600 10.5px var(--sans);text-anchor:middle;dominant-baseline:central}
+.legend{font-size:12px;color:var(--muted);margin-top:14px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+
+/* detail strip */
+.detail{margin-top:16px;border:1px solid var(--hair);border-radius:14px;background:var(--surface);padding:15px 18px;display:none;gap:28px;align-items:flex-start}
+.detail.on{display:flex;animation:rise .18s var(--ease)}
+.detail .dh{min-width:160px}.detail .dh h6{margin:0 0 2px;font:600 17px var(--serif);letter-spacing:-.01em;display:flex;align-items:center}
+.detail .dh small{color:var(--muted);font-size:12px}
+.detail .dc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 26px;flex:1}
+.detail .f{font-size:13px}.detail .f small{display:block;margin-bottom:4px}
+.chip{display:inline-block;padding:1px 9px;border-radius:6px;font-size:12px;font-weight:500;background:var(--fill);margin:0 4px 3px 0;white-space:nowrap}
+.chip.b{background:color-mix(in srgb,var(--ben) 12%,transparent);color:var(--ben)}
+.chip.m{background:color-mix(in srgb,var(--mal) 11%,transparent);color:var(--mal)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--muted);flex:none}.dot.b{background:var(--ben)}.dot.m{background:var(--mal)}
+
+/* band: dasha + karakas, no boxes */
+.band{display:grid;grid-template-columns:1.55fr 1fr;margin-top:34px;border-top:1px solid var(--hair)}
+.band>div{padding:22px 0}.band>div+div{border-left:1px solid var(--hair);padding-left:32px;margin-left:32px}
+.bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.chain{font:500 30px/1.15 var(--serif);letter-spacing:-.02em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chain i{font-style:normal;color:var(--muted);font:300 22px var(--sans)}
+.live{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent);flex:none}
+.lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:20px}
+.lv b{display:block;font-weight:600;font-size:14px;margin-top:2px}.lv .until{color:var(--muted);font-size:12px}
+.prog{height:2px;background:var(--hair2);margin:9px 0 6px;border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;background:var(--accent)}
+.kar{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.kar b{display:block;font:500 21px/1.2 var(--serif);margin:4px 0 2px}.kar span{font-size:12px;color:var(--muted)}
+
+/* tables */
+.tw{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--hair2);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+tbody tr:hover td{background:var(--fill)}tr:last-child td{border-bottom:0}
+.mx td,.mx th{text-align:center;padding:8px 4px}.mx td:first-child,.mx th:first-child{text-align:left;padding-left:10px}.mx .hit{font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);margin-bottom:8px}
+.facts div{padding:13px 16px 13px 0}.facts b{display:block;font-weight:600;margin-top:2px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:28px 26px}
+.vgrid figure{margin:0;cursor:zoom-in}.vgrid figcaption{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:12px}
+.vgrid figcaption b{font:600 13.5px var(--serif)}.vgrid figcaption span{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vgrid figure:hover svg.chart .ln,.vgrid figure:hover svg.chart .cell{stroke:var(--accent)}
+
+/* dasha view */
+details{border-bottom:1px solid var(--hair)}details>summary{list-style:none;cursor:pointer;display:flex;gap:14px;padding:11px 6px;align-items:center;border-radius:8px}details>summary:hover{background:var(--fill)}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .18s;margin:0 4px}
+details[open]>summary::before{transform:rotate(45deg)}
+details .lord{min-width:110px;font-weight:600}details .dt{color:var(--muted);font-size:13px}
+details details{margin-left:26px;border:0}details details>summary{padding:8px 6px}
+details.cur>summary .lord{color:var(--accent)}
+.nowtag{font-size:11px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);padding:1px 8px;border-radius:6px}
+.pd{margin:0 0 8px 54px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 22px;font-size:12.5px}
+.pd div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--hair);padding:5px 0}.pd .cur{color:var(--accent);font-weight:600}
+.timeline{display:flex;height:34px;border-radius:9px;overflow:hidden;margin:6px 0 4px;gap:2px}
+.timeline div{background:var(--fill2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);min-width:0;overflow:hidden;position:relative}
+.timeline div.cur{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
+.timeline .now{position:absolute;top:0;bottom:0;width:2px;background:var(--accent)}
+.tlx{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);position:relative}
+
+/* nakshatras */
+a.nk{cursor:pointer;border-bottom:1px dotted var(--muted)}a.nk:hover{color:var(--accent);border-color:var(--accent)}
+.nkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));border-top:1px solid var(--hair);border-left:1px solid var(--hair)}
+.nkt{border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:14px 16px;cursor:pointer;text-align:left;border-radius:0}
+.nkt:hover{background:var(--fill)}.nkt small{color:var(--muted);font-size:11px;display:block}.nkt b{display:block;font:600 16px var(--serif);margin:3px 0}
+.nkt.me{background:color-mix(in srgb,var(--accent) 9%,transparent)}.nkt.me b{color:var(--accent)}
+.nkbox{width:min(600px,100%);padding:0!important;overflow:hidden}
+.nkhead{padding:28px 28px 14px}.nkhead h1{margin:6px 0 2px;font:600 40px/1.1 var(--serif);letter-spacing:-.025em}
+.nkbody{padding:0 28px 24px}
+.nkfacts{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.nkfacts div{padding:12px 14px 12px 0}.nkfacts div+div{border-left:1px solid var(--hair);padding-left:14px}.nkfacts b{font-weight:600;font-size:13.5px;line-height:1.35;display:block;margin-top:3px}
+.essence{font:400 17px/1.55 var(--serif);margin:14px 0}
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pads div{background:var(--fill);border-radius:10px;padding:10px;text-align:center}.pads b{font:600 19px var(--serif)}
+.pads div.me{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.here{display:flex;flex-direction:column}.here div{border-bottom:1px solid var(--hair);padding:9px 0;display:flex;justify-content:space-between;gap:10px}
+.nkfoot{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--hair);font-size:11.5px;color:var(--muted);gap:10px}
+
+/* ---------- overlays ---------- */
+.scrim{position:fixed;inset:0;background:rgba(10,10,8,.22);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;width:min(420px,94vw);background:var(--raise);z-index:50;overflow:auto;padding:24px 22px;border:1px solid var(--hair);box-shadow:var(--shadow);transition:transform .32s var(--ease),visibility .32s}
+.drawer.left{left:var(--rail);transform:translateX(calc(-100% - var(--rail) - 20px));visibility:hidden}.drawer.right{right:0;transform:translateX(105%);width:min(470px,96vw);visibility:hidden}.drawer.on{transform:none;visibility:visible}
+.drawer h2,.sheet h2{margin:0 0 16px;font:600 22px var(--serif);letter-spacing:-.015em;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;background:rgba(10,10,8,.28);overflow:auto;padding:9vh 16px 40px;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.modal.on{opacity:1;visibility:visible}
+.sheet{background:var(--raise);border:1px solid var(--hair);border-radius:18px;padding:24px 26px;width:min(520px,100%);box-shadow:var(--shadow);transform:translateY(8px) scale(.985);transition:transform .25s var(--ease)}
+.modal.on .sheet{transform:none}.sheet.wide{width:min(760px,100%)}
+.sheet p{margin:0 0 6px;color:var(--muted);font-size:13px;line-height:1.5}
+.acts2{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.hits{margin-top:6px;border-radius:10px;background:var(--surface);border:1px solid var(--hair);display:none;overflow:hidden}.hits div{padding:9px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--hair)}.hits div:last-child{border:0}.hits div:hover{background:var(--fill)}
+.err{color:var(--mal);font-size:12.5px;margin-top:10px;white-space:pre-wrap}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.fchips button{height:26px;padding:0 11px;font-size:12px;font-weight:500;border-radius:7px;background:var(--fill);color:var(--ink2)}.fchips button:hover{background:var(--fill2)}
+.fchips button.on{background:var(--ink);color:var(--bg)}
+.check{display:flex;gap:9px;align-items:center;font-size:13px;color:var(--ink);margin-top:16px}
+
+/* library */
+.lsel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.morefil{margin-top:8px;border:0}.morefil>summary{padding:6px 0;font-size:12.5px;color:var(--accent);font-weight:500}.morefil>summary:hover{background:none}
+.badge{font-size:10.5px;background:var(--accent);color:var(--on-accent);border-radius:6px;padding:0 6px;font-weight:600}
+.grp{margin-top:6px}.gh{display:flex;width:100%;border-radius:8px;padding:8px 6px;gap:10px;align-items:center;font:600 15px var(--serif)}
+.gh:hover{background:var(--fill)}.gh .chev{width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .18s;margin:0 3px}
+.grp.open .gh .chev{transform:rotate(45deg)}
+.gh .cnt{margin-left:auto;font:500 11.5px var(--sans);color:var(--muted);background:var(--fill);border-radius:6px;padding:0 7px}
+.grp:not(.open) .gbody{display:none}
+.lrow{padding:11px 8px;border-bottom:1px solid var(--hair);border-radius:8px;cursor:pointer;position:relative}
+.lrow:hover{background:var(--fill)}.lrow.cur{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.lrow .lt{display:flex;align-items:center;gap:8px}.lrow .lt b{font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .lm{color:var(--muted);font-size:12px;margin-top:1px}.lrow .lp{font-size:12.5px;color:var(--ink2)}
+.lrow .tg{font-size:11px;color:var(--muted);margin-top:3px}
+.lrow .more{opacity:0;width:26px;height:26px}.lrow:hover .more{opacity:1}
+.star{color:var(--muted);font-size:14px;width:22px;height:22px}.star.on{color:#C9932B}
+.lacts{display:none;gap:4px;flex-wrap:wrap;margin-top:8px}.lrow.acts .lacts{display:flex}
+.lacts button{height:26px;padding:0 10px;font-size:12px;background:var(--fill);border-radius:7px;font-weight:500}.lacts button:hover{background:var(--fill2)}.lacts .del{color:var(--mal)}
+.lfoot{display:flex;gap:8px;margin-top:18px}
+
+/* menus, palette, toast */
+.anchor{position:relative}
+.menu{position:absolute;top:calc(100% + 8px);right:0;min-width:280px;background:var(--raise);border:1px solid var(--hair);border-radius:12px;box-shadow:var(--shadow);padding:5px;display:none;z-index:70}
+.menu.on{display:block;animation:rise .14s var(--ease)}
+.menu button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:18px;border-radius:7px;padding:7px 10px;text-align:left;font-size:13px}
+.menu button:hover{background:var(--accent);color:var(--on-accent)}.menu button:hover small,.menu button:hover kbd{color:inherit;border-color:currentColor}
+.menu small{color:var(--muted);font-size:12px;white-space:nowrap}
+.menu hr{border:0;border-top:1px solid var(--hair);margin:5px 8px}
+.menu .note{padding:6px 10px 6px;font-size:11.5px;color:var(--muted);line-height:1.45}
+.pal{width:min(620px,100%);padding:0!important;overflow:hidden}
+.pal .pin{display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--hair)}
+.pal .pin svg{width:18px;height:18px;color:var(--muted);flex:none}
+.pal input{height:56px;font-size:17px;background:none;border:0;box-shadow:none;padding:0}.pal input:focus{background:none;box-shadow:none}
+.pal .list{max-height:min(420px,60vh);overflow:auto;padding:6px}
+.pal .grpl{padding:10px 12px 4px}
+.pal .it{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:9px;cursor:pointer}
+.pal .it svg{width:17px;height:17px;color:var(--muted);flex:none}
+.pal .it .s{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.pal .it.on{background:var(--accent);color:var(--on-accent)}.pal .it.on svg,.pal .it.on .s{color:inherit}
+.pal .foot{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--hair);font-size:11.5px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,14px);opacity:0;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:13px;z-index:95;transition:opacity .2s,transform .25s var(--ease);max-width:min(560px,92vw);pointer-events:none;text-align:center;box-shadow:var(--shadow)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.dgrow{margin-bottom:14px}
+.steps{counter-reset:s;margin:14px 0 0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:13.5px}
+.steps li::before{content:counter(s);font:600 13px var(--serif);color:var(--accent);width:18px;flex:none}
+.addr{font:600 17px var(--sans);letter-spacing:-.01em;user-select:all;word-break:break-all}
+.pinbig{font:600 28px var(--serif);letter-spacing:.18em}
+
+/* empty state */
+.empty{min-height:calc(100vh - 64px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px 120px}
+.empty .mk{width:64px;height:64px;color:var(--accent);margin-bottom:22px}
+.empty h1{font:600 46px/1.05 var(--serif);letter-spacing:-.03em;margin:0 0 10px}
+.empty p{color:var(--muted);margin:0 0 26px;font-size:15px}
+.empty .recent{margin-top:34px;width:min(420px,100%);text-align:left}
+
+/* ---------- phone ---------- */
+@media (max-width:1100px){.trio{grid-template-columns:1fr 1fr}.band{grid-template-columns:1fr}.band>div+div{border-left:0;margin-left:0;padding-left:0;border-top:1px solid var(--hair)}}
+@media (max-width:760px){
+  :root{--rail:0px}
+  .rail{top:auto;left:0;right:0;width:auto;height:calc(58px + env(safe-area-inset-bottom));flex-direction:row;justify-content:space-around;padding:4px 6px env(safe-area-inset-bottom);border-right:0;border-top:1px solid var(--hair)}
+  .rail .mark,.rail .grow,.rail .dk{display:none}
+  .ri{width:auto;flex:1;padding:6px 0 4px;font-size:10px}.ri.on::before{display:none}
+  .tb{height:auto;min-height:56px;padding:calc(env(safe-area-inset-top) + 6px) 14px 8px;gap:4px}
+  .who b{font-size:18px}.dk{display:none!important}.mob{display:inline-grid}
+  .view{padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+  .trio{grid-template-columns:1fr;gap:26px}.fig .ib{opacity:1}
+  .glance div{padding:9px 14px 9px 0;margin-right:14px}
+  .detail{flex-direction:column;gap:10px;position:relative}.detail .x{position:absolute;right:8px;top:8px}
+  .lvls,.kar{grid-template-columns:1fr 1fr 1fr;gap:12px}.chain{font-size:24px}
+  .drawer.left{left:0;transform:translateX(-105%)}.drawer.left.on,.drawer.right.on{transform:none}
+  .drawer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  .vh{flex-direction:column;align-items:flex-start;gap:6px}
+  details .lord{min-width:0;flex:1}details>summary{flex-wrap:wrap;gap:4px 10px}details .dt{font-size:12px}
+  details details{margin-left:10px}.pd{margin-left:22px;grid-template-columns:1fr}
+  .modal{padding:0;align-items:flex-end}.sheet{width:100%!important;border-radius:18px 18px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+  .pal{border-radius:18px 18px 0 0}.toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+  .lrow .more{opacity:1}.tw td{white-space:nowrap}.vh h1{font-size:23px}.vgrid{grid-template-columns:1fr 1fr;gap:20px 14px}
+  .menu kbd{display:none}.menu{min-width:250px;max-width:calc(100vw - 24px)}#expmenu{right:-88px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.rail,.tb,.legend,.detail{display:none}.main{margin:0}}
+</style>
+</head>
+<body>
+<nav class="rail" id="rail">
+  <svg class="mark i" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="3"/><path d="M16 3L29 16L16 29L3 16Z"/><path d="M3 3L29 29M29 3L3 29" opacity=".45"/></svg>
+  <button class="ri" data-v="overview" title="Chart (1)"></button>
+  <button class="ri" data-v="dasha" title="Dasha (2)"></button>
+  <button class="ri" data-v="vargas" title="Vargas (3)"></button>
+  <button class="ri" data-v="grahas" title="Grahas & houses (4)"></button>
+  <button class="ri" data-v="naks" title="Nakshatras (5)"></button>
+  <button class="ri" id="libbtn" title="Library ( / )"></button>
+  <div class="grow"></div>
+  <button class="ri dk" id="themebtn" title="Appearance"></button>
+  <button class="ri dk" id="newbtn" title="New chart (N)"></button>
+</nav>
+
+<div class="main">
+  <header class="tb" id="tb">
+    <div class="who hidden" id="who" title="Edit birth details"></div>
+    <div class="sp"></div>
+    <button class="search dk" id="cmdbtn"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+    <span class="tsep dk chartonly"></span>
+    <div class="seg dk chartonly" id="styleseg"><button data-s="north">North</button><button data-s="south">South</button></div>
+    <button class="btn dk chartonly" id="trbtn" title="Overlay today's planets on D1 (T)">Transits</button>
+    <button class="btn dk chartonly" id="dgbtn" title="Degree bar & close aspects (D)">Degrees</button>
+    <div class="anchor hidden" id="expwrap"><button class="btn" id="expbtn" title="Report & sharing (E)"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg><span class="dk">Export</span></button>
+      <div class="menu" id="expmenu">
+        <button data-x="pdf"><span>Download PDF report</span><kbd>P</kbd></button>
+        <button data-x="wa"><span>Send to WhatsApp</span><small id="wanum"></small></button>
+        <hr><button data-x="num"><span>Change WhatsApp number…</span></button>
+        <div class="note">The full kundali in five pages: D1, D9, D10, grahas, bhavas, drishti, karakas, panchanga, Vimshottari to pratyantar and all twenty vargas.</div>
+      </div></div>
+    <button class="ib mob" id="mcmd" title="Search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
+    <div class="anchor mob"><button class="ib" id="mmore" title="More"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg></button><div class="menu" id="mmenu"></div></div>
+    <button class="btn primary mob" id="mnew" style="padding:0 11px" title="New chart"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </header>
+  <div class="view" id="wrap"><div class="empty"><p class="mut">Loading…</p></div></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer left" id="libdr"></aside>
+<aside class="drawer right" id="dgdr"></aside>
+
+<div class="modal" id="formm"><div class="sheet">
+  <h2><span id="ftitle">New chart</span><button class="ib" data-close title="Close">✕</button></h2>
+  <label style="margin-top:0">Name</label><input id="name" placeholder="Full name" autocomplete="off">
+  <label>Profession <span class="mut" style="font-weight:400">· optional</span></label><input id="prof" list="profs" placeholder="e.g. Doctor, Advocate, Farmer" autocomplete="off"><datalist id="profs"></datalist>
+  <div class="row"><div><label>Date of birth</label><input id="date" type="date"></div><div><label>Time</label><input id="time" type="time" step="1"></div></div>
+  <label>Place of birth</label>
+  <div class="row"><input id="q" placeholder="City, country" autocomplete="off"><button class="btn" id="find" style="flex:0 0 auto;height:38px">Find</button></div>
+  <div class="hits" id="hits"></div>
+  <details style="border:0;margin-top:10px" id="advd"><summary class="mut" style="padding:4px 0;font-size:12.5px">Coordinates, timezone & calculation</summary>
+  <div class="row"><div><label>Latitude</label><input id="lat" type="number" step="0.0001"></div><div><label>Longitude</label><input id="lon" type="number" step="0.0001"></div></div>
+  <div class="row"><div><label>Timezone</label><input id="tz" placeholder="Asia/Kolkata"></div><div><label>UTC offset</label><input id="off" placeholder="auto"></div></div>
+  <div class="row"><div><label>Ayanamsa</label><select id="ayan"><option value="lahiri">Lahiri</option><option value="raman">B.V. Raman</option><option value="krishnamurti">Krishnamurti (KP)</option><option value="true_chitra">True Chitra</option><option value="fagan_bradley">Fagan–Bradley</option><option value="yukteshwar">Yukteshwar</option></select></div>
+  <div><label>Rahu / Ketu</label><select id="node"><option value="mean">Mean node</option><option value="true">True node</option></select></div></div></details>
+  <label>Tags</label><div id="ftags" class="fchips" style="margin:0"></div>
+  <label class="check"><input id="savechk" type="checkbox" checked> Save to library</label>
+  <div class="err" id="err"></div>
+  <div class="acts2"><button class="btn" data-close>Cancel</button><button class="btn primary" id="go">Calculate</button></div>
+</div></div>
+
+<div class="modal" id="chartm"><div class="sheet wide"><h2><span id="cmtitle"></span><button class="ib" data-close>✕</button></h2><div id="cmbody"></div></div></div>
+<div class="modal" id="nakm"><div class="sheet nkbox" id="nakbox"></div></div>
+<div class="modal" id="askm"><div class="sheet" id="askbox" style="width:min(420px,100%)"></div></div>
+<div class="modal" id="palm"><div class="sheet pal"><div class="pin"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="palq" placeholder="Search charts and actions" autocomplete="off"></div><div class="list" id="pallist"></div><div class="foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div></div></div>
+<div class="modal" id="phonem"><div class="sheet" id="phonebox"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="impf" accept=".json,application/json" class="hidden">
+
+<script>window.JLK_OFFLINE=1</script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SIGNS=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const SS=["Ar","Ta","Ge","Cn","Le","Vi","Li","Sc","Sg","Cp","Aq","Pi"];
+const SL=["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"];
+const PL=["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"];
+const AB={Sun:"Su",Moon:"Mo",Mars:"Ma",Mercury:"Me",Jupiter:"Ju",Venus:"Ve",Saturn:"Sa",Rahu:"Ra",Ketu:"Ke"};
+const ASP={Sun:[7],Moon:[7],Mars:[4,7,8],Mercury:[7],Jupiter:[5,7,9],Venus:[7],Saturn:[3,7,10],Rahu:[5,7,9],Ketu:[5,7,9]};
+const BASE_TAGS=["Family","Friends","Clients"];
+const CLUS=["#C0703F","#4C78A8","#5E8F6B","#B08A2E","#8067A8","#B4577A"];
+const THEMES={light:"Paper",dark:"Graphite",sand:"Parchment"};
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const LOCAL=/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+const OFFLINE=!!window.JLK_OFFLINE;   // iPhone app: everything is calculated and stored on this device
+let E=null,R=null;
+const engineReady=OFFLINE?Promise.all([import("./engine.js"),import("./report.js")]).then(async([e,r])=>{await e.init();E=e;R=r}):Promise.resolve();
+if(OFFLINE){try{navigator.storage?.persist?.()}catch{}if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}
+let D=null,form=null,libId=null,sel=null,style=ls.get("style","north"),theme=ls.get("theme","light")==="parchment"?"sand":ls.get("theme","light"),transit=null,showTr=false,lib=[],ftags=new Set(),modalCode=null,view=ls.get("view","overview");
+let libf={q:"",tag:"all",lagna:"",moon:"",prof:"",sort:"recent",group:ls.get("libgroup","none")},libOpen=new Set(JSON.parse(ls.get("libopen","[]")||"[]"));
+const kc=n=>n==="benefic"?"b":n==="malefic"?"m":"";
+const nat=p=>D.nature[p], ncls=p=>nat(p)==="benefic"?"ben":"mal";
+const fdate=s=>new Date(s+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+const hseOf=(c,s)=>(s-c.lagna+12)%12+1;
+const ord=k=>k+"th";
+
+/* ---------- icons ---------- */
+const I={
+ overview:'<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 3.5L20.5 12L12 20.5L3.5 12Z"/>',
+ dasha:'<path d="M4 6.5h9M4 12h16M4 17.5h6"/><circle cx="16" cy="6.5" r="1.6"/><circle cx="13" cy="17.5" r="1.6"/>',
+ vargas:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+ grahas:'<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(-25 12 12)"/>',
+ naks:'<path d="M12 3.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z"/>',
+ lib:'<path d="M5 4.5h4.5v15H5zM10.5 4.5H15v15h-4.5z"/><path d="M16.4 5.6l3.6 1-3.6 13.8-3.6-1"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ theme:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>',
+ pdf:'<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 13h6M9.5 16.5h6"/>',
+ wa:'<path d="M4.5 19.5l1.2-3.8A7.6 7.6 0 1 1 8.6 18.4z"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+ user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+ tr:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".5"/>',
+ deg:'<path d="M4 17h16M7 17V9M12 17V6M17 17v-5"/>',
+ grid:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/>'};
+const ico=(k,cls="i")=>`<svg class="${cls}" viewBox="0 0 24 24">${I[k]}</svg>`;
+const RAIL={overview:"Chart",dasha:"Dasha",vargas:"Vargas",grahas:"Grahas",naks:"Nakshatra"};
+$$(".ri[data-v]").forEach(b=>b.innerHTML=ico(b.dataset.v)+`<span>${RAIL[b.dataset.v]}</span>`);
+$("#libbtn").innerHTML=ico("lib")+"<span>Library</span>";$("#newbtn").innerHTML=ico("plus")+"<span>New</span>";$("#themebtn").innerHTML=ico("theme")+"<span>Theme</span>";
+
+/* ---------- aspect helpers (sign based) ---------- */
+function aspectsOn(c,sign){const o=[];PL.forEach(p=>{const s=c.planets[p];ASP[p].forEach(k=>{if((s+k-1)%12===sign)o.push({p,k})})});return o}
+function aspectsBy(c,p){const s=c.planets[p];return ASP[p].map(k=>{const t=(s+k-1)%12;return{k,sign:t,on:PL.filter(q=>q!==p&&c.planets[q]===t)}})}
+
+/* ---------- chart drawing ---------- */
+const NH=[{p:[[.5,0],[.25,.25],[.5,.5],[.75,.25]],c:[.5,.25],a:[.5,.45],d:1},{p:[[0,0],[.5,0],[.25,.25]],c:[.25,.085],a:[.25,.19]},{p:[[0,0],[.25,.25],[0,.5]],c:[.085,.25],a:[.19,.25]},{p:[[0,.5],[.25,.25],[.5,.5],[.25,.75]],c:[.25,.5],a:[.43,.5],d:1},{p:[[0,.5],[.25,.75],[0,1]],c:[.085,.75],a:[.19,.75]},{p:[[0,1],[.25,.75],[.5,1]],c:[.25,.915],a:[.25,.81]},{p:[[.5,1],[.25,.75],[.5,.5],[.75,.75]],c:[.5,.75],a:[.5,.55],d:1},{p:[[.5,1],[.75,.75],[1,1]],c:[.75,.915],a:[.75,.81]},{p:[[1,1],[.75,.75],[1,.5]],c:[.915,.75],a:[.81,.75]},{p:[[1,.5],[.75,.75],[.5,.5],[.75,.25]],c:[.75,.5],a:[.57,.5],d:1},{p:[[1,.5],[.75,.25],[1,0]],c:[.915,.25],a:[.81,.25]},{p:[[1,0],[.75,.25],[.5,0]],c:[.75,.085],a:[.75,.19]}];
+const SOUTH={11:[0,0],0:[1,0],1:[2,0],2:[3,0],10:[0,1],3:[3,1],9:[0,2],4:[3,2],8:[0,3],7:[1,3],6:[2,3],5:[3,3]};
+const S=400;
+function signGeom(c,sign){
+  if(style==="north"){const i=(sign-c.lagna+12)%12,h=NH[i];return{pts:h.p.map(([x,y])=>`${x*S},${y*S}`).join(" "),cx:h.c[0]*S,cy:h.c[1]*S,h}}
+  const [x,y]=SOUTH[sign];return{rect:[x*100,y*100,100,100],cx:x*100+50,cy:y*100+50}}
+function shape(g,cls,extra=""){return g.pts?`<polygon class="${cls}" points="${g.pts}" ${extra}/>`:`<rect class="${cls}" x="${g.rect[0]}" y="${g.rect[1]}" width="100" height="100" ${extra}/>`}
+function tokens(code,detail,withTr){
+  const c=D.charts[code],t=Array.from({length:12},()=>[]);
+  t[c.lagna].push({s:"As"+(detail?` ${Math.floor(D.asc.deg)}°`:""),c:"asc"});
+  PL.forEach(p=>{const row=D.planets.find(r=>r.name===p);const dg=detail?` ${Math.floor(row.deg)}°`:"";const r=detail&&row.retro&&p!=="Rahu"&&p!=="Ketu"?"ᴿ":"";t[c.planets[p]].push({s:AB[p]+r+dg,c:ncls(p),p})});
+  if(withTr&&transit)PL.forEach(p=>t[transit[p]].push({s:AB[p],c:"tr"}));
+  return t}
+function textBlock(toks,cx,cy,per,detail){
+  if(!toks.length)return"";const lines=[];for(let i=0;i<toks.length;i+=per)lines.push(toks.slice(i,i+per));
+  const lh=detail?19:22,y0=cy-(lines.length-1)*lh/2;
+  return lines.map((ln,i)=>`<text class="t ${detail?"d":""}" x="${cx}" y="${y0+i*lh}">`+ln.map((k,j)=>`<tspan class="${k.c}" ${k.p?`data-p="${k.p}"`:""} dx="${j?9:0}">${k.s}</tspan>`).join("")+`</text>`).join("")}
+function highlights(code){
+  if(!sel||sel.code!==code)return{list:[],arrow:null,label:null,keep:null};
+  const c=D.charts[code],l=[];let arrow=null,label=null;
+  if(sel.kind==="house"){
+    const lord=SL[sel.sign],ls_=c.planets[lord];
+    aspectsOn(c,sel.sign).forEach(a=>{const s=c.planets[a.p];if(s!==sel.sign&&s!==ls_)l.push([s,"asp"])});
+    l.push([sel.sign,"sel"]);l.push([ls_,"glow"]);if(ls_!==sel.sign)arrow=[sel.sign,ls_];
+    label=[ls_,ls_===sel.sign?"Lord in own house":`${lord} · lord of ${hseOf(c,sel.sign)}`];
+  }else{aspectsBy(c,sel.p).forEach(a=>l.push([a.sign,"asp"]));l.push([c.planets[sel.p],"sel"])}
+  return{list:l,arrow,label,keep:new Set(l.map(x=>x[0]))}}
+function chartSVG(code,detail,withTr){
+  const c=D.charts[code],T=tokens(code,detail,withTr),hl=highlights(code);
+  let o=`<svg class="chart ${style}" data-code="${code}" viewBox="-2 -2 404 404" role="img" aria-label="${c.code} ${c.name} chart">`;
+  hl.list.forEach(([s,k])=>o+=shape(signGeom(c,s),"hl "+k));
+  if(style==="north")o+=`<rect class="ln" x="0" y="0" width="${S}" height="${S}"/><path class="ln" d="M0 0L${S} ${S}M${S} 0L0 ${S}M${S/2} 0L${S} ${S/2}L${S/2} ${S}L0 ${S/2}Z"/>`;
+  else{for(let s=0;s<12;s++){const[x,y]=SOUTH[s];o+=`<rect class="cell" x="${x*100}" y="${y*100}" width="100" height="100"/>`;if(s===c.lagna)o+=`<path class="lg" d="M${x*100} ${y*100+24}L${x*100+24} ${y*100}"/>`}
+    o+=`<text class="ct" x="200" y="206">${c.code} ${c.name}</text>`}
+  const bot=[],lh=detail?19:22;
+  for(let s=0;s<12;s++){const g=signGeom(c,s);
+    o+=shape(g,"hit",`data-sign="${s}"`);let per,cy;
+    if(style==="north"){o+=`<text class="sn" x="${g.h.a[0]*S}" y="${g.h.a[1]*S}" text-anchor="middle" dominant-baseline="central">${s+1}</text>`;per=detail?(g.h.d?2:1):(g.h.d?3:2);cy=g.cy+(g.h.d?-6:0)}
+    else{o+=`<text class="sn" x="${g.cx+44}" y="${g.cy+44}" text-anchor="end">${SS[s]}</text>`;per=detail?2:3;cy=g.cy+3}
+    o+=textBlock(T[s],g.cx,cy,per,detail);bot[s]=cy+Math.ceil(T[s].length/per)*lh/2}
+  if(hl.keep)for(let s=0;s<12;s++)if(!hl.keep.has(s))o+=shape(signGeom(c,s),"dim");
+  if(hl.arrow){const a=signGeom(c,hl.arrow[0]),b=signGeom(c,hl.arrow[1]);o+=`<path class="arrow" d="M${a.cx} ${a.cy}L${b.cx} ${b.cy}"/><circle class="dotg" cx="${b.cx}" cy="${b.cy}" r="3.5"/>`}
+  if(hl.label){const [ls_,txt]=hl.label,g=signGeom(c,ls_),w=txt.length*5.9+16;
+    const lim=g.rect?g.rect[1]+g.rect[3]-12:S-12,y=Math.min(lim,bot[ls_]+(T[ls_].length?17:16)),x=Math.max(w/2+2,Math.min(S-w/2-2,g.cx));
+    o+=`<g class="glab"><rect x="${x-w/2}" y="${y-9}" width="${w}" height="18" rx="6"/><text x="${x}" y="${y}">${esc(txt)}</text></g>`}
+  return o+`</svg>`}
+
+/* ---------- detail strip ---------- */
+function chips(list,fmt){return list.length?list.map(fmt).join(""):'<span class="mut">—</span>'}
+const chip=(p,extra="")=>`<span class="chip ${kc(nat(p))}">${p}${extra}</span>`;
+const fld=(k,v)=>`<div class="f"><small class="sc">${k}</small>${v}</div>`;
+const xbtn=`<button class="ib x" data-unsel title="Close (Esc)">✕</button>`;
+function popHouse(code,sign){
+  const c=D.charts[code],h=hseOf(c,sign),lord=SL[sign],lsign=c.planets[lord],lh=hseOf(c,lsign);
+  const occ=PL.filter(p=>c.planets[p]===sign),as=aspectsOn(c,sign);
+  const ben=as.filter(a=>nat(a.p)==="benefic"),mal=as.filter(a=>nat(a.p)==="malefic"),dg=c.dig[lord];
+  return`<div class="dh"><h6>House ${h} · ${SIGNS[sign]}</h6><small>${code} ${c.name}${c.lagna===sign?" · Lagna":""}</small></div><div class="dc">
+  ${fld("Lord",`${chip(lord)} in house ${lh} · ${SIGNS[lsign]}${lsign===sign?" (own house)":""}${dg?` <span class="mut">· ${dg}</span>`:""}`)}
+  ${fld("Occupants",chips(occ,p=>chip(p)))}
+  ${as.length?fld("Benefic aspects",chips(ben,a=>chip(a.p," "+ord(a.k))))+fld("Malefic aspects",chips(mal,a=>chip(a.p," "+ord(a.k)))):fld("Aspects",'<span class="mut">No planetary aspects on this house</span>')}</div>${xbtn}`}
+function popPlanet(code,p){
+  const c=D.charts[code],s=c.planets[p],row=D.planets.find(r=>r.name===p),by=aspectsBy(c,p),on=aspectsOn(c,s).filter(a=>a.p!==p),f=D.functional[p];
+  const same=PL.filter(q=>q!==p&&c.planets[q]===s);
+  let h=`<div class="dh"><h6><span class="dot ${kc(nat(p))}"></span>${p}</h6><small>${code} ${c.name} · ${SIGNS[s]} · house ${hseOf(c,s)}</small></div><div class="dc">`;
+  if(code==="D1")h+=fld("Position",`<span class="num">${row.deg_str}</span>${row.retro&&p!=="Rahu"&&p!=="Ketu"?" · Retro":""}${row.combust?" · Combust":""}`)+fld("Nakshatra",nk(row.nakshatra,row.pada));
+  if(c.dig[p])h+=fld("Dignity",c.dig[p]);
+  h+=fld("Nature",`${nat(p)} <span class="mut">· ${esc(f.label)}</span>`);
+  if(f.houses.length)h+=fld("Rules",`house ${f.houses.join(", ")}`);
+  if(same.length)h+=fld("Conjunct",chips(same,q=>chip(q)));
+  h+=fld("Aspects",by.map(a=>`${ord(a.k)} → ${SS[a.sign]}${a.on.length?" ("+a.on.map(q=>AB[q]).join(", ")+")":""}`).join("<br>"));
+  h+=fld("Aspected by",chips(on,a=>chip(a.p," "+ord(a.k))));
+  if(code!=="D9")h+=fld("In D9",SIGNS[D.charts.D9.planets[p]]);
+  return h+`</div>${xbtn}`}
+const detEl=()=>$("#chartm").classList.contains("on")?$("#cmdetail"):$("#detail");
+function showDetail(html){$$(".detail").forEach(d=>d.classList.remove("on"));const d=detEl();if(!d)return;d.innerHTML=html;d.classList.add("on");
+  const r=d.getBoundingClientRect();if(r.bottom>innerHeight-10&&!$("#chartm").classList.contains("on"))d.scrollIntoView({behavior:"smooth",block:"nearest"})}
+function clearSel(){if(!sel)return;sel=null;$$(".detail").forEach(d=>d.classList.remove("on"));renderCharts()}
+function onChartClick(e){
+  const svg=e.target.closest("svg.chart");if(!svg||svg.closest(".vgrid"))return;const code=svg.dataset.code;
+  const pt=e.target.closest("[data-p]"),hs=e.target.closest("[data-sign]");let next=null;
+  if(pt)next={code,kind:"planet",p:pt.dataset.p};else if(hs)next={code,kind:"house",sign:+hs.dataset.sign};else return;
+  e.stopPropagation();
+  if(sel&&sel.code===code&&sel.kind===next.kind&&sel.p===next.p&&sel.sign===next.sign){clearSel();return}
+  sel=next;renderCharts();showDetail(next.kind==="house"?popHouse(code,next.sign):popPlanet(code,next.p))}
+document.addEventListener("click",e=>{if(e.target.closest("[data-unsel]")){clearSel();return}if(sel&&!e.target.closest(".detail")&&!e.target.closest("svg.chart"))clearSel()});
+
+/* ---------- views ---------- */
+function fig(code,opts={}){const c=D.charts[code];
+  return`<div class="fig"><div class="cap"><span class="t1">${c.code} · ${c.name}</span><span class="t2">${c.signifies}</span><button class="ib" data-exp="${code}" title="Enlarge"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>${chartSVG(code,opts.detail,opts.tr)}</div>`}
+function renderCharts(){
+  const m=$("#trio");if(m)m.innerHTML=fig("D1",{detail:true,tr:showTr})+fig("D9")+fig("D10");
+  if($("#chartm").classList.contains("on")&&modalCode&&$("#cmchart"))$("#cmchart").innerHTML=chartSVG(modalCode,true,modalCode==="D1"&&showTr)}
+const nowIn=list=>list.find(x=>x.current);
+const pctOf=x=>{const a=new Date(x.start+"T00:00:00"),b=new Date(x.end+"T00:00:00");return Math.max(0,Math.min(100,(Date.now()-a)/(b-a)*100))};
+function lvl(title,x){return`<div class="lv"><small class="sc">${title}</small><b>${x.lord}</b><div class="prog"><i style="width:${pctOf(x)}%"></i></div><span class="until num">until ${fdate(x.end)}</span></div>`}
+function dashBand(){
+  const md=nowIn(D.vimshottari.mahadashas);if(!md)return`<div><div class="bh"><span class="sc">Vimshottari</span></div><span class="mut">The current period is outside the listed range.</span></div>`;
+  const ad=nowIn(md.sub),pd=ad&&nowIn(ad.sub);
+  return`<div><div class="bh"><span class="sc">Running dasha · Vimshottari</span><button class="link" data-go="dasha">Full timeline</button></div>
+  <div class="chain"><span class="live"></span>${md.lord}<i>›</i>${ad?ad.lord:""}${pd?`<i>›</i>${pd.lord}`:""}</div>
+  <div class="lvls">${lvl("Mahadasha",md)}${ad?lvl("Antardasha",ad):""}${pd?lvl("Pratyantar",pd):""}</div></div>`}
+function karBand(){
+  const K=D.karakas,pick=[[K[0],"Atmakaraka"],[K[1],"Amatyakaraka"],[K[6],"Darakaraka"]];
+  return`<div><div class="bh"><span class="sc">Chara karakas</span><span class="mut" style="font-size:12px">7-planet</span></div><div class="kar">`+
+  pick.map(([k,t])=>{const r=D.planets.find(x=>x.name===k.planet);return`<div><small class="sc">${t}</small><b class="${kc(nat(k.planet))}">${k.planet}</b><span class="num">${r.sign_name} ${k.deg.slice(0,6)}</span></div>`}).join("")+`</div></div>`}
+const VIEWS={
+overview(){const M=D.meta,P=D.panchanga,moon=D.planets[1],sun=D.planets[0];
+  const g=(k,v)=>`<div><small class="sc">${k}</small><b>${v}</b></div>`;
+  return`<div class="glance">${g("Lagna",`${D.asc.sign_name} <span class="num">${D.asc.deg_str.slice(0,6)}</span>`)}${g("Moon",`${moon.sign_name} <span>· ${nk(moon.nakshatra,moon.pada)}</span>`)}${g("Sun",sun.sign_name)}${g("Tithi",P.tithi)}${g("Vara",P.vara)}${g("Ayanamsa",`<span class="num" style="color:inherit">${M.ayanamsa_str}</span>`)}</div>
+  <div class="trio" id="trio"></div>
+  <div class="legend"><span><i style="background:var(--ben)"></i>benefic</span><span><i style="background:var(--mal)"></i>malefic</span>${showTr?'<span style="color:var(--accent);font-style:italic">italic · today\'s transits</span>':""}<span>Tap a house for its lord and aspects, a planet for its details</span></div>
+  <div class="detail" id="detail"></div>
+  <div class="band">${dashBand()}${karBand()}</div>`},
+dasha(){const V=D.vimshottari,md=nowIn(V.mahadashas),ad=md&&nowIn(md.sub),pd=ad&&nowIn(ad.sub);
+  const t0=new Date(V.mahadashas[0].start+"T00:00:00"),t1=new Date(V.mahadashas.at(-1).end+"T00:00:00"),span=t1-t0,nowp=(Date.now()-t0)/span*100;
+  let h=`<div class="vh"><h1>Vimshottari dasha</h1><p>Moon in ${nk(V.moon_nakshatra)} · balance at birth ${V.balance_str} of ${V.birth_lord}</p></div>`;
+  if(md)h+=`<div class="chain" style="margin-bottom:18px"><span class="live"></span>${md.lord}<i>›</i>${ad?ad.lord:""}${pd?`<i>›</i>${pd.lord}`:""}</div>`;
+  h+=`<div class="timeline">${V.mahadashas.map(m=>{const w=(new Date(m.end+"T00:00:00")-new Date(m.start+"T00:00:00"))/span*100;return`<div class="${m.current?"cur":""}" style="flex:${w}" title="${m.lord} ${fdate(m.start)} – ${fdate(m.end)}">${w>5?AB[m.lord]:""}</div>`}).join("")}</div>
+  <div class="tlx num"><span>${V.mahadashas[0].start.slice(0,4)}</span>${nowp>0&&nowp<100?`<span style="color:var(--accent);position:absolute;left:${nowp}%;transform:translateX(-50%)">Today</span>`:""}<span>${V.mahadashas.at(-1).end.slice(0,4)}</span></div><h3 class="sc">Mahadasha · Antardasha · Pratyantar</h3>`;
+  V.mahadashas.forEach(m=>{h+=`<details class="${m.current?"cur":""}" ${m.current?"open":""}><summary><span class="lord">${m.lord}</span><span class="dt">${fdate(m.start)} → ${fdate(m.end)}</span>${m.current?'<span class="nowtag">Running</span>':""}</summary>`;
+    m.sub.forEach(a=>{h+=`<details class="${a.current?"cur":""}" ${a.current?"open":""}><summary><span class="lord">${m.lord} – ${a.lord}</span><span class="dt">${fdate(a.start)} → ${fdate(a.end)}</span>${a.current?'<span class="nowtag">Running</span>':""}</summary><div class="pd">${a.sub.map(p=>`<div class="${p.current?"cur":""}"><span>${a.lord} – ${p.lord}</span><span class="dt">${fdate(p.start)}</span></div>`).join("")}</div></details>`});h+=`</details>`});
+  return h},
+vargas(){let h=`<div class="vh"><h1>Divisional charts</h1><p>Twenty vargas, Parashara rules. Tap any chart to enlarge.</p></div><div class="vgrid">${D.chart_order.map(k=>{const c=D.charts[k];return`<figure data-exp="${k}"><figcaption><b>${k} · ${c.name}</b><span>${c.signifies}</span></figcaption>${chartSVG(k,false)}</figure>`}).join("")}</div>`;
+  h+=`<h3 class="sc">Sign placement across vargas</h3><div class="tw"><table class="mx"><thead><tr><th></th>${D.chart_order.map(k=>`<th>${k}</th>`).join("")}</tr></thead><tbody><tr><td><b>Lagna</b></td>${D.chart_order.map(k=>`<td>${SS[D.charts[k].lagna]}</td>`).join("")}</tr>`;
+  PL.forEach(p=>{h+=`<tr><td>${p}</td>${D.chart_order.map(k=>{const c=D.charts[k],d=c.dig[p];return`<td class="${/Exalted|Own/.test(d)?"b":d==="Debilitated"?"m":""}">${SS[c.planets[p]]}</td>`}).join("")}</tr>`});
+  return h+`</tbody></table></div><div class="legend"><span class="b">exalted / own sign</span><span class="m">debilitated</span></div>`},
+grahas(){const P=D.panchanga,asc=D.asc,card=(k,v)=>`<div><small class="sc">${k}</small><b>${v}</b></div>`;
+  let h=`<div class="vh"><h1>Grahas & bhavas</h1><p>${D.asc.sign_name} lagna · whole-sign houses · sign-based drishti</p></div>`;
+  h+=`<div class="facts">${card("Tithi",P.tithi)}${card("Nakshatra",nk(D.planets[1].nakshatra,D.planets[1].pada))}${card("Yoga",P.yoga)}${card("Karana",P.karana)}${card("Vara",P.vara+" · "+P.vara_lord)}${card("Sunrise / set",`<span class="num">${(P.sunrise||"–").slice(0,5)} / ${(P.sunset||"–").slice(0,5)}</span>`)}</div>`;
+  h+=`<h3 class="sc">Planets</h3><div class="tw"><table><thead><tr><th>Graha</th><th>Sign</th><th>Degree</th><th>Nakshatra</th><th>Lord</th><th>House</th><th>Dignity</th><th>Nature</th><th>Flags</th></tr></thead><tbody>`;
+  h+=`<tr><td><b>Lagna</b></td><td>${asc.sign_name}</td><td>${asc.deg_str}</td><td>${nk(asc.nakshatra,asc.pada)}</td><td>${asc.nak_lord}</td><td>1</td><td></td><td></td><td>${asc.vargottama?'<span class="chip b">V</span>':""}</td></tr>`;
+  D.planets.forEach(r=>{const fl=[r.retro&&r.name!=="Rahu"&&r.name!=="Ketu"?'<span class="chip m" title="Retrograde">R</span>':"",r.combust?'<span class="chip m" title="Combust">C</span>':"",r.vargottama?'<span class="chip b" title="Vargottama">V</span>':""].join("");
+    const dc=/Exalted|Own|Moola/.test(r.dignity)?"b":/Debil|Enemy/.test(r.dignity)?"m":"mut";
+    h+=`<tr><td><span class="dot ${kc(nat(r.name))}"></span><b>${r.name}</b></td><td>${r.sign_name}</td><td>${r.deg_str}</td><td>${nk(r.nakshatra,r.pada)}</td><td>${r.nak_lord}</td><td>${r.house}</td><td class="${dc}">${r.dignity}</td><td><span class="chip ${kc(nat(r.name))}">${nat(r.name)}</span></td><td>${fl}</td></tr>`});
+  h+=`</tbody></table></div><div class="legend"><span>R retrograde</span><span>C combust</span><span>V vargottama</span></div>`;
+  const cp=(l,k)=>l.map(p=>`<span class="chip ${k}">${p}</span>`).join("")||'<span class="mut">–</span>';
+  h+=`<h3 class="sc">Houses</h3><div class="tw"><table><thead><tr><th>House</th><th>Sign</th><th>Lord (in)</th><th>Occupants</th><th>Benefic aspects</th><th>Malefic aspects</th></tr></thead><tbody>`;
+  D.houses.forEach(x=>h+=`<tr><td><b>${x.house}</b></td><td>${x.sign_name}</td><td>${x.lord} <span class="mut">(${x.lord_house})</span></td><td>${x.occupants.map(p=>`<span class="chip ${kc(nat(p))}">${p}</span>`).join("")||'<span class="mut">–</span>'}</td><td>${cp(x.benefic_aspects,"b")}</td><td>${cp(x.malefic_aspects,"m")}</td></tr>`);
+  h+=`</tbody></table></div>`;
+  const cols=[...PL,"Lagna"];
+  h+=`<h3 class="sc">Who aspects whom</h3><div class="tw"><table class="mx"><thead><tr><th>Aspecting</th>${cols.map(c=>`<th>${AB[c]||"As"}</th>`).join("")}</tr></thead><tbody>`;
+  PL.forEach(f=>{h+=`<tr><td><span class="dot ${kc(nat(f))}"></span>${f}</td>`;cols.forEach(t=>{if(t===f){h+=`<td class="mut">–</td>`;return}
+    const a=D.aspects.find(x=>x.from===f&&(t==="Lagna"?x.lagna_aspected:x.targets.includes(t)));const conj=t!=="Lagna"&&D.planets.find(r=>r.name===t).sign===D.planets.find(r=>r.name===f).sign;
+    h+=a?`<td class="hit ${kc(nat(f))}">${a.type.replace("th","")}</td>`:conj?`<td class="mut">☌</td>`:`<td></td>`});h+=`</tr>`});
+  h+=`</tbody></table></div><div class="legend"><span>number = aspect counted from the aspecting planet</span><span>☌ conjunction</span></div>`;
+  h+=`<h3 class="sc">Natural & functional nature</h3><div class="tw"><table><thead><tr><th>Graha</th><th>Natural</th><th>Functional</th><th>Rules</th><th>In house</th></tr></thead><tbody>`;
+  D.planets.forEach(r=>{const f=D.functional[r.name];h+=`<tr><td><b>${r.name}</b></td><td><span class="chip ${kc(nat(r.name))}">${nat(r.name)}</span></td><td><span class="dot ${kc(f.kind)}"></span>${esc(f.label)}</td><td>${f.houses.join(", ")||"–"}</td><td>${r.house}</td></tr>`});
+  h+=`</tbody></table></div><div class="legend">Natural: Jupiter, Venus, waxing Moon and unafflicted Mercury benefic; Sun, Mars, Saturn, Rahu, Ketu, waning Moon and afflicted Mercury malefic.</div>`;
+  h+=`<h3 class="sc">Chara karakas · 7-planet scheme</h3><div class="tw"><table><tbody>`;
+  D.karakas.forEach(k=>h+=`<tr><td>${k.role}</td><td><b class="${kc(nat(k.planet))}">${k.planet}</b></td><td>${k.deg}</td></tr>`);
+  return h+`</tbody></table></div>`},
+naks(){const mo=NAKN.indexOf(D.planets[1].nakshatra);
+  return`<div class="vh"><h1>Nakshatras</h1><p>Highlighted: your Moon's nakshatra. Tap any to open its card.</p></div><div class="nkgrid">`+NAKN.map((n,i)=>{const here=D.planets.filter(r=>NAKN.indexOf(r.nakshatra)===i).map(r=>AB[r.name]);if(NAKN.indexOf(D.asc.nakshatra)===i)here.unshift("As");
+    return`<button class="nkt ${i===mo?"me":""}" data-nak="${i}"><small>${i+1} · ${VIM[i%9]}</small><b>${n}</b><small>${here.join(" ")||"&nbsp;"}</small></button>`}).join("")+`</div>`}};
+function setView(v,scroll=true){if(!VIEWS[v])v="overview";view=v;ls.set("view",v);$$(".ri[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  $$(".chartonly").forEach(x=>x.style.visibility=v==="overview"||v==="vargas"?"":"hidden");if(!D)return;sel=null;renderView();if(scroll)scrollTo({top:0})}
+function renderView(){const w=$("#wrap");w.classList.remove("enter");void w.offsetWidth;w.classList.add("enter");w.innerHTML=VIEWS[view]();if(view==="overview")renderCharts()}
+function render(){
+  const M=D.meta;$("#who").classList.remove("hidden");$("#expwrap").classList.remove("hidden");
+  const when=new Date(M.local.slice(0,19)).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
+  $("#who").innerHTML=`<b>${esc(M.name||"Untitled chart")}</b><small>${form.prof?esc(form.prof)+" · ":""}${when} · ${esc(form.q||M.lat.toFixed(2)+", "+M.lon.toFixed(2))}</small>`;
+  setView(view,false);document.title=(M.name?M.name+" · ":"")+"Jo Likhya Kartar"}
+$("#wrap").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){setView(g.dataset.go);return}
+  const x=e.target.closest("[data-exp]");if(x){openModalChart(x.dataset.exp);return}onChartClick(e)});
+$("#chartm").addEventListener("click",e=>{if(!e.target.closest("[data-close]")&&!e.target.closest("[data-unsel]"))onChartClick(e)});
+function openModalChart(code){modalCode=code;clearSel();const c=D.charts[code];$("#cmtitle").innerHTML=`${c.code} · ${c.name} <span class="mut" style="font:400 14px var(--sans)">${c.signifies}</span>`;
+  $("#cmbody").innerHTML=`<div style="max-width:600px;margin:0 auto" id="cmchart">${chartSVG(code,true,code==="D1"&&showTr)}</div><div class="detail" id="cmdetail"></div>`;openModal("#chartm")}
+
+/* ---------- degree drawer ---------- */
+function dms2(x){const d=Math.floor(x),m=Math.floor((x-d)*60);return`${d}°${String(m).padStart(2,"0")}′`}
+function renderDegrees(){
+  const items=[{n:"Asc",ab:"As",lon:D.asc.lon},...D.planets.map(r=>({n:r.name,ab:AB[r.name],lon:r.lon}))].sort((a,b)=>a.lon-b.lon);
+  let g=[],cur=[items[0]];for(let i=1;i<items.length;i++){if(items[i].lon-items[i-1].lon<=2.5)cur.push(items[i]);else{g.push(cur);cur=[items[i]]}}g.push(cur);
+  if(g.length>1&&g[0][0].lon+360-g.at(-1).at(-1).lon<=2.5){g[0]=g.pop().concat(g[0])}
+  let ci=0;const col={};g.forEach(gr=>{if(gr.length>1){gr.forEach(x=>col[x.n]=CLUS[ci%CLUS.length]);ci++}});
+  let h=`<h2><span>Degrees</span><button class="ib" data-close>✕</button></h2><p class="mut" style="font-size:12.5px;margin:-8px 0 18px">Same colour means within 2.5° of each other.</p>`;
+  for(let s=0;s<12;s++){const here=items.filter(x=>Math.floor(x.lon/30)===s);if(!here.length)continue;
+    h+=`<div class="dgrow"><small class="sc">${SIGNS[s]} · house ${(s-D.asc.sign+12)%12+1}</small><svg viewBox="0 0 300 58" style="width:100%;display:block;overflow:visible"><line x1="0" y1="24" x2="300" y2="24" stroke="var(--hair2)" stroke-width="1.5"/>`+
+    [0,5,10,15,20,25,30].map(t=>`<line x1="${t*10}" y1="21" x2="${t*10}" y2="27" stroke="var(--muted)" stroke-width="${t%10?.5:.9}"/>`).join("")+
+    here.map((x,i)=>{const px=(x.lon-s*30)*10,c=col[x.n]||"var(--muted)",ry=[8,42,54][i%3];
+      return`<line x1="${px}" y1="${i%3===0?12:28}" x2="${px}" y2="${i%3===0?20:(i%3===1?36:48)}" stroke="${c}" stroke-width=".8" opacity=".6"/><circle cx="${px}" cy="24" r="3.6" fill="${c}"/><text x="${Math.max(24,Math.min(276,px))}" y="${ry}" font-size="8.5" text-anchor="middle" fill="${c}" font-weight="600" style="font-variant-numeric:tabular-nums">${x.ab} ${dms2(x.lon-s*30)}</text>`}).join("")+`</svg></div>`}
+  const rows=[];
+  PL.forEach(p=>{const a=D.planets.find(r=>r.name===p);
+    ASP[p].forEach(k=>{D.planets.forEach(q=>{if(q.name===p)return;const tgt=(a.sign+k-1)%12;if(q.sign!==tgt)return;const ang=((q.lon-a.lon)%360+360)%360;rows.push({p,q:q.name,k,orb:Math.abs(ang-(k-1)*30)})})});
+    D.planets.forEach(q=>{if(q.name>p&&q.sign===a.sign)rows.push({p,q:q.name,k:1,orb:Math.abs(q.lon-a.lon)})})});
+  rows.sort((x,y)=>x.orb-y.orb);
+  h+=`<h3 class="sc">Aspects & conjunctions by exact orb</h3><div class="tw"><table><thead><tr><th>Planets</th><th>Type</th><th>Orb</th></tr></thead><tbody>`+
+  rows.map(r=>`<tr style="${r.orb<=2.5?"font-weight:600":"color:var(--muted)"}"><td>${r.p} → ${r.q}</td><td>${r.k===1?"conj.":ord(r.k)}</td><td>${r.orb<=2.5?'<span style="color:var(--accent)">●</span> ':""}${dms2(r.orb)}</td></tr>`).join("")+`</tbody></table></div><div class="legend"><span>● within 2.5°</span><span>Sign-based aspects; orb = distance from the exact angle</span></div>`;
+  $("#dgdr").innerHTML=h}
+
+/* ---------- in-app sheets (replace browser prompts) ---------- */
+function ask(o){return new Promise(res=>{const m=$("#askm"),isIn=!o.confirm;
+  $("#askbox").innerHTML=`<h2 style="margin-bottom:8px">${esc(o.title)}</h2>${o.msg?`<p>${esc(o.msg)}</p>`:""}${isIn?`<input id="askin" value="${esc(o.value||"")}" placeholder="${esc(o.placeholder||"")}" autocomplete="off" ${o.list?'list="asklist"':""} style="margin-top:8px">${o.list?`<datalist id="asklist">${o.list.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`:""}`:""}
+  <div class="acts2"><button class="btn" data-a="c">Cancel</button><button class="btn ${o.danger?"danger":"primary"}" data-a="o">${esc(o.ok||"Save")}</button></div>`;
+  openModal("#askm",false);const inp=$("#askin");setTimeout(()=>inp?inp.select():m.querySelector("[data-a=o]").focus(),40);
+  const done=v=>{m.classList.remove("on");m.onclick=null;m.onkeydown=null;res(v)};
+  m.onclick=e=>{const a=e.target.closest("[data-a]");if(a)done(a.dataset.a==="o"?(inp?inp.value:true):null);else if(e.target===m)done(null)};
+  m.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();done(inp?inp.value:true)}if(e.key==="Escape"){e.stopPropagation();done(null)}}})}
+
+/* ---------- library ---------- */
+async function loadLib(){try{if(OFFLINE)throw 0;const r=await fetch("/api/library");if(!r.ok)throw 0;lib=await r.json()}catch{try{lib=JSON.parse(ls.get("lib","[]"))}catch{lib=[]}}if(!Array.isArray(lib))lib=[]}
+async function saveLib(){ls.set("lib",JSON.stringify(lib));if(OFFLINE)return;try{await fetch("/api/library",{method:"POST",body:JSON.stringify(lib)})}catch{}}
+function mergeLib(d){let add=0,upd=0;const by=new Map(lib.map(x=>[x.id,x]));
+  d.forEach(x=>{if(!x||!x.date)return;x={...x,id:x.id||uid()};const ex=by.get(x.id);if(!ex){lib.push(x);by.set(x.id,x);add++}else if((x.updated||0)>(ex.updated||0)){Object.assign(ex,x);upd++}});return[add,upd]}
+async function shareOrDownload(blob,name,title){const file=new File([blob],name,{type:blob.type});
+  if((OFFLINE||!LOCAL)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title});return"shared"}catch(e){if(e.name==="AbortError")return"cancelled";if(e.name==="NotAllowedError")return"retry"}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);return"downloaded"}
+async function exportBackup(){const d=new Date(),z=n=>String(n).padStart(2,"0");
+  const r=await shareOrDownload(new Blob([JSON.stringify(lib,null,1)],{type:"application/json"}),`Jo Likhya Kartar backup ${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.json`,"Jo Likhya Kartar backup");
+  if(r==="shared"||r==="downloaded"){ls.set("lastbackup",String(Date.now()));toast(r==="shared"?"Backup shared":"Backup saved to Downloads")}else if(r==="retry")toast("Tap again to share the backup")}
+const allTags=()=>[...new Set([...BASE_TAGS,...lib.flatMap(x=>x.tags||[])])];
+const allProfs=()=>{const m=new Map();lib.forEach(x=>{const p=(x.prof||"").trim();if(p&&!m.has(p.toLowerCase()))m.set(p.toLowerCase(),p)});return[...m.values()].sort((a,b)=>a.localeCompare(b))};
+function normProf(p){p=(p||"").trim();if(!p)return"";const hit=allProfs().find(q=>q.toLowerCase()===p.toLowerCase());if(hit)return hit;return p===p.toLowerCase()||p===p.toUpperCase()?p.toLowerCase().replace(/(^|[\s/-])\p{L}/gu,m=>m.toUpperCase()):p}
+function openLib(){renderLib();$("#libdr").classList.add("on");$("#scrim").classList.add("on");$("#libbtn").classList.add("on")}
+const GROUPS={none:"None",lagna:"Lagna",moon:"Moon sign",nak:"Nakshatra",tag:"Tag",prof:"Profession"};
+function groupKeys(x,g){
+  if(g==="lagna")return[x.lagna!=null?SIGNS[x.lagna]:"Unknown"];if(g==="moon")return[x.moon!=null?SIGNS[x.moon]:"Unknown"];
+  if(g==="nak")return[x.nak||"Unknown"];if(g==="tag")return(x.tags||[]).length?x.tags:["No tag"];
+  if(g==="prof")return[(x.prof||"").trim()||"No profession"];return["All"]}
+function groupRank(g,k){if(/^(Unknown|No tag|No profession)$/.test(k))return 1e4;if(g==="lagna"||g==="moon")return SIGNS.indexOf(k);if(g==="nak")return NAKN.indexOf(k);return 0}
+function libRow(x){return`<div class="lrow ${x.id===libId?"cur":""}" data-id="${x.id}" data-act="open"><div class="lt"><b>${esc(x.name||"Untitled")}</b><button class="star ${x.fav?"on":""}" data-act="fav" title="Favourite">${x.fav?"★":"☆"}</button><button class="ib more" data-act="more" title="More">⋯</button></div>
+  ${x.prof?`<div class="lp">${esc(x.prof)}</div>`:""}
+  <div class="lm num">${fdate(x.date)} · ${esc((x.time||"").slice(0,5))} · ${esc(x.q||x.lat+", "+x.lon)}</div>
+  <div class="lm">Lagna ${x.lagna!=null?SIGNS[x.lagna]:"–"} · Moon ${x.moon!=null?SIGNS[x.moon]:"–"}${x.nak?" · "+esc(x.nak):""}</div>
+  ${(x.tags||[]).length?`<div class="tg">${x.tags.map(esc).join(" · ")}</div>`:""}
+  <div class="lacts"><button data-act="rename">Rename</button><button data-act="prof">Profession</button><button data-act="tags">Tags</button><button data-act="dup">Duplicate</button><button class="del" data-act="del">Delete</button></div></div>`}
+function renderLib(){
+  const q=libf.q.toLowerCase();
+  let items=lib.filter(x=>(!q||[x.name,x.q,x.prof,(x.tags||[]).join(" "),x.nak].join(" ").toLowerCase().includes(q))&&(libf.tag==="all"||(libf.tag==="fav"?x.fav:(x.tags||[]).includes(libf.tag)))&&(libf.lagna===""||x.lagna==libf.lagna)&&(libf.moon===""||x.moon==libf.moon)&&(libf.prof===""||(x.prof||"").toLowerCase()===libf.prof.toLowerCase()));
+  items.sort((a,b)=>libf.sort==="name"?(a.name||"").localeCompare(b.name||""):(b.updated||0)-(a.updated||0));
+  const opts=v=>`<option value="">Any</option>`+SIGNS.map((s,i)=>`<option value="${i}" ${v==i&&v!==""?"selected":""}>${s}</option>`).join("");
+  const nf=(libf.lagna!=="")+(libf.moon!=="")+(libf.prof!=="");let body;
+  if(!items.length)body=`<div class="mut" style="padding:36px 0;text-align:center;font-size:13px">${lib.length?"No charts match these filters.":"Nothing saved yet.<br>Create a chart and keep “Save to library” ticked."}</div>`;
+  else if(libf.group==="none")body=items.map(libRow).join("");
+  else{const m=new Map();items.forEach(x=>groupKeys(x,libf.group).forEach(k=>{if(!m.has(k))m.set(k,[]);m.get(k).push(x)}));
+    const keys=[...m.keys()].sort((a,b)=>groupRank(libf.group,a)-groupRank(libf.group,b)||a.localeCompare(b));
+    body=keys.map(k=>{const id=libf.group+":"+k,open=libOpen.has(id)||!!q;return`<div class="grp ${open?"open":""}"><button class="gh" data-grp="${esc(id)}"><span class="chev"></span>${esc(k)}<span class="cnt">${m.get(k).length}</span></button><div class="gbody">${m.get(k).map(libRow).join("")}</div></div>`}).join("")}
+  $("#libdr").innerHTML=`<h2><span>Library <span class="mut" style="font:400 14px var(--sans)">${lib.length}</span></span><button class="ib" data-close>✕</button></h2>
+  <input id="lq" placeholder="Search name, place, profession" value="${esc(libf.q)}">
+  <div class="fchips"><button data-tag="all" class="${libf.tag==="all"?"on":""}">All</button><button data-tag="fav" class="${libf.tag==="fav"?"on":""}">★ Favourites</button>${allTags().map(t=>`<button data-tag="${esc(t)}" class="${libf.tag===t?"on":""}">${esc(t)}</button>`).join("")}</div>
+  <div class="lsel"><div><label style="margin-top:0">Group by</label><select id="lfg">${Object.entries(GROUPS).map(([k,v])=>`<option value="${k}" ${libf.group===k?"selected":""}>${v}</option>`).join("")}</select></div>
+  <div><label style="margin-top:0">Sort</label><select id="lfs"><option value="recent" ${libf.sort==="recent"?"selected":""}>Recent</option><option value="name" ${libf.sort==="name"?"selected":""}>Name</option></select></div></div>
+  <details class="morefil" ${nf?"open":""}><summary>Filters ${nf?`<span class="badge">${nf}</span>`:""}</summary>
+  <div class="lsel" style="grid-template-columns:1fr 1fr 1fr"><div><label style="margin-top:4px">Lagna</label><select id="lfl">${opts(libf.lagna)}</select></div><div><label style="margin-top:4px">Moon sign</label><select id="lfm">${opts(libf.moon)}</select></div>
+  <div><label style="margin-top:4px">Profession</label><select id="lfp"><option value="">Any</option>${allProfs().map(p=>`<option ${libf.prof.toLowerCase()===p.toLowerCase()?"selected":""}>${esc(p)}</option>`).join("")}</select></div></div></details>
+  <div style="margin-top:12px">${body}</div>
+  <div class="lfoot"><button class="btn" id="exp">Back up</button><button class="btn" id="imp">Restore / merge</button></div>`}
+$("#libdr").addEventListener("input",e=>{if(e.target.id==="lq"){libf.q=e.target.value;const p=e.target.selectionStart;renderLib();const q=$("#lq");q.focus();q.setSelectionRange(p,p)}});
+$("#libdr").addEventListener("change",e=>{const id=e.target.id;if(!/^lf/.test(id))return;if(id==="lfl")libf.lagna=e.target.value;if(id==="lfm")libf.moon=e.target.value;if(id==="lfp")libf.prof=e.target.value;if(id==="lfs")libf.sort=e.target.value;if(id==="lfg"){libf.group=e.target.value;ls.set("libgroup",libf.group)}renderLib()});
+$("#libdr").addEventListener("click",async e=>{
+  const t=e.target.closest("[data-tag]");if(t){libf.tag=t.dataset.tag;renderLib();return}
+  const g=e.target.closest("[data-grp]");if(g){const id=g.dataset.grp;libOpen.has(id)?libOpen.delete(id):libOpen.add(id);ls.set("libopen",JSON.stringify([...libOpen]));g.parentElement.classList.toggle("open");return}
+  if(e.target.id==="exp"){exportBackup();return}
+  if(e.target.id==="imp"){$("#impf").click();return}
+  const act=e.target.closest("[data-act]"),row=e.target.closest(".lrow");if(!act||!row)return;
+  const i=lib.findIndex(x=>x.id===row.dataset.id),x=lib[i];if(!x)return;const a=act.dataset.act;e.stopPropagation();
+  if(a==="open"){closeAll();openItem(x)}
+  else if(a==="more"){row.classList.toggle("acts")}
+  else if(a==="fav"){x.fav=!x.fav;x.updated=Date.now();await saveLib();renderLib()}
+  else if(a==="rename"){const n=await ask({title:"Rename chart",value:x.name||"",placeholder:"Name"});if(n!==null){x.name=n.trim();x.updated=Date.now();await saveLib();renderLib();if(libId===x.id&&form){form.name=x.name;show(form)}}}
+  else if(a==="prof"){const n=await ask({title:"Profession",msg:x.name||"",value:x.prof||"",placeholder:"e.g. Doctor",list:allProfs()});if(n!==null){x.prof=normProf(n);x.updated=Date.now();if(libId===x.id&&form){form.prof=x.prof;render()}await saveLib();renderLib()}}
+  else if(a==="tags"){const n=await ask({title:"Tags",msg:"Separate tags with commas.",value:(x.tags||[]).join(", "),placeholder:"Family, Clients"});if(n!==null){x.tags=n.split(",").map(s=>s.trim()).filter(Boolean);x.updated=Date.now();await saveLib();renderLib()}}
+  else if(a==="dup"){lib.unshift({...x,id:uid(),name:(x.name||"Untitled")+" (copy)",created:Date.now(),updated:Date.now()});await saveLib();renderLib()}
+  else if(a==="del"){if(await ask({title:"Delete this chart?",msg:`“${x.name||"Untitled"}” will be removed from the library.`,confirm:true,ok:"Delete",danger:true})){lib.splice(i,1);if(libId===x.id)libId=null;await saveLib();renderLib()}}});
+$("#impf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw 0;const[a,u]=mergeLib(d);await saveLib();if($("#libdr").classList.contains("on"))renderLib();if($("#phonem").classList.contains("on"))openPhone();
+  toast(a||u?`Added ${a} chart${a===1?"":"s"}${u?`, updated ${u}`:""}`:"Everything in that file is already here");backfill();if(!D&&lib.length)openItem(lib[0])}catch{toast("That file isn't a Jo Likhya Kartar backup.")}e.target.value=""};
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+async function backfill(){const todo=lib.filter(x=>x.date&&(x.nak==null||x.lagna==null||x.moon==null));if(!todo.length)return;
+  for(const x of todo){try{const j=await fetchChart(x);x.lagna=j.asc.sign;x.moon=j.planets[1].sign;x.nak=j.planets[1].nakshatra}catch{}}
+  await saveLib();if($("#libdr").classList.contains("on"))renderLib()}
+
+/* ---------- form & calc ---------- */
+const F=["name","prof","date","time","q","lat","lon","tz","off","ayan","node"];
+function fillForm(o){F.forEach(k=>{$("#"+k).value=o?.[k]??""});if(!o?.ayan)$("#ayan").value="lahiri";if(!o?.node)$("#node").value="mean"}
+function readForm(){const o={};F.forEach(k=>o[k]=$("#"+k).value);return o}
+function drawFTags(){$("#ftags").innerHTML=allTags().map(t=>`<button data-ft="${esc(t)}" class="${ftags.has(t)?"on":""}">${esc(t)}</button>`).join("")+`<button data-ft="+" style="background:none;color:var(--accent)">＋ Tag</button>`}
+$("#ftags").onclick=async e=>{const b=e.target.closest("[data-ft]");if(!b)return;let t=b.dataset.ft;if(t==="+"){t=((await ask({title:"New tag",placeholder:"e.g. Cousins",ok:"Add"}))||"").trim();if(!t)return;ftags.add(t)}else ftags.has(t)?ftags.delete(t):ftags.add(t);drawFTags()};
+function openForm(edit){
+  $("#err").textContent="";$("#hits").style.display="none";
+  if(edit&&form){fillForm(form);$("#ftitle").textContent="Edit chart";ftags=new Set((lib.find(x=>x.id===libId)||{}).tags||[]);$("#savechk").checked=!!libId}
+  else{const d=new Date(),z=n=>String(n).padStart(2,"0");fillForm({date:`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`,time:`${z(d.getHours())}:${z(d.getMinutes())}:00`,tz:Intl.DateTimeFormat().resolvedOptions().timeZone});
+    ftags=new Set();$("#ftitle").textContent="New chart";$("#savechk").checked=true}
+  $("#profs").innerHTML=allProfs().map(p=>`<option value="${esc(p)}">`).join("");
+  drawFTags();openModal("#formm");setTimeout(()=>$("#name").focus(),60)}
+function chartParams(f,extra={}){
+  const p=new URLSearchParams({name:f.name||"",date:f.date,time:f.time.length===5?f.time+":00":f.time,lat:f.lat,lon:f.lon,tz:f.tz||"UTC",ayanamsa:f.ayan||"lahiri",node:f.node||"mean",...extra});
+  if(f.off!==""&&f.off!=null&&!extra.tzoffset)p.set("tzoffset",f.off);return p}
+function localChart(p){if(p.lat===""||p.lon===""||isNaN(parseFloat(p.lat))||isNaN(parseFloat(p.lon)))throw new Error("Latitude and longitude are required.");
+  return E.compute(p.date,p.time,parseFloat(p.lat),parseFloat(p.lon),p.tz||"UTC",p.ayanamsa||"lahiri",p.node||"mean",p.tzoffset??null,p.name||"")}
+async function fetchChart(f,extra={}){if(OFFLINE){await engineReady;return localChart(Object.fromEntries(chartParams(f,extra)))}
+  const r=await fetch("/api/chart?"+chartParams(f,extra));if(r.status===401){location.reload();throw new Error("Locked")}const j=await r.json();if(j.error)throw new Error(j.error);return j}
+async function loadTransit(){if(!form)return;const n=new Date(),z=x=>String(x).padStart(2,"0");
+  try{const j=await fetchChart({...form,off:""},{date:`${n.getUTCFullYear()}-${z(n.getUTCMonth()+1)}-${z(n.getUTCDate())}`,time:`${z(n.getUTCHours())}:${z(n.getUTCMinutes())}:00`,tzoffset:"0",tz:"UTC"});
+    transit={};j.planets.forEach(r=>transit[r.name]=r.sign)}catch{transit=null}}
+async function show(f){D=await fetchChart(f);form=f;sel=null;transit=null;if(showTr)await loadTransit();render();
+  $("#trbtn").classList.toggle("on",showTr);ls.set("last",libId||"");ls.set("lastform",JSON.stringify(f))}
+$("#go").onclick=async()=>{
+  const f=readForm();$("#err").textContent="";
+  if(!f.date||!f.time||f.lat===""||f.lon===""){$("#err").textContent="Date, time and place are required. Use Find, or open Coordinates to type latitude and longitude.";$("#advd").open=f.lat===""||f.lon==="";return}
+  f.prof=normProf(f.prof);const b=$("#go");b.disabled=true;b.textContent="Calculating…";
+  try{await show(f)}catch(e){$("#err").textContent=String(e.message||e);b.disabled=false;b.textContent="Calculate";return}
+  b.disabled=false;b.textContent="Calculate";
+  if($("#savechk").checked){const now=Date.now(),rec={...f,tags:[...ftags],lagna:D.asc.sign,moon:D.planets[1].sign,nak:D.planets[1].nakshatra,updated:now};
+    const ex=lib.find(x=>x.id===libId);if(ex)Object.assign(ex,rec);else{libId=uid();lib.unshift({id:libId,fav:false,created:now,...rec})}await saveLib();ls.set("last",libId)}
+  closeAll();if(view!=="overview")setView("overview")};
+function openItem(x){libId=x.id;show(x).catch(e=>toast(e.message))}
+async function geocode(q){
+  if(!OFFLINE){const r=await fetch("/api/geocode?q="+encodeURIComponent(q)),j=await r.json();if(j.error)throw new Error(j.error);return j}
+  const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?"+new URLSearchParams({name:q,count:8,language:"en",format:"json"}));const j=await r.json();
+  return(j.results||[]).map(p=>({label:[p.name,p.admin1,p.country].filter(Boolean).join(", "),lat:p.latitude,lon:p.longitude,tz:p.timezone||""}))}
+function savedPlaces(q){const m=new Map();q=q.toLowerCase();lib.forEach(x=>{if(x.q&&x.lat!==""&&x.q.toLowerCase().includes(q)&&!m.has(x.q))m.set(x.q,{label:x.q,lat:x.lat,lon:x.lon,tz:x.tz,saved:1})});return[...m.values()].slice(0,4)}
+$("#find").onclick=async()=>{const q=$("#q").value.trim();if(!q)return;const hits=$("#hits");hits.style.display="block";
+  const pick=x=>{const d=document.createElement("div");d.innerHTML=esc(x.label)+(x.saved?' <span class="mut">· saved</span>':"");d.onclick=()=>{$("#lat").value=x.lat;$("#lon").value=x.lon;$("#tz").value=x.tz;$("#off").value="";$("#q").value=x.label;hits.style.display="none";toast(`${(+x.lat).toFixed(3)}, ${(+x.lon).toFixed(3)} · ${x.tz}`)};hits.appendChild(d)};
+  const sv=savedPlaces(q);hits.innerHTML="";sv.forEach(pick);const wait=document.createElement("div");wait.className="mut";wait.textContent="Searching…";hits.appendChild(wait);
+  try{const j=(await geocode(q)).filter(x=>!sv.some(s=>s.label===x.label));wait.remove();j.forEach(pick);if(!j.length&&!sv.length)hits.innerHTML="<div class='mut'>No results</div>"}
+  catch{wait.textContent=(sv.length?"":"")+"Place search needs internet. Open Coordinates to type latitude, longitude and timezone."}};
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#find").click()}});
+
+/* ---------- nakshatra cards ---------- */
+const NAKN=["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"];
+const VIM=["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"];
+const ARCS=["Creation","Maintenance","Transformation"];
+// [deity, symbol, essence, name-syllables]. Deity, symbol and essence summarised from K. Srinivas, "27 Nakshatras".
+const NAK=[
+["The Ashwins, divine twin horsemen and healers","Horse's head","Swift, energetic and pioneering. It opens the zodiac with a spontaneous, healing urge to begin.","Chu Che Cho La"],
+["Yama, lord of dharma and death","Yoni (the womb)","Moral restraint and the discipline to carry life's creative and destructive forces. Tied to inner judgment and the soul's journey.","Li Lu Le Lo"],
+["Agni, god of fire and purification","Razor or blade","Purification by fire, initiation and sacrifice. It cuts through illusion.","A I U E"],
+["Prajapati, the creator","Chariot","Fertility, beauty, sensuality and the creative potential of the material world. The Moon is exalted here, strengthening nurture and growth.","O Va Vi Vu"],
+["Soma, god of the immortal nectar","Deer's head","Curious and searching, emotionally reflective, with a mystical longing for beauty and perfection.","Ve Vo Ka Ki"],
+["Rudra, the storm god and fierce protector","Teardrop","Growth through emotional upheaval. The chaos and pain that cleanse and allow development.","Ku Gha Ng Chha"],
+["Aditi, the earth mother and mother of the Adityas","Quiver of arrows","Renewal and the return of light after the storm. Resourcefulness and inner stability.","Ke Ko Ha Hi"],
+["Brihaspati, guru of the gods","Cow's udder or lotus","Nourishment through devotion, discipline and wisdom; closely aligned with spiritual service.","Hu He Ho Da"],
+["Sarpa, the serpent deity","Coiled snake","Mystical, entwining and psychologically deep. Governs emotional transformation and karmic entanglement.","Di Du De Do"],
+["The Pitris, the ancestors","Royal throne","Family lineage, power and ancestral standing. The authority that comes from tradition.","Ma Mi Mu Me"],
+["Bhaga, god of fortune and enjoyment","Front legs of a bed","Pleasure, beauty and restful creativity. Enjoying life's refined pleasures.","Mo Ta Ti Tu"],
+["Aryaman, guardian of sacred contracts","Back legs of a bed","Social order, lasting commitments and duty. Responsibility within dharma.","Te To Pa Pi"],
+["Savitur, solar deity of inspiration","Open hand","Skill, precision and mastery gained through craft and careful attention.","Pu Sha Na Tha"],
+["Tvastar, the celestial architect","Pearl","Creative brilliance and an eye for aesthetics; the ability to shape beauty and form.","Pe Po Ra Ri"],
+["Vayu, god of the wind","Coral or sword","Independence, freedom of movement and adaptability. A search for truth in every direction.","Ru Re Ro Ta"],
+["Indra-Agni, gods of sky and fire","Archway or forked branch","Goal-driven, forceful and ambitious, aiming at success in both material and spiritual life.","Ti Tu Te To"],
+["Mitra, god of friendship and devotion","Lotus","Loyalty, devotion and emotional endurance. Deep friendships and spiritual alliances.","Na Ni Nu Ne"],
+["Indra, king of the gods","Earring or talisman","Seniority, protective responsibility and leadership, with a sharp, capable mind.","No Ya Yi Yu"],
+["Nirriti, goddess of dissolution","Roots tied together","Sweeping change and uprooting what no longer serves, driven by a quest for ultimate truth.","Ye Yo Bha Bhi"],
+["Apas, goddess of sacred water","Fan or winnowing basket","Purification and clearing away confusion, with emotional conviction.","Bhu Dha Pha Dha"],
+["The Vishwadevas, universal principles","Elephant tusk","Moral strength and the endurance to carry it through; a capacity to lead within society.","Bhe Bho Ja Ji"],
+["Vishnu, preserver of the universe","Ear","Attentive listening and love of spiritual learning; receiving and offering guidance.","Ju Je Jo Gha"],
+["The Eight Vasus, cosmic elements","Drum","Rhythm, musical or festive talent and material prosperity. Celebration is a recurring theme.","Ga Gi Gu Ge"],
+["Varuna, keeper of cosmic law and healing","Circle","Alternative healing and mystical interests; inner upheaval that leads to change.","Go Sa Si Su"],
+["Aja Ekapada, the one-footed goat, a form of Rudra","Twin faces or lightning strike","Intensely insightful, with emphasis on sacrifice and sudden spiritual awakening.","Se So Da Di"],
+["Ahir Budhnya, the serpent of the deep","Funeral cot or serpent","Steadiness, calm and inner transformation. Change that happens from within.","Du Tha Jha Na"],
+["Pushan, nurturer and protector of travellers","Drum or fish","Gentleness and safe passage through life's transitions. The completion of the soul's journey.","De Do Cha Chi"]];
+const nIdx=n=>NAKN.indexOf(n);
+const nk=(n,pd)=>`<a class="nk" data-nak="${nIdx(n)}">${n}${pd?" "+pd:""}</a>`;
+function spanStr(i){const a=i*360/27,b=(i+1)*360/27,f=x=>{const s=Math.floor(x/30)%12,d=x-Math.floor(x/30)*30;return`${dms2(d)} ${SIGNS[s]}`};return`${f(a)} – ${f(b)}`}
+function openNak(i){
+  i=(i+27)%27;const n=NAK[i],name=NAKN[i],ruler=VIM[i%9];
+  const here=[];if(nIdx(D.asc.nakshatra)===i)here.push({n:"Lagna",pd:D.asc.pada,x:D.asc.deg_str+" "+D.asc.sign_name});
+  D.planets.forEach(r=>{if(nIdx(r.nakshatra)===i)here.push({n:r.name,pd:r.pada,x:r.deg_str+" "+r.sign_name})});
+  const moonHere=nIdx(D.planets[1].nakshatra)===i,mp=D.planets[1].pada;
+  const pads=[0,1,2,3].map(k=>{const st=i*360/27+k*(360/108),sg=Math.floor(st*9/30)%12;return`<div class="${moonHere&&mp===k+1?"me":""}"><small class="sc">Pada ${k+1} · ${SS[sg]}</small><b>${n[3].split(" ")[k]}</b></div>`}).join("");
+  $("#nakbox").innerHTML=`<div class="nkhead"><div style="display:flex;justify-content:space-between;align-items:center"><small class="sc" style="color:var(--accent)">${i+1} of 27 · ${ARCS[Math.floor(i/9)]}</small><button class="ib" data-close>✕</button></div><h1>${name}</h1><div class="mut num">${spanStr(i)}</div></div>
+  <div class="nkbody"><div class="nkfacts"><div><small class="sc">Ruler</small><b>${ruler}</b></div><div><small class="sc">Deity</small><b>${n[0]}</b></div><div><small class="sc">Symbol</small><b>${n[1]}</b></div></div>
+  <p class="essence">${n[2]}</p>
+  <h3 class="sc" style="margin-top:22px">Padas · name syllables</h3><div class="pads">${pads}</div>
+  <h3 class="sc" style="margin-top:22px">In this chart</h3>${here.length||moonHere?`<div class="here">${moonHere?`<div><span><b>Janma nakshatra</b> · Vimshottari begins with ${D.vimshottari.birth_lord}</span><span class="mut">balance ${D.vimshottari.balance_str}</span></div>`:""}${here.map(h=>`<div><span><b>${h.n}</b> · pada ${h.pd}</span><span class="mut num">${h.x}</span></div>`).join("")}</div>`:`<div class="mut">No planets or Lagna fall here.</div>`}</div>
+  <div class="nkfoot"><button class="btn" data-nkgo="${i-1}">‹ ${NAKN[(i+26)%27]}</button><span style="text-align:center">Summarised from K. Srinivas, “27 Nakshatras”.</span><button class="btn" data-nkgo="${i+1}">${NAKN[(i+1)%27]} ›</button></div>`;
+  openModal("#nakm")}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-nkgo]");if(g){openNak(+g.dataset.nkgo);return}
+  const t=e.target.closest("[data-nak]");if(t&&D&&+t.dataset.nak>=0){e.preventDefault();clearSel();openNak(+t.dataset.nak)}});
+
+/* ---------- export: PDF report & WhatsApp ---------- */
+const WA_DEFAULT="919888889153";
+const waNum=()=>ls.get("wa",WA_DEFAULT).replace(/\D/g,"");
+const fmtNum=n=>"+"+(n.length===12&&n.startsWith("91")?n.replace(/^(\d{2})(\d{5})(\d{5})$/,"$1 $2 $3"):n);
+let toastT;function toast(m,ms=3200){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),ms)}
+const repParams=()=>chartParams(form,{place:form.q||"",style});
+const pdfName=()=>((form.name||"").replace(/[^\p{L}\p{N} ._-]/gu,"").trim()||"Kundali")+" - Kundali.pdf";
+let pdfC={k:"",b:null,p:null};
+function getPdf(){const k=repParams().toString();if(pdfC.k===k&&pdfC.p)return pdfC.p;
+  const c={k,b:null,p:null};
+  if(OFFLINE){c.p=engineReady.then(()=>{const p=Object.fromEntries(repParams());return new Blob([R.buildReport(localChart(p),p.place,p.style)],{type:"application/pdf"})}).then(b=>(c.b=b,b));
+    c.p.catch(()=>{if(pdfC===c)pdfC={k:"",b:null,p:null}});pdfC=c;return c.p}
+  c.p=fetch("/api/report.pdf?"+k).then(async r=>{if(!r.ok){let m="report failed";try{m=(await r.json()).error}catch{}throw new Error(m)}return r.blob()}).then(b=>(c.b=b,b));
+  c.p.catch(()=>{if(pdfC===c)pdfC={k:"",b:null,p:null}});pdfC=c;return c.p}
+async function downloadPdf(){menu(false);if(!D)return;
+  if(OFFLINE){let b=pdfC.k===repParams().toString()?pdfC.b:null;if(!b){try{b=await getPdf()}catch(e){toast("Couldn't make the report: "+e.message,5000);return}}
+    const r=await shareOrDownload(b,pdfName(),pdfName().replace(/\.pdf$/,""));if(r==="retry")toast("Report ready. Tap again to save or share it.");else if(r==="downloaded")toast("Report saved");return}
+  if(!LOCAL&&!window.isSecureContext){location.href="/api/report.pdf?"+repParams()+"&dl=1";return}
+  toast("Preparing the report…");
+  try{const b=await getPdf(),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=pdfName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast("Report saved to Downloads")}
+  catch(e){toast("Couldn't make the report: "+e.message,5000)}}
+async function sendWa(){menu(false);if(!D)return;
+  if(OFFLINE){let b=pdfC.k===repParams().toString()?pdfC.b:null;if(!b){try{b=await getPdf()}catch(e){toast("Couldn't make the report: "+e.message,5000);return}}
+    toast("Choose WhatsApp, then your chat",5000);const r=await shareOrDownload(b,pdfName(),pdfName().replace(/\.pdf$/,""));
+    if(r==="retry")toast("Report ready. Tap Send to WhatsApp again.");else if(r==="downloaded")toast("Report saved. Attach it in WhatsApp.",6000);return}
+  if(!LOCAL&&!(navigator.canShare)){ // iPhone over Wi-Fi: open the PDF, then Share › WhatsApp
+    toast("Opening the report… tap Share, then WhatsApp",6000);location.href="/api/report.pdf?"+repParams();return}
+  let b=pdfC.k===repParams().toString()?pdfC.b:null;
+  if(!b){toast("Preparing the report…");try{b=await getPdf()}catch(e){toast("Couldn't make the report: "+e.message,5000);return}}
+  const file=new File([b],pdfName(),{type:"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    toast("Choose WhatsApp, then your chat ("+fmtNum(waNum())+")",6000);
+    try{await navigator.share({files:[file],title:pdfName().replace(/\.pdf$/,""),text:"Kundali report"+(form.name?" · "+form.name:"")});return}
+    catch(e){if(e.name==="AbortError"){toast("Sharing cancelled");return}}}
+  if(!LOCAL){location.href="/api/report.pdf?"+repParams();return}
+  try{const r=await fetch("/api/whatsapp",{method:"POST",body:JSON.stringify({...Object.fromEntries(repParams()),phone:waNum()})}),j=await r.json();if(j.error)throw new Error(j.error);
+    if(!j.whatsapp_opened)window.open("https://wa.me/"+waNum(),"_blank");
+    toast(j.mac?"Saved in Downloads › Jo Likhya Kartar and shown in Finder. WhatsApp is open on your chat: drag the PDF in.":"Saved to "+j.path+". WhatsApp is open: attach the PDF.",9000)}
+  catch(e){toast("Couldn't send: "+e.message,5000)}}
+async function changeNum(){const n=await ask({title:"WhatsApp number",msg:"Include the country code.",value:fmtNum(waNum()),placeholder:"+91 98888 89153"});
+  if(n!==null&&n.replace(/\D/g,"").length>=8){ls.set("wa",n.replace(/\D/g,""));toast("Reports will go to "+fmtNum(waNum()))}}
+function menu(force){const m=$("#expmenu"),on=force??!m.classList.contains("on");m.classList.toggle("on",on);$("#expbtn").classList.toggle("on",on);
+  if(on){$("#wanum").textContent=fmtNum(waNum());if(LOCAL||OFFLINE)getPdf().catch(()=>{})}}
+$("#expbtn").onclick=e=>{e.stopPropagation();$("#mmenu").classList.remove("on");menu()};
+$("#expmenu").onclick=e=>{e.stopPropagation();const x=e.target.closest("[data-x]");if(!x)return;const a=x.dataset.x;
+  if(a==="pdf")downloadPdf();else if(a==="wa")sendWa();else if(a==="num"){menu(false);changeNum()}};
+document.addEventListener("click",e=>{if(!e.target.closest("#expwrap"))menu(false);if(!e.target.closest("#mmore"))$("#mmenu").classList.remove("on")});
+
+/* ---------- command palette ---------- */
+let palItems=[],palI=0;
+function actions(){const a=[
+  {t:"Chart",i:"overview",k:()=>setView("overview"),s:"1",need:1},{t:"Dasha timeline",i:"dasha",k:()=>setView("dasha"),s:"2",need:1},
+  {t:"Divisional charts",i:"vargas",k:()=>setView("vargas"),s:"3",need:1},{t:"Grahas & houses",i:"grahas",k:()=>setView("grahas"),s:"4",need:1},
+  {t:"Nakshatras",i:"naks",k:()=>setView("naks"),s:"5",need:1},
+  {t:"New chart",i:"plus",k:()=>openForm(),s:"N"},{t:"Edit birth details",i:"user",k:()=>openForm(true),need:1},
+  {t:"Library",i:"lib",k:openLib,s:"/"},
+  {t:"Download PDF report",i:"pdf",k:downloadPdf,s:"P",need:1},{t:"Send to WhatsApp",i:"wa",k:sendWa,need:1},{t:"Change WhatsApp number",i:"wa",k:changeNum},
+  {t:showTr?"Hide transits":"Show today's transits",i:"tr",k:toggleTr,s:"T",need:1},{t:"Degrees & close aspects",i:"deg",k:openDeg,s:"D",need:1},
+  {t:style==="north"?"South Indian chart style":"North Indian chart style",i:"grid",k:()=>setStyle(style==="north"?"south":"north"),need:1},
+  ...Object.entries(THEMES).map(([k,v])=>({t:"Appearance: "+v,i:"theme",k:()=>setTheme(k),s:theme===k?"current":""})),
+  OFFLINE?{t:"Backup & sync",i:"lib",k:openPhone}:{t:"Use on iPhone",i:"phone",k:openPhone},{t:"Back up library",i:"lib",k:exportBackup},{t:"Restore or merge a backup",i:"lib",k:()=>$("#impf").click()}];return a.filter(x=>!x.need||D)}
+function openCmd(){$("#palq").value="";palDraw();openModal("#palm",false);setTimeout(()=>$("#palq").focus(),40)}
+function palDraw(){const q=$("#palq").value.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean),m=s=>words.every(w=>s.toLowerCase().includes(w));
+  const acts=actions().filter(a=>m(a.t));
+  const charts=(q?lib.filter(x=>m([x.name,x.prof,x.q,(x.tags||[]).join(" "),x.lagna!=null?SIGNS[x.lagna]:""].join(" "))):[...lib].sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,5))
+    .slice(0,8).map(x=>({t:x.name||"Untitled",i:"user",s:[x.prof,x.lagna!=null?SIGNS[x.lagna]+" lagna":"",fdate(x.date)].filter(Boolean).join(" · "),k:()=>{closeAll();openItem(x)}}));
+  palItems=[...charts,...acts];palI=0;
+  let h="";if(charts.length)h+=`<div class="grpl sc">${q?"Charts":"Recent charts"}</div>`+charts.map((x,i)=>row(x,i)).join("");
+  if(acts.length)h+=`<div class="grpl sc">Actions</div>`+acts.map((x,i)=>row(x,i+charts.length)).join("");
+  $("#pallist").innerHTML=h||`<div class="mut" style="padding:22px;text-align:center">Nothing found</div>`;palMark();
+  function row(x,i){return`<div class="it" data-i="${i}">${ico(x.i)}<span>${esc(x.t)}</span><span class="s">${esc(x.s||"")}</span></div>`}}
+function palMark(){$$("#pallist .it").forEach(e=>e.classList.toggle("on",+e.dataset.i===palI));$(`#pallist .it[data-i="${palI}"]`)?.scrollIntoView({block:"nearest"})}
+function palRun(i){const it=palItems[i];if(!it)return;$("#palm").classList.remove("on");setTimeout(it.k,10)}
+$("#palq").addEventListener("input",palDraw);
+$("#palq").addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();palI=Math.min(palItems.length-1,palI+1);palMark()}
+  else if(e.key==="ArrowUp"){e.preventDefault();palI=Math.max(0,palI-1);palMark()}else if(e.key==="Enter"){e.preventDefault();palRun(palI)}
+  else if(e.key==="Escape"){e.stopPropagation();$("#palm").classList.remove("on")}});
+$("#pallist").addEventListener("mousemove",e=>{const it=e.target.closest(".it");if(it&&+it.dataset.i!==palI){palI=+it.dataset.i;palMark()}});
+$("#pallist").addEventListener("click",e=>{const it=e.target.closest(".it");if(it)palRun(+it.dataset.i)});
+
+/* ---------- iPhone ---------- */
+function ago(t){if(!t)return"never";const d=Math.floor((Date.now()-t)/864e5);return d<1?"today":d===1?"yesterday":d+" days ago"}
+function openPhone(){if(OFFLINE)return openBackup();return openPhoneMac()}
+function openBackup(){const box=$("#phonebox"),n=lib.length;
+  box.innerHTML=`<h2>Backup & sync<button class="ib" data-close>✕</button></h2>
+  <p>Your ${n} chart${n===1?"":"s"} live on this iPhone and work without internet. Keep a backup in iCloud Drive or Files in case the phone is lost or the app is removed.</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--hair);margin-top:6px"><span><b>Last backup</b><br><span class="mut" style="font-size:12.5px">${ago(+ls.get("lastbackup","0"))}</span></span><button class="btn primary" id="bk">Back up now</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--hair)"><span><b>Restore or merge</b><br><span class="mut" style="font-size:12.5px">Adds new charts and keeps the newest version of each</span></span><button class="btn" id="rs">Choose file</button></div>
+  <ol class="steps"><li><span><b>From your Mac:</b> Library › Back up, then AirDrop the file to this iPhone (or save it to iCloud Drive).</span></li><li><span>Here, tap <b>Choose file</b> and pick it. Do the same the other way to bring iPhone charts to the Mac.</span></li></ol>
+  <div class="acts2"><button class="btn" data-close>Done</button></div>`;
+  openModal("#phonem");$("#bk").onclick=exportBackup;$("#rs").onclick=()=>$("#impf").click()}
+async function openPhoneMac(){
+  const box=$("#phonebox");
+  if(!LOCAL){box.innerHTML=`<h2>On this iPhone<button class="ib" data-close>✕</button></h2><p>You're connected to the library on your Mac. Charts you save here appear there, and the other way round.</p><ol class="steps"><li>Tap the Share button in Safari, then “Add to Home Screen” to keep Jo Likhya Kartar as an app.</li><li>Your Mac must be awake with the app running, on the same Wi-Fi (or on Tailscale when you're away).</li></ol><div class="acts2"><button class="btn primary" data-close>Done</button></div>`;openModal("#phonem");return}
+  let s;try{s=await (await fetch("/api/lan")).json()}catch{s=null}
+  if(!s||s.error){box.innerHTML=`<h2>Use on iPhone<button class="ib" data-close>✕</button></h2><p>Couldn't reach the app's settings.</p>`;openModal("#phonem");return}
+  box.innerHTML=`<h2>Use on iPhone<button class="ib" data-close>✕</button></h2>
+  <p>Open the same library on your iPhone. Your Mac stays the home of every chart, so there is nothing to sync and nothing leaves your network.</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--hair);margin-top:6px"><span><b>iPhone access</b><br><span class="mut" style="font-size:12.5px">${s.on?"On · protected by a passcode":"Off"}</span></span><button class="btn ${s.on?"":"primary"}" id="lantog">${s.on?"Turn off":"Turn on"}</button></div>
+  ${s.on?`<ol class="steps"><li><span>On your iPhone, join the same Wi-Fi and open Safari at<br><span class="addr">${esc(s.urls[0]||"")}</span>${s.urls.length>1?`<br><span class="mut" style="font-size:12px">or ${s.urls.slice(1).map(esc).join(" · ")}</span>`:""}</span></li>
+   <li><span>Enter this passcode once:<br><span class="pinbig">${esc(s.pin)}</span></span></li>
+   <li><span>Tap Share › <b>Add to Home Screen</b>. It opens full screen like an app.</span></li>
+   <li><span class="mut">Away from home? Use the iPhone app, which works without the Mac. Move charts with Library › Back up and Restore / merge.</span></li></ol>
+   <div class="acts2" style="justify-content:space-between"><button class="btn" id="newpin">New passcode</button><button class="btn primary" data-close>Done</button></div>`:
+  `<p style="margin-top:14px" class="mut">When on, the app also listens on your home network (port ${s.port}). Anyone opening it must enter a passcode first. If macOS asks whether Python may accept incoming connections, choose Allow.</p>`}`;
+  openModal("#phonem");
+  $("#lantog").onclick=async()=>{const r=await fetch("/api/lan",{method:"POST",body:JSON.stringify({on:!s.on})});const j=await r.json();if(j.error){toast(j.error,6000);return}openPhone()};
+  if($("#newpin"))$("#newpin").onclick=async()=>{if(!await ask({title:"New passcode?",msg:"Phones already set up will need to enter the new passcode.",confirm:true,ok:"Change"}))return;await fetch("/api/lan",{method:"POST",body:JSON.stringify({on:true,newpin:true})});openPhone()}}
+
+/* ---------- chrome ---------- */
+function openModal(id,closeOthers=true){if(closeOthers)$$(".modal").forEach(x=>{if("#"+x.id!==id&&x.id!=="askm")x.classList.remove("on")});$(id).classList.add("on")}
+function closeAll(){if($("#chartm").classList.contains("on")&&sel)clearSel();$$(".modal,.drawer").forEach(x=>{if(x.id!=="askm")x.classList.remove("on")});$("#scrim").classList.remove("on");$("#libbtn").classList.remove("on")}
+document.addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target.id==="scrim"||(e.target.classList.contains("modal")&&e.target.id!=="askm"))closeAll()});
+document.addEventListener("keydown",e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#palm").classList.contains("on")?$("#palm").classList.remove("on"):openCmd();return}
+  if(e.key==="Escape"){if($("#askm").classList.contains("on"))return;if(sel){clearSel();return}menu(false);closeAll();return}
+  if(e.target.matches("input,select,textarea")||e.metaKey||e.ctrlKey||e.altKey||$$(".modal.on").length)return;const k=e.key.toLowerCase();
+  if(e.key==="/"){e.preventDefault();openLib();setTimeout(()=>$("#lq")?.focus(),50)}else if(k==="n")openForm();
+  if(!D)return;
+  if(k==="p"){e.preventDefault();downloadPdf()}else if(k==="e")menu();else if(k==="t")toggleTr();else if(k==="d")openDeg();
+  else if("12345".includes(k))setView(Object.keys(RAIL)[+k-1])});
+$$(".ri[data-v]").forEach(b=>b.onclick=()=>{closeAll();if(!D){openForm();return}setView(b.dataset.v)});
+$("#libbtn").onclick=()=>{$("#libdr").classList.contains("on")?closeAll():openLib()};
+$("#newbtn").onclick=$("#mnew").onclick=()=>openForm();$("#who").onclick=()=>openForm(true);
+$("#cmdbtn").onclick=$("#mcmd").onclick=openCmd;
+$("#themebtn").onclick=()=>{const ks=Object.keys(THEMES);setTheme(ks[(ks.indexOf(theme)+1)%ks.length]);toast(THEMES[theme],1400)};
+function openDeg(){if(!D)return;renderDegrees();$("#dgdr").classList.add("on");$("#scrim").classList.add("on")}
+async function toggleTr(){showTr=!showTr;if(showTr&&!transit)await loadTransit();$("#trbtn").classList.toggle("on",showTr);if(D&&view==="overview")renderView()}
+$("#dgbtn").onclick=openDeg;$("#trbtn").onclick=toggleTr;
+$("#mmore").onclick=e=>{e.stopPropagation();menu(false);const m=$("#mmenu");
+  m.innerHTML=(D?`<button data-m="style"><span>${style==="north"?"South Indian style":"North Indian style"}</span></button><button data-m="tr"><span>${showTr?"Hide transits":"Today's transits"}</span></button><button data-m="deg"><span>Degrees</span></button><button data-m="edit"><span>Edit birth details</span></button><hr>`:"")+
+  `<button data-m="theme"><span>Appearance</span><small>${THEMES[theme]}</small></button><button data-m="phone"><span>${OFFLINE?"Backup & sync":"Use on iPhone"}</span></button>`;m.classList.toggle("on")};
+$("#mmenu").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;$("#mmenu").classList.remove("on");const a=b.dataset.m;
+  if(a==="style")setStyle(style==="north"?"south":"north");else if(a==="tr")toggleTr();else if(a==="deg")openDeg();else if(a==="edit")openForm(true);else if(a==="theme")$("#themebtn").click();else if(a==="phone")openPhone()};
+function setTheme(t){theme=t;document.documentElement.dataset.theme=t;ls.set("theme",t);
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();$("#themebtn").title="Appearance · "+THEMES[t]}
+function setStyle(s){style=s;ls.set("style",s);$$("#styleseg button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));if(D){renderView();if($("#chartm").classList.contains("on"))renderCharts()}}
+$$("#styleseg button").forEach(b=>b.onclick=()=>setStyle(b.dataset.s));
+function emptyState(){$("#who").classList.add("hidden");$("#expwrap").classList.add("hidden");$$(".chartonly").forEach(x=>x.style.visibility="hidden");
+  const rec=[...lib].sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,4);
+  $("#wrap").innerHTML=`<div class="empty"><svg class="mk i" viewBox="0 0 32 32" style="stroke-width:1.1"><rect x="3" y="3" width="26" height="26" rx="3"/><path d="M16 3L29 16L16 29L3 16Z"/><path d="M3 3L29 29M29 3L3 29" opacity=".45"/></svg><h1>Jo Likhya Kartar</h1><p>Precise Vedic charts, calmly presented.</p><div class="row" style="flex:0"><button class="btn primary" onclick="openForm()" style="height:38px;padding:0 20px">New chart</button>${lib.length?`<button class="btn" onclick="openLib()" style="height:38px;padding:0 20px">Open library</button>`:OFFLINE?`<button class="btn" onclick="$('#impf').click()" style="height:38px;padding:0 20px">Restore a backup</button>`:""}</div>
+  ${rec.length?`<div class="recent"><div class="sc" style="margin-bottom:6px">Recent</div>${rec.map(x=>`<div class="lrow" data-open="${x.id}"><div class="lt"><b>${esc(x.name||"Untitled")}</b></div><div class="lm">${fdate(x.date)} · ${esc(x.q||"")}</div></div>`).join("")}</div>`:""}
+  <p class="mut dk" style="margin-top:30px;font-size:12px">Press <kbd>⌘K</kbd> to search, <kbd>N</kbd> for a new chart</p></div>`;
+  $$("[data-open]").forEach(r=>r.onclick=()=>openItem(lib.find(x=>x.id===r.dataset.open)))}
+(async function init(){
+  setTheme(theme);$$("#styleseg button").forEach(b=>b.classList.toggle("on",b.dataset.s===style));$$(".ri[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+  await loadLib();backfill();
+  const last=ls.get("last","");let item=lib.find(x=>x.id===last)||[...lib].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
+  if(item){openItem(item);return}
+  try{const f=JSON.parse(ls.get("lastform","null"));if(f){await show(f);return}}catch{}
+  emptyState()})();
+</script>
+</body>
+</html>

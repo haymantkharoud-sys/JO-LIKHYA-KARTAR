@@ -536,9 +536,9 @@ export function govtJob(D) {
       timing: yoga ? lordPeriods(D, L4) : [] };
   });
 }
-// Marriage: Jupiter in signs 1/5/9 from natal Venus or from the 7th from Venus, during a dasha or antardasha
+// Marriage: Jupiter in signs 1/5/9 from natal Venus (its trines) or the 7th from Venus, during a dasha or antardasha
 // of the 7th lord or of a graha in the 7th (from the Lagna)
-const VENUS_REL = { 1: "natal Venus sign", 5: "5th from Venus", 9: "9th from Venus", 7: "7th from Venus", 11: "trine of the 7th from Venus", 3: "trine of the 7th from Venus" };
+const VENUS_REL = { 1: "over natal Venus", 5: "5th from Venus", 9: "9th from Venus", 7: "7th from Venus" };
 export function marriageWindows(D, ageFrom = 16, ageTo = 75) {
   const v = sgn(D, "Venus"), s7 = mod(D.asc.sign + 6, 12), L7 = SL[s7];
   const in7 = D.planets.filter(r => r.sign === s7).map(r => r.name), keys = [...new Set([L7, ...in7])];

@@ -658,7 +658,7 @@ function ansMarriage(D, S) {
   const show = past.length ? past.reverse() : ws;
   return out(show.length ? `${past.length ? "Past" : "Next"} marriage window: ${fd(show[0].start)} → ${fd(show[0].end)} (Jupiter in ${SIGNS[show[0].jSign]}, ${show[0].rel}; ${show[0].periods.join(", ")}).` : "No marriage window in the range searched.",
     ul(show.slice(0, 8).map(w => `<b>${fd(w.start)} → ${fd(w.end)}</b> <span class="mut">age ${ageAt(D, w.start).toFixed(0)} · Jupiter in ${SIGNS[w.jSign]} (${w.rel}) · ${w.periods.join(", ")}</span>`)),
-    `Your technique: Jupiter in 1/5/9 from natal Venus (${SIGNS[M.venus]}) or from the 7th from Venus, during a period of the 7th lord ${M.L7}${M.in7.length ? " or " + list(M.in7) : ""}.`, { go: "tech" });
+    `Your technique: Jupiter in natal Venus's sign (${SIGNS[M.venus]}), its trines (${SIGNS[(M.venus + 4) % 12]}, ${SIGNS[(M.venus + 8) % 12]}) or the 7th from Venus (${SIGNS[(M.venus + 6) % 12]}), during a period of the 7th lord ${M.L7}${M.in7.length ? " or " + list(M.in7) : ""}.`, { go: "tech" });
 }
 // ---- library
 async function ansLibrary(D, S, ctx) {

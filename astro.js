@@ -193,7 +193,7 @@ export function sadeSati(D, satSegs) {
   }
   // merge contiguous sade sati segments into full spells
   const spells = []; let cur = null;
-  for (const s of out) if (s.kind.startsWith("Sade")) { if (cur && Math.abs(s.jd0 - cur.jd1) < 1) cur.jd1 = s.jd1; else { cur = { jd0: s.jd0, jd1: s.jd1 }; spells.push(cur); } }
+  for (const s of out) if (s.kind.startsWith("Sade")) { if (cur && s.jd0 - cur.jd1 < 450) cur.jd1 = s.jd1; else { cur = { jd0: s.jd0, jd1: s.jd1 }; spells.push(cur); } }
   return { phases: out, spells };
 }
 // months where Jupiter and Saturn both influence a house (occupy it or aspect it by graha drishti)
@@ -476,4 +476,152 @@ export function shadbala(D) {
     return { h: i + 1, sign: s, lord, adhipati, dig, drishti: dr, total, rupas: total / 60 };
   });
   return { planets, houses, lords: { abda, masa, vara, hora } };
+}
+
+// ---------------------------------------------------------------- My Techniques (the user's own rules)
+const sgn = (D, p) => row(D, p).sign;
+const aspectsSigns = (D, p) => D.aspects.filter(a => a.from === p).map(a => a.sign);
+// every way two grahas are connected in D1
+export function connections(D, a, b) {
+  if (a === b) return ["same graha"];
+  const sa = sgn(D, a), sb = sgn(D, b), d = countR(sa, sb), out = [];
+  if (sa === sb) out.push("same sign");
+  const ab = aspectsSigns(D, a).includes(sb), ba = aspectsSigns(D, b).includes(sa);
+  if (ab && ba) out.push("mutual aspect"); else if (ab) out.push(`${a} aspects ${b}`); else if (ba) out.push(`${b} aspects ${a}`);
+  if (d === 5 || d === 9) out.push("trine");
+  if (SL[sa] === b && SL[sb] === a) out.push("sign exchange");
+  else { if (SL[sa] === b) out.push(`${a} in ${b}'s sign`); if (SL[sb] === a) out.push(`${b} in ${a}'s sign`); }
+  return out;
+}
+// Jupiter's link to a graha: same sign, Jupiter's aspect, or trine
+export function jupiterLink(D, p) {
+  if (p === "Jupiter") return ["is Jupiter"];
+  const js = sgn(D, "Jupiter"), ps = sgn(D, p), d = countR(js, ps), out = [];
+  if (js === ps) out.push("same sign");
+  if (aspectsSigns(D, "Jupiter").includes(ps)) out.push(`Jupiter's ${ordn(d)} aspect`);
+  if ((d === 5 || d === 9) && !out.length) out.push("trine");
+  return out;
+}
+// a graha's link to a sign: placed in it, aspects it, trine to it, or connected with its lord
+function signLink(D, p, s) {
+  const ps = sgn(D, p), d = countR(ps, s), out = [];
+  if (ps === s) out.push(`in ${SIGNS[s]}`);
+  if (aspectsSigns(D, p).includes(s)) out.push(`aspects ${SIGNS[s]}`);
+  if (d === 5 || d === 9) out.push(`trine to ${SIGNS[s]}`);
+  const L = SL[s]; if (L !== p) { const c = connections(D, p, L); if (c.length) out.push(`with ${L}, lord of ${SIGNS[s]} (${c.join(", ")})`); } else out.push(`lord of ${SIGNS[s]} itself`);
+  return out;
+}
+const ms = s => new Date(s).getTime();
+function lordPeriods(D, lord) {
+  const out = [];
+  for (const m of D.vimshottari.mahadashas) {
+    if (m.lord === lord) out.push({ level: "Mahadasha", md: m.lord, ad: null, start: m.start, end: m.end });
+    for (const a of m.sub) if (a.lord === lord && m.lord !== lord) out.push({ level: "Antardasha", md: m.lord, ad: a.lord, start: a.start, end: a.end });
+  }
+  return out;
+}
+export function govtJob(D) {
+  const refs = [["Lagna", D.asc.sign], ["Moon", sgn(D, "Moon")]];
+  return refs.map(([from, r]) => {
+    const L = h => SL[mod(r + h - 1, 12)], L4 = L(4), L9 = L(9), L10 = L(10), s4 = mod(r + 3, 12);
+    const a = L4 === "Jupiter" ? [] : connections(D, L4, "Jupiter");
+    const c49 = connections(D, L4, L9), j4 = jupiterLink(D, L4), j9 = jupiterLink(D, L9);
+    const b = c49.length && j4.length && j9.length;
+    const dd = signLink(D, L10, s4);
+    const yoga = !!(a.length || b);
+    return { from, L4, L9, L10, sign4: s4, yoga,
+      A: { ok: !!a.length, why: a, note: L4 === "Jupiter" ? "the 4th lord is Jupiter itself" : "" },
+      B: { ok: !!b, why: { lords: c49, j4, j9 } },
+      D: { ok: !!dd.length, why: dd },
+      timing: yoga ? lordPeriods(D, L4) : [] };
+  });
+}
+// Marriage: Jupiter in signs 1/5/9 from natal Venus or from the 7th from Venus, during a dasha or antardasha
+// of the 7th lord or of a graha in the 7th (from the Lagna)
+const VENUS_REL = { 1: "natal Venus sign", 5: "5th from Venus", 9: "9th from Venus", 7: "7th from Venus", 11: "trine of the 7th from Venus", 3: "trine of the 7th from Venus" };
+export function marriageWindows(D, ageFrom = 16, ageTo = 75) {
+  const v = sgn(D, "Venus"), s7 = mod(D.asc.sign + 6, 12), L7 = SL[s7];
+  const in7 = D.planets.filter(r => r.sign === s7).map(r => r.name), keys = [...new Set([L7, ...in7])];
+  const b0 = D.meta.jd, jd0 = b0 + ageFrom * YD, jd1 = b0 + ageTo * YD;
+  const J = ingresses(D, "Jupiter", jd0, jd1).segs.filter(s => VENUS_REL[countR(v, s.sign)]);
+  const per = [];
+  for (const m of D.vimshottari.mahadashas) for (const a of m.sub) {
+    const hit = [m.lord, a.lord].filter(x => keys.includes(x)); if (!hit.length) continue;
+    per.push({ md: m.lord, ad: a.lord, hit, a: E.msToJd(ms(a.start)), b: E.msToJd(ms(a.end)) });
+  }
+  const out = [];
+  for (const s of J) for (const p of per) {
+    const a = Math.max(s.jd0, p.a), b = Math.min(s.jd1, p.b); if (b - a < 1) continue;
+    out.push({ jd0: a, jd1: b, start: E.jdToMs(a), end: E.jdToMs(b), jSign: s.sign, rel: VENUS_REL[countR(v, s.sign)], md: p.md, ad: p.ad, hit: p.hit });
+  }
+  out.sort((x, y) => x.jd0 - y.jd0);
+  const merged = [];
+  for (const w of out) {
+    const last = merged[merged.length - 1];
+    if (last && last.jSign === w.jSign && w.jd0 - last.jd1 < 2) { last.jd1 = Math.max(last.jd1, w.jd1); last.end = E.jdToMs(last.jd1); if (!last.periods.includes(`${w.md}-${w.ad}`)) last.periods.push(`${w.md}-${w.ad}`); }
+    else merged.push({ ...w, periods: [`${w.md}-${w.ad}`] });
+  }
+  return { venus: v, s7, L7, in7, keys, windows: merged };
+}
+export function techSummary(D) {
+  const g = govtJob(D).filter(x => x.yoga);
+  return g.length ? [{ name: "Government job technique", where: g.map(x => x.from).join(" and ") }] : [];
+}
+
+// ---------------------------------------------------------------- Rectification from life events
+export const LIFE_EVENTS = {
+  marriage: { label: "Marriage", houses: [2, 7, 11], karaka: ["Venus", "Jupiter"], varga: "D9", cusp: 7, good: true },
+  child: { label: "Birth of a child", houses: [2, 5, 11], karaka: ["Jupiter"], varga: "D7", cusp: 5, good: true },
+  job: { label: "Started a job", houses: [2, 6, 10, 11], karaka: ["Sun", "Saturn", "Mercury"], varga: "D10", cusp: 10, good: true },
+  promotion: { label: "Promotion or rise in status", houses: [9, 10, 11], karaka: ["Sun", "Jupiter"], varga: "D10", cusp: 10, good: true },
+  govt: { label: "Government job", houses: [4, 6, 10, 11], karaka: ["Sun", "Jupiter"], varga: "D10", cusp: 10, good: true },
+  business: { label: "Started a business", houses: [7, 10, 11], karaka: ["Mercury", "Jupiter"], varga: "D10", cusp: 7, good: true },
+  property: { label: "Bought property or a house", houses: [4, 11, 2], karaka: ["Mars", "Venus"], varga: "D4", cusp: 4, good: true },
+  vehicle: { label: "Bought a vehicle", houses: [4, 11], karaka: ["Venus"], varga: "D4", cusp: 4, good: true },
+  education: { label: "Degree or exam success", houses: [4, 5, 9, 11], karaka: ["Mercury", "Jupiter"], varga: "D24", cusp: 4, good: true },
+  abroad: { label: "Moved abroad or long travel", houses: [3, 9, 12], karaka: ["Rahu"], varga: "D4", cusp: 12, good: true },
+  father: { label: "Father's death", houses: [3, 4, 8, 10], karaka: ["Sun"], varga: "D12", cusp: 9, good: false },
+  mother: { label: "Mother's death", houses: [5, 8, 10, 11], karaka: ["Moon"], varga: "D12", cusp: 4, good: false },
+  accident: { label: "Accident or surgery", houses: [6, 8, 12], karaka: ["Mars", "Saturn", "Rahu"], varga: "D30", cusp: 8, good: false },
+  illness: { label: "Serious illness", houses: [6, 8, 12], karaka: ["Saturn", "Rahu"], varga: "D30", cusp: 6, good: false },
+  loss: { label: "Job loss or financial loss", houses: [8, 12, 5], karaka: ["Saturn"], varga: "D10", cusp: 12, good: false },
+  separation: { label: "Divorce or separation", houses: [1, 6, 12], karaka: ["Venus", "Saturn"], varga: "D9", cusp: 7, good: false },
+};
+function signifies(C, code, p, houses) {
+  const c = C.charts[code]; if (!c) return [];
+  const lag = c.lagna, at = c.planets[p], owner = ["Rahu", "Ketu"].includes(p) ? SL[at] : p, hit = [];
+  const hin = countR(lag, at); if (houses.includes(hin)) hit.push(`in ${ordn(hin)}`);
+  for (let s = 0; s < 12; s++) if (SL[s] === owner && houses.includes(countR(lag, s))) hit.push(`${["Rahu", "Ketu"].includes(p) ? "via " + owner + ", " : ""}rules ${ordn(countR(lag, s))}`);
+  return hit;
+}
+function lordsAt(C, ms) {
+  const md = C.vimshottari.mahadashas.find(m => ms >= Date.parse(m.start) && ms < Date.parse(m.end));
+  const ad = md && md.sub.find(a => ms >= Date.parse(a.start) && ms < Date.parse(a.end));
+  const pd = ad && ad.sub && ad.sub.find(a => ms >= Date.parse(a.start) && ms < Date.parse(a.end));
+  return [md?.lord, ad?.lord, pd?.lord];
+}
+export function candidateChart(D, offMin) {
+  const m = D.meta, z = zoneOfMeta(m), ms = E.localToJd(m.date, m.time, z).ms + offMin * 6e4;
+  return E.compute(E.localDate(ms, z), E.localTime(ms, z), m.lat, m.lon, z.kind === "fixed" ? null : m.tz, m.ayanamsa, m.node, z.kind === "fixed" ? String(z.off / 36e5) : null, m.name);
+}
+export function scoreEvents(C, events) {
+  let total = 0; const per = [];
+  const K = kp(C);
+  const kpSig = p => K.sig.filter(c => [c.l1, c.l2, c.l3, c.l4].some(l => l.includes(p))).map(c => c.h);
+  for (const ev of events) {
+    const T = LIFE_EVENTS[ev.type]; if (!T || !ev.date) continue;
+    const ms = Date.parse(ev.date + "T06:30:00Z"), L = lordsAt(C, ms), why = []; let pts = 0;
+    L.forEach((p, i) => { if (!p) return; const w = [1, 2, 3][i], lvl = ["MD", "AD", "PD"][i];
+      const h1 = signifies(C, "D1", p, T.houses); if (h1.length) { pts += w; why.push(`${lvl} ${p} ${h1.join(", ")}`); }
+      const hv = signifies(C, T.varga, p, T.houses); if (hv.length) { pts += w * 0.5; why.push(`${lvl} ${p} in ${T.varga}: ${hv.join(", ")}`); }
+      if (T.karaka.includes(p)) pts += w * 0.3; });
+    const sub = K.cusps[T.cusp - 1].sub, ks = kpSig(sub), kh = ks.filter(h => T.houses.includes(h));
+    if (kh.length) { pts += 3; why.push(`KP: cusp ${T.cusp} sub lord ${sub} signifies ${kh.join(", ")}`); }
+    const jd = E.msToJd(ms), B = E.bodies(jd, C.meta.ayanamsa, C.meta.node), hs = mod(C.asc.sign + T.cusp - 1, 12);
+    const js = Math.floor(B.Jupiter.lon / 30), ss = Math.floor(B.Saturn.lon / 30), jOn = [1, 5, 7, 9].includes(countR(js, hs)), sOn = [1, 3, 7, 10].includes(countR(ss, hs));
+    if (T.good ? jOn : sOn) { pts += 1; why.push(`${T.good ? "Jupiter" : "Saturn"} transit on the ${ordn(T.cusp)}`); }
+    if (jOn && sOn) { pts += 1; why.push(`double transit on the ${ordn(T.cusp)}`); }
+    total += pts; per.push({ type: ev.type, date: ev.date, pts, lords: L.filter(Boolean).join("–"), why });
+  }
+  return { total, per };
 }

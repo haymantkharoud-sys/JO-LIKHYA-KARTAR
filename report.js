@@ -88,7 +88,7 @@ function wrap(s, size, maxw, bold = false) {
   if (cur) lines.push(cur); return lines;
 }
 const ssx = s => CUR.lang === "en" ? SS[s] : signName(s, CUR.lang);
-const abx = p => CUR.lang === "en" ? AB[p] : IAB[CUR.lang][p];
+const abx = p => CUR.lang === "en" ? (AB[p] || p) : IAB[CUR.lang][p];
 
 class PDF {
   constructor() { this.pages = []; this.ops = null; this.used = { R: new Set(), B: new Set() }; }
@@ -513,5 +513,32 @@ class Report {
     finally { CUR.lang = "en"; }
   }
 }
+
+// Consultation summary: one or two pages with the birth details, D1 and D9, the points discussed and the session notes.
+class Summary extends Report {
+  build(sections, notes) {
+    CUR.lang = this.lang;
+    try {
+      const pdf = this.pdf, D = this.D, m = D.meta, now = new Date(); this.page();
+      const b = this.brand;
+      pdf.text(M, this.y + 8, `CONSULTATION SUMMARY  ·  ${pad2(now.getDate())} ${MON[now.getMonth()]} ${now.getFullYear()}`, 7.5, "B", MUTED, "l", true);
+      if (b) pdf.runs(W - M, this.y + 8, [[b.name, "B", INK, true], ...[b.title, b.phone, b.web].filter(Boolean).map(t => ["  ·  " + t, "R", MUTED, true])], 7.5, "r");
+      this.y += 34; pdf.text(M, this.y, fitX(this.title, 22, W - 2 * M, true, true), 22, "B", INK, "l", true); this.y += 17;
+      pdf.text(M, this.y, fitX(`${fdate(m.date)} · ${m.time.slice(0, 5)} · ${this.place || ""}`, 9.5, W - 2 * M, false, true), 9.5, "R", MUTED, "l", true); this.y += 14;
+      const sz = (W - 2 * M - 20) / 2;
+      ["D1", "D9"].forEach((code, i) => { const x = M + i * (sz + 20); pdf.text(x, this.y + 10, `${code} · ${D.charts[code].name}`, 8, "B", MUTED); drawChart(pdf, D, code, x, this.y + 16, sz, this.style, false); });
+      this.y += sz + 30;
+      for (const sec of sections) {
+        this.need(40); this.label(sec.h);
+        for (const ln of sec.lines) { const ls = wrap(ln, 9, W - 2 * M - 10); this.need(ls.length * 12 + 4);
+          ls.forEach((l, i) => { if (!i) pdf.text(M, this.y + 9, "•", 9, "R", MUTED, "l", true); pdf.text(M + 10, this.y + 9, l, 9, "R", INK, "l", true); this.y += 12; }); this.y += 2; }
+      }
+      if (notes && notes.trim()) { this.need(40); this.label("Notes from the session");
+        for (const para of notes.trim().split(/\n+/)) { const ls = wrap(para, 9.5, W - 2 * M); this.need(ls.length * 13 + 6); ls.forEach(l => { pdf.text(M, this.y + 10, l, 9.5, "R", INK, "l", true); this.y += 13; }); this.y += 5; } }
+      this.footers(); return pdf.build(this.title + " - Consultation");
+    } finally { CUR.lang = "en"; }
+  }
+}
+export function buildSummary(D, place = "", style = "north", opts = {}, sections = [], notes = "") { return new Summary(D, place, style === "south" ? "south" : "north", opts).build(sections, notes); }
 
 export function buildReport(D, place = "", style = "north", opts = {}) { return new Report(D, place, style === "south" ? "south" : "north", opts).build(); }

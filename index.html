@@ -401,7 +401,7 @@ const OFFLINE=!!window.JLK_OFFLINE;   // iPhone app: everything is calculated an
 let E=null,R=null;
 const engineReady=OFFLINE?Promise.all([import("./engine.js"),import("./report.js")]).then(async([e,r])=>{await e.init();E=e;R=r}):Promise.resolve();
 if(OFFLINE){try{navigator.storage?.persist?.()}catch{}if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}
-let D=null,form=null,libId=null,sel=null,style=ls.get("style","north"),theme=ls.get("theme","light")==="parchment"?"sand":ls.get("theme","light"),transit=null,showTr=false,lib=[],ftags=new Set(),modalCode=null,view=ls.get("view","overview");
+let D=null,form=null,libId=null,formEditId=null,sel=null,style=ls.get("style","north"),theme=ls.get("theme","light")==="parchment"?"sand":ls.get("theme","light"),transit=null,showTr=false,lib=[],ftags=new Set(),modalCode=null,view=ls.get("view","overview");
 let libf={q:"",tag:"all",lagna:"",moon:"",prof:"",sort:"recent",group:ls.get("libgroup","none")},libOpen=new Set(JSON.parse(ls.get("libopen","[]")||"[]"));
 const kc=n=>n==="benefic"?"b":n==="malefic"?"m":"";
 const nat=p=>D.nature[p], ncls=p=>nat(p)==="benefic"?"ben":"mal";
@@ -716,7 +716,8 @@ function drawFTags(){$("#ftags").innerHTML=allTags().map(t=>`<button data-ft="${
 $("#ftags").onclick=async e=>{const b=e.target.closest("[data-ft]");if(!b)return;let t=b.dataset.ft;if(t==="+"){t=((await ask({title:"New tag",placeholder:"e.g. Cousins",ok:"Add"}))||"").trim();if(!t)return;ftags.add(t)}else ftags.has(t)?ftags.delete(t):ftags.add(t);drawFTags()};
 function openForm(edit){
   $("#err").textContent="";$("#hits").style.display="none";
-  if(edit&&form){fillForm(form);$("#ftitle").textContent="Edit chart";ftags=new Set((lib.find(x=>x.id===libId)||{}).tags||[]);$("#savechk").checked=!!libId}
+  formEditId=edit&&form?libId:null;   // a new chart must never overwrite the one that is open
+  if(edit&&form){fillForm(form);$("#ftitle").textContent="Edit chart";ftags=new Set((lib.find(x=>x.id===libId)||{}).tags||[]);$("#savechk").checked=true}
   else{const d=new Date(),z=n=>String(n).padStart(2,"0");fillForm({date:`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`,time:`${z(d.getHours())}:${z(d.getMinutes())}:00`,tz:Intl.DateTimeFormat().resolvedOptions().timeZone});
     ftags=new Set();$("#ftitle").textContent="New chart";$("#savechk").checked=true}
   $("#profs").innerHTML=allProfs().map(p=>`<option value="${esc(p)}">`).join("");
@@ -740,7 +741,9 @@ $("#go").onclick=async()=>{
   try{await show(f)}catch(e){$("#err").textContent=String(e.message||e);b.disabled=false;b.textContent="Calculate";return}
   b.disabled=false;b.textContent="Calculate";
   if($("#savechk").checked){const now=Date.now(),rec={...f,tags:[...ftags],lagna:D.asc.sign,moon:D.planets[1].sign,nak:D.planets[1].nakshatra,updated:now};
-    const ex=lib.find(x=>x.id===libId);if(ex)Object.assign(ex,rec);else{libId=uid();lib.unshift({id:libId,fav:false,created:now,...rec})}await saveLib();ls.set("last",libId)}
+    const ex=formEditId&&lib.find(x=>x.id===formEditId);if(ex){Object.assign(ex,rec);libId=ex.id}else{libId=uid();lib.unshift({id:libId,fav:false,created:now,...rec})}
+    await saveLib();ls.set("last",libId);toast(ex?"Chart updated":"Saved to library")}
+  else libId=null;
   closeAll();if(view!=="overview")setView("overview")};
 function openItem(x){libId=x.id;show(x).catch(e=>toast(e.message))}
 async function geocode(q){

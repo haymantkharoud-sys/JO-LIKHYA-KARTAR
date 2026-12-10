@@ -548,7 +548,10 @@ const LOCAL=/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
 const OFFLINE=!!window.JLK_OFFLINE;   // iPhone app: everything is calculated and stored on this device
 let E=null,R=null;
 const engineReady=OFFLINE?Promise.all([import("./engine.js"),import("./report.js")]).then(async([e,r])=>{await e.init();E=e;R=r}):Promise.resolve();
-if(OFFLINE){try{navigator.storage?.persist?.()}catch{}if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}
+if(OFFLINE){try{navigator.storage?.persist?.()}catch{}if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{});
+  let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||reloaded)return;reloaded=true;try{sessionStorage.setItem("jlk-updated","1")}catch{}location.reload()})}
+  try{if(sessionStorage.getItem("jlk-updated")){sessionStorage.removeItem("jlk-updated");setTimeout(()=>toast("Updated to the latest version"),1200)}}catch{}}
 let D=null,form=null,libId=null,formEditId=null,sel=null,style=ls.get("style","north"),theme=ls.get("theme","light")==="parchment"?"sand":ls.get("theme","light"),transit=null,showTr=false,lib=[],ftags=new Set(),modalCode=null,view=ls.get("view","overview");
 let libf={q:"",tag:"all",lagna:"",moon:"",prof:"",sort:"recent",group:ls.get("libgroup","none")},libOpen=new Set(JSON.parse(ls.get("libopen","[]")||"[]"));
 const kc=n=>n==="benefic"?"b":n==="malefic"?"m":"";

@@ -438,12 +438,16 @@ body.noscroll{overflow:hidden}
 .acat{margin:0 0 14px}.acat small{display:block;margin-bottom:6px}.acat .chip,.asug .chip{cursor:pointer;border:0;font:inherit;font-size:12.5px;padding:4px 10px}.acat .chip:hover,.asug .chip:hover{background:var(--fill2)}
 .alink{color:var(--accent);cursor:pointer}.linkbtn{background:none;border:0;color:var(--accent);font:500 13px var(--sans);cursor:pointer;padding:0}
 @media (max-width:760px){.asks{border-radius:18px 18px 0 0;max-height:92vh}.alist{padding:12px 16px 30px}.at{font-size:17px}}
+.jdr{display:grid;grid-template-columns:110px 150px 1fr 190px;gap:14px;padding:11px 0;border-bottom:1px solid var(--hair);font-size:13.5px;align-items:start}
+.jdr.cur{background:color-mix(in srgb,var(--accent) 6%,transparent);margin:0 -10px;padding:11px 10px;border-radius:8px}.jdr.past{opacity:.55}
+.jdy,.jds{display:flex;flex-direction:column;gap:2px}.jds b{font:600 15px var(--serif)}.jdt{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+@media (max-width:760px){.jdr{grid-template-columns:80px 1fr;gap:6px 12px}.jdc,.jdt{grid-column:2}.jdt{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
 .tbars{display:grid;grid-template-columns:1fr 1fr;gap:28px}.tbar{border-top:1px solid var(--rule);padding-top:12px;min-width:0}.tbar.on .tbh b{color:var(--ben)}
 .tbh{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}.tbh small{display:block}.tbh b{font:600 19px var(--serif)}
 .trow{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13.5px}.trow b{font-weight:600;display:block}.trow .mut{font-size:12.5px}
 .tk{font-weight:700}.tk.y{color:var(--ben)}.tk.n{color:var(--muted);opacity:.6}
 .tdates{margin-top:12px}.tdates>div{display:flex;gap:12px;align-items:center;padding:5px 0;font-size:13px;flex-wrap:wrap}.tdates>div span:first-child{min-width:150px}.tdates .cur{font-weight:600}
-.mwl>div{display:grid;grid-template-columns:210px 64px 1fr 1fr 60px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule);font-size:13.5px}.mwl .past{opacity:.45}.mwl .nx{font-weight:600}
+.mwl>div{display:grid;grid-template-columns:200px 56px minmax(0,1fr) minmax(0,1.3fr) 130px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule);font-size:13.5px}.mwl .past{opacity:.45}.mwl .nx{font-weight:600}
 .techline{display:block;margin:8px 0 0;font:500 13px var(--sans);color:var(--accent);background:none;border:0;padding:0;cursor:pointer}
 @media (max-width:760px){.tbars{grid-template-columns:1fr}.mwl>div{grid-template-columns:1fr auto;gap:2px 10px}.mwl>div>span:nth-child(3),.mwl>div>span:nth-child(4){grid-column:1/-1}}
 .srow{display:grid;grid-template-columns:150px 1fr 110px;gap:16px;align-items:center;padding:6px 0;font-size:13.5px}
@@ -782,7 +786,7 @@ function setView(v,scroll=true){if(LEGACY[v]){subs[LEGACY[v]]=v;ls.set("subs",JS
 function renderView(){const w=$("#wrap");w.classList.remove("enter");void w.offsetWidth;w.classList.add("enter");const pn=panelOf(view);
   if(!D&&!ROOMS[view].free){emptyState();return}
   if(!AST&&!["overview","vim","vargas","grahas","naks","yogas","ashtaka","milan"].includes(pn)){w.innerHTML=roomTabs(view)+needAst();engineFull.then(()=>{if(panelOf(view)===pn)renderView()});return}
-  w.innerHTML=roomTabs(view)+VIEWS[pn]();if(pn==="overview")renderCharts();if(pn==="milan")runMilan();if(pn==="muhurta")runMuhurta();if(pn==="family")runFamily();if(pn==="tech")runTech();if(pn==="patterns")runPatterns();if(pn==="overlay")runOverlay()}
+  w.innerHTML=roomTabs(view)+VIEWS[pn]();if(pn==="overview")renderCharts();if(pn==="milan")runMilan();if(pn==="muhurta")runMuhurta();if(pn==="family")runFamily();if(pn==="tech")runTech();if(pn==="diary")runDiary();if(pn==="patterns")runPatterns();if(pn==="overlay")runOverlay()}
 function render(){
   const M=D.meta;$("#who").classList.remove("hidden");$("#expwrap").classList.remove("hidden");
   const when=new Date(M.local.slice(0,19)).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
@@ -1063,7 +1067,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("#expwrap"))menu(fals
 let palItems=[],palI=0;
 function actions(){const a=[
   ...[["overview","Chart","overview"],["dasha:vim","Vimshottari dasha","dasha"],["dasha:yogini","Yogini dasha","dasha"],["dasha:chara","Chara dasha (Jaimini)","dasha"],
-    ["gochar:timeline","Gochar timeline · Sade Sati","gochar"],["gochar:double","Double transit","gochar"],["gochar:varsha","Varshaphal · annual chart","gochar"],
+    ["gochar:timeline","Gochar timeline · Sade Sati","gochar"],["gochar:double","Double transit","gochar"],["gochar:varsha","Varshaphal · annual chart","gochar"],["gochar:diary","Jupiter diary · year by year","gochar"],
     ["analysis:yogas","Yogas & doshas","yogas"],["analysis:strength","Shadbala & Bhava Bala","yogas"],["analysis:ashtaka","Ashtakavarga","ashtaka"],["analysis:jaimini","Jaimini · Arudhas, Karakamsa","yogas"],["analysis:kp","KP · cusps, sub lords, significators","yogas"],
     ["charts:vargas","Divisional charts","vargas"],["charts:chalit","Bhava Chalit","vargas"],["charts:grahas","Grahas, houses, Gulika","grahas"],["charts:naks","Nakshatras","naks"],
     ["milan","Kundali Milan · match two charts","milan"]].map(([k,t,i],n)=>({t,i,need:1,k:()=>{const[r,s2]=k.split(":");if(s2){subs[r]=s2;ls.set("subs",JSON.stringify(subs))}setView(r)}})),
@@ -1105,7 +1109,7 @@ function askCtx(){return{D,lib,current:lib.find(x=>x.id===libId)||null,chartOf:c
   yogas:()=>D?findYogas():[],yogasFor:C=>{const o=D;D=C;try{return findYogas()}finally{D=o}},milan:(a,b)=>ashtakoot(a,b),kpNow:()=>{try{return kpNow()}catch{return null}}}}
 function openAsk(q){const k=D?D.meta.jd+"|"+D.meta.name:"none";if(askFor!==k){askFor=k;askLast=null;askLog=[]}
   drawAsk();openModal("#askp",false);const i=$("#askq");i.value="";setTimeout(()=>i.focus(),40);if(q)runAsk(q)}
-function askCard(a,i){const btns=[a.hl&&D?`<button class="btn" data-ahl="${a.hl}">Show ${a.hl} on chart</button>`:"",a.go&&(D||["today","muhurta","milan"].includes(a.go))?`<button class="btn" data-ago="${a.go}">Open ${{vim:"Vimshottari",yogini:"Yogini",chara:"Chara dasha",varsha:"Varshaphal",strength:"Strength",kp:"KP",jaimini:"Jaimini",yogas:"Yogas",ashtaka:"Ashtakavarga",tech:"My techniques",vargas:"Vargas",naks:"Nakshatras",today:"Panchang",muhurta:"Muhurta",milan:"Milan",overview:"Chart"}[a.go]||"page"}</button>`:""].join("");
+function askCard(a,i){const btns=[a.hl&&D?`<button class="btn" data-ahl="${a.hl}">Show ${a.hl} on chart</button>`:"",a.go&&(D||["today","muhurta","milan"].includes(a.go))?`<button class="btn" data-ago="${a.go}">Open ${{diary:"Jupiter diary",vim:"Vimshottari",yogini:"Yogini",chara:"Chara dasha",varsha:"Varshaphal",strength:"Strength",kp:"KP",jaimini:"Jaimini",yogas:"Yogas",ashtaka:"Ashtakavarga",tech:"My techniques",vargas:"Vargas",naks:"Nakshatras",today:"Panchang",muhurta:"Muhurta",milan:"Milan",overview:"Chart"}[a.go]||"page"}</button>`:""].join("");
   return`<div class="acard"><div class="aq">${esc(a.q)}</div>${a.busy?`<div class="mut">Working it out…</div>`:`<div class="at">${a.title}</div>${a.body||""}${a.suggest?.length?`<div class="asug"><span class="mut small">Try</span>${a.suggest.map(x=>`<button class="chip" data-aq="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""}${a.calc?`<div class="acalc">${a.calc}</div>`:""}${btns?`<div class="abtn">${btns}</div>`:""}`}</div>`}
 function drawAsk(help){const box=$("#alist");if(!box)return;
   if(help||!askLog.length){box.innerHTML=(askLog.length&&!help?"":`${D?`<p class="mut small" style="margin:4px 2px 14px">Asking about <b>${esc(D.meta.name||"this chart")}</b>. Works offline; follow-ups like “and the next one?” or “what about Rahu?” carry on from the last answer.</p>`:`<p class="mut small" style="margin:4px 2px 14px">Open a chart to ask about it. Panchang, Muhurta and library questions work without one.</p>`}`)+
@@ -1172,11 +1176,11 @@ function consData(){const R=Object.fromEntries(D.planets.map(r=>[r.name,r])),now
   const md=D.vimshottari.mahadashas.find(m=>ms(m.start)<=now&&now<ms(m.end)),ad=md?.sub.find(a=>ms(a.start)<=now&&now<ms(a.end)),pd=ad?.sub?.find(a=>ms(a.start)<=now&&now<ms(a.end));
   const L1=SL[D.asc.sign],jd=ENG.msToJd(now),B=ENG.bodies(jd,D.meta.ayanamsa,D.meta.node),mo=R.Moon.sign,la=D.asc.sign,hs=s=>(s-la+12)%12+1,hm=s=>(s-mo+12)%12+1;
   const segs=AST.ingresses(D,"Saturn",jd-3*365.25,jd+10*365.25).segs,SS=AST.sadeSati(D,segs),cur=SS.phases.find(x=>x.jd0<=jd&&jd<x.jd1),nxt=SS.spells.find(x=>x.jd0>jd);
-  const Y=findYogas(),good=Y.filter(y=>y.cat!=="Doshas"),dos=Y.filter(y=>y.cat==="Doshas"),G=AST.govtJob(D).filter(g=>g.yoga),MW=AST.marriageWindows(D).windows.find(w=>w.end>now);
+  const Y=findYogas(),good=Y.filter(y=>y.cat!=="Doshas"),dos=Y.filter(y=>y.cat==="Doshas"),G=AST.govtJob(D).filter(g=>g.yoga),MWall=AST.marriageWindows(D).windows,MW=MWall.find(w=>w.end>now),MWS=MWall.find(w=>w.end>now&&w.strong);
   const sky=["Saturn","Jupiter","Rahu","Ketu"].map(p=>{const s=Math.floor(B[p].lon/30);return`${p} in ${SIGNS[s]} — ${ordn(hs(s))} from the Lagna, ${ordn(hm(s))} from the Moon`});
-  return{R,md,ad,pd,L1,sky,cur,nxt,good,dos,G,MW}}
+  return{R,md,ad,pd,L1,sky,cur,nxt,good,dos,G,MW,MWS}}
 function buildConsult(){const X=consData(),R=X.R,f=d=>fdate(d),name=esc(D.meta.name||"This chart"),when=new Date(D.meta.local.slice(0,19)).toLocaleString("en-GB",{dateStyle:"long",timeStyle:"short"});
-  const li=a=>`<ul class="cl">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  const li=a=>`<ul class="cl">${a.filter(Boolean).map(x=>`<li>${x}</li>`).join("")}</ul>`;
   return[
   {t:"Birth chart",h:`<div class="cgrid"><div class="cchart">${chartSVG("D1",false,false)}</div><div><h1>${name}</h1><p class="mut">${when} · ${esc(form.q||"")}</p>
     ${li([`<b>Lagna</b> ${D.asc.sign_name} ${D.asc.deg_str.slice(0,6)} — its lord ${X.L1} in the ${ordn(R[X.L1].house)} house`,`<b>Moon</b> ${R.Moon.sign_name} · ${R.Moon.nakshatra} pada ${R.Moon.pada}`,`<b>Sun</b> ${R.Sun.sign_name}`,`<b>Atmakaraka</b> ${D.karakas[0].planet}`])}</div></div>`},
@@ -1186,14 +1190,15 @@ function buildConsult(){const X=consData(),R=X.R,f=d=>fdate(d),name=esc(D.meta.n
     <div class="sc" style="margin-top:22px">What the lords carry</div>${li([X.md,X.ad].filter(Boolean).map(x=>lordLine(x.lord)))}`},
   {t:"The sky now",h:`<h1>Transits today</h1>${li(X.sky)}<p class="clead">${X.cur?`${X.cur.kind} until ${new Date(ENG.jdToMs(X.cur.jd1)).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}.`:X.nxt?`No Sade Sati now; the next begins ${new Date(ENG.jdToMs(X.nxt.jd0)).toLocaleDateString("en-GB",{month:"short",year:"numeric"})}.`:"No Sade Sati in the next ten years."}</p>`},
   {t:"Yogas",h:`<h1>Yogas</h1>${X.good.length?li(X.good.slice(0,7).map(y=>`<b>${y.name}</b> <span class="mut">${y.why}</span>`)):'<p class="mut">No classical yogas found.</p>'}${X.dos.length?`<div class="sc" style="margin-top:20px">Doshas</div>${li(X.dos.map(y=>`<b>${y.name}</b> <span class="mut">${y.why}</span>`))}`:""}`},
-  {t:"My techniques",h:`<h1>My techniques</h1>${li([X.G.length?`<b>Government job</b> present from the ${X.G.map(g=>g.from).join(" and ")}${(()=>{const t=X.G[0].timing.find(t=>new Date(t.end)>Date.now());return t?` — activates ${t.level==="Mahadasha"?t.md+" mahadasha":t.md+" – "+t.ad} (${f(t.start)} → ${f(t.end)})`:""})()}`:"<b>Government job</b> technique not present",X.MW?`<b>Next marriage window</b> ${new Date(X.MW.start).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} → ${new Date(X.MW.end).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} (Jupiter in ${SIGNS[X.MW.jSign]}, ${X.MW.periods.join(", ")})`:"<b>Marriage windows</b> none ahead"])}`},
+  {t:"My techniques",h:`<h1>My techniques</h1>${li([X.G.length?`<b>Government job</b> present from the ${X.G.map(g=>g.from).join(" and ")}${(()=>{const t=X.G[0].timing.find(t=>new Date(t.end)>Date.now());return t?` — activates ${t.level==="Mahadasha"?t.md+" mahadasha":t.md+" – "+t.ad} (${f(t.start)} → ${f(t.end)})`:""})()}`:"<b>Government job</b> technique not present",X.MW?`<b>Next marriage window</b> ${new Date(X.MW.start).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} → ${new Date(X.MW.end).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} (Jupiter in ${SIGNS[X.MW.jSign]}, ${X.MW.rel})${X.MW.strong?" — stronger: "+X.MW.periods.join(", ")+" antardasha":""}`:"<b>Marriage windows</b> none ahead",
+    X.MWS&&X.MWS!==X.MW?`<b>Next stronger window</b> ${new Date(X.MWS.start).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} → ${new Date(X.MWS.end).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} (${X.MWS.periods.join(", ")} antardasha)`:""])}`},
   {t:"Notes",h:`<h1>Notes from this session</h1><textarea id="cnotes" placeholder="What was discussed, advice given, follow-ups…">${esc(cons.notes)}</textarea>
     <div class="abtn"><button class="btn" id="csave" ${libId?"":"disabled"}>Save to the chart's notes</button><button class="btn primary" id="cpdf">Session summary PDF</button></div><p class="mut small">The summary has the D1 and D9 charts, the running periods, transits, yogas, your techniques and these notes, with your branding.</p>`}]}
 function consSections(){const X=consData(),f=d=>fdate(d),dd=j=>new Date(ENG.jdToMs(j)).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
   return[{h:"Running periods",lines:[X.md&&`${X.md.lord} mahadasha ${f(X.md.start)} to ${f(X.md.end)}`,X.ad&&`${X.ad.lord} antardasha ${f(X.ad.start)} to ${f(X.ad.end)}`,X.pd&&`${X.pd.lord} pratyantar ${f(X.pd.start)} to ${f(X.pd.end)}`,...[X.md,X.ad].filter(Boolean).map(x=>lordLine(x.lord))].filter(Boolean)},
     {h:"Transits",lines:[...X.sky,X.cur?`${X.cur.kind} until ${dd(X.cur.jd1)}.`:X.nxt?`Next Sade Sati from ${dd(X.nxt.jd0)}.`:"No Sade Sati in the next ten years."]},
     {h:"Yogas",lines:[...X.good.slice(0,8).map(y=>`${y.name}: ${y.why}`),...X.dos.map(y=>`${y.name}: ${y.why}`)].slice(0,12)},
-    {h:"Techniques",lines:[X.G.length?`Government job technique present from the ${X.G.map(g=>g.from).join(" and ")}.`:"Government job technique not present.",X.MW?`Next marriage window ${new Date(X.MW.start).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} to ${new Date(X.MW.end).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}.`:""].filter(Boolean)}]}
+    {h:"Techniques",lines:[X.G.length?`Government job technique present from the ${X.G.map(g=>g.from).join(" and ")}.`:"Government job technique not present.",X.MW?`Next marriage window ${new Date(X.MW.start).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} to ${new Date(X.MW.end).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} (Jupiter in ${SIGNS[X.MW.jSign]})${X.MW.strong?", stronger with "+X.MW.periods.join(", ")+" antardasha":""}.`:"",X.MWS&&X.MWS!==X.MW?`Next stronger window ${new Date(X.MWS.start).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} to ${new Date(X.MWS.end).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} (${X.MWS.periods.join(", ")} antardasha).`:""].filter(Boolean)}]}
 function openConsult(){if(!D)return;if(!AST){toast("Loading the engine…");engineFull.then(openConsult);return}cons={i:0,slides:buildConsult(),notes:cons.notes||""};$("#consult").classList.add("on");document.body.classList.add("noscroll");drawConsult()}
 function drawConsult(){const n=cons.slides.length,c=cons.slides[cons.i];$("#cstep").textContent=`${cons.i+1} / ${n} · ${c.t}`;$("#cslide").innerHTML=`<div class="cin">${c.h}</div>`;
   $("#cdots").innerHTML=cons.slides.map((x,i)=>`<button class="${i===cons.i?"on":""}" data-ci="${i}" title="${x.t}"></button>`).join("");$("#cprev").disabled=!cons.i;$("#cnext").disabled=cons.i===n-1;
@@ -1513,7 +1518,7 @@ $("#wrap").addEventListener("change",e=>{if(e.target.id==="mg"||e.target.id==="m
 const ROOMS={
  overview:{label:"Chart",icon:"overview"},
  dasha:{label:"Dasha",icon:"dasha",subs:[["vim","Vimshottari"],["yogini","Yogini"],["chara","Chara"]]},
- gochar:{label:"Gochar",icon:"gochar",subs:[["timeline","Timeline"],["double","Double transit"],["varsha","Varshaphal"]]},
+ gochar:{label:"Gochar",icon:"gochar",subs:[["timeline","Timeline"],["double","Double transit"],["varsha","Varshaphal"],["diary","Jupiter diary"]]},
  analysis:{label:"Analysis",icon:"yogas",subs:[["yogas","Yogas"],["tech","My techniques"],["strength","Strength"],["ashtaka","Ashtakavarga"],["jaimini","Jaimini"],["kp","KP"]]},
  charts:{label:"Charts",icon:"vargas",subs:[["vargas","Vargas"],["chalit","Chalit"],["grahas","Grahas"],["naks","Nakshatras"]]},
  milan:{label:"Milan",icon:"milan",subs:[["milan","Guna milan"],["overlay","Overlay"]]},
@@ -1521,7 +1526,7 @@ const ROOMS={
  panchang:{label:"Panchang",icon:"sun",free:1,subs:[["today","Today"],["muhurta","Muhurta"]]},
 };
 const MOBILE_ROOMS=["overview","dasha","gochar","analysis"];
-const LEGACY={tech:"analysis",overlay:"milan",patterns:"family",vim:"dasha",yogini:"dasha",chara:"dasha",timeline:"gochar",double:"gochar",varsha:"gochar",strength:"analysis",jaimini:"analysis",kp:"analysis",chalit:"charts",today:"panchang",muhurta:"panchang",grahas:"charts",naks:"charts",yogas:"analysis",ashtaka:"analysis"};
+const LEGACY={diary:"gochar",tech:"analysis",overlay:"milan",patterns:"family",vim:"dasha",yogini:"dasha",chara:"dasha",timeline:"gochar",double:"gochar",varsha:"gochar",strength:"analysis",jaimini:"analysis",kp:"analysis",chalit:"charts",today:"panchang",muhurta:"panchang",grahas:"charts",naks:"charts",yogas:"analysis",ashtaka:"analysis"};
 let subs=JSON.parse(ls.get("subs","{}")||"{}");
 function panelOf(room){const R=ROOMS[room];if(!R.subs)return room;const s=subs[room];return R.subs.some(x=>x[0]===s)?s:R.subs[0][0]}
 function roomTabs(room){const R=ROOMS[room];if(!R.subs)return"";const cur=panelOf(room);
@@ -1550,7 +1555,7 @@ function periodTree(list,name,subName){return list.map(m=>`<details class="${m.c
   <div class="pd">${m.sub.map(a=>`<div class="${a.current?"cur":""}"><span>${subName(a)}</span><span class="dt">${fdate(a.start)}</span></div>`).join("")}</div></details>`).join("")}
 
 /* ---- panels ---- */
-Object.assign(VIEWS,{tech(){return techView()},patterns(){return patternsView()},overlay(){return overlayView()},
+Object.assign(VIEWS,{diary(){return`<div class="vh"><h1>Jupiter diary</h1><p>Year by year, the natal grahas Jupiter passes over or aspects (5th, 7th, 9th), in the Bhrigu Nandi Nadi way</p></div><div id="jdres"><p class="mut">Following Jupiter through the life…</p></div>`},tech(){return techView()},patterns(){return patternsView()},overlay(){return overlayView()},
 vim(){return VIEWS.dasha()},
 yogini(){if(!AST)return needAst();const Y=AST.yogini(D),cur=Y.periods.find(x=>x.current),ca=cur&&cur.sub.find(x=>x.current),end=E_life();
   return`<div class="vh"><h1>Yogini dasha</h1><p>Eight yoginis in a 36-year cycle · starts in ${Y.first} with ${fmtYrs(Y.balance)} remaining</p></div>
@@ -1599,10 +1604,24 @@ function techView(){const G=AST.govtJob(D),ok=b=>`<span class="tk ${b?"y":"n"}">
   <h3 class="sc" style="margin-top:34px">Marriage windows</h3><div id="mwin"><p class="mut">Finding Jupiter's passes…</p></div>`}
 function runTech(){const k=D.meta.jd+"|"+D.asc.sign;const go=()=>{if(mwCache.k!==k)mwCache={k,v:AST.marriageWindows(D)};const M=mwCache.v,now=Date.now(),el=$("#mwin");if(!el)return;
   const birth=ENG.jdToMs(D.meta.jd),age=ms=>Math.floor((ms-birth)/31557600000),nxt=M.windows.findIndex(w=>w.end>now);
-  el.innerHTML=`<p class="mut small" style="margin:-4px 0 12px">Jupiter in ${SIGNS[M.venus]} (natal Venus), ${SIGNS[(M.venus+4)%12]} or ${SIGNS[(M.venus+8)%12]} (its trines), or ${SIGNS[(M.venus+6)%12]} (7th from Venus), while the dasha or antardasha is of the 7th lord ${M.L7}${M.in7.length?` or ${M.in7.join(", ")} in the 7th`:""}.</p>
-  ${M.windows.length?`<div class="mwl">${(()=>{const row=(w,i)=>`<div class="${w.end<now?"past":""} ${i===nxt?"nx":""}"><span class="num">${fdd(w.start)} → ${fdd(w.end)}</span><span class="mut">age ${age(w.start)}</span><span>Jupiter in <b>${SIGNS[w.jSign]}</b> <span class="mut">· ${w.rel}</span></span><span>${w.periods.map(p=>p.replace("-"," – ")).join(", ")}</span><span>${i===nxt?'<em class="chip a">Next</em>':""}</span></div>`;const n=nxt<0?M.windows.length:nxt,past=M.windows.slice(0,n),up=M.windows.slice(n);
+  el.innerHTML=`<p class="mut small" style="margin:-4px 0 12px">Jupiter in ${SIGNS[M.venus]} (natal Venus), ${SIGNS[(M.venus+4)%12]} or ${SIGNS[(M.venus+8)%12]} (its trines), or ${SIGNS[(M.venus+6)%12]} (7th from Venus). Windows marked <b>Stronger</b> have an antardasha of the 7th lord ${M.L7}${M.in7.length?` or of ${M.in7.join(", ")} in the 7th`:""} running inside them.</p>
+  ${M.windows.length?`<div class="mwl">${(()=>{const row=(w,i)=>`<div class="${w.end<now?"past":""} ${i===nxt?"nx":""}"><span class="num">${fdd(w.start)} → ${fdd(w.end)}</span><span class="mut">age ${age(w.start)}</span><span>Jupiter in <b>${SIGNS[w.jSign]}</b> <span class="mut">· ${w.rel}</span></span><span>${w.ads.length?w.ads.map(a=>`${a.md} – <b>${a.ad}</b> antardasha <span class="mut">${fdd(a.start)} → ${fdd(a.end)}</span>`).join("<br>"):w.mdSupport.length?`<span class="mut">${w.mdSupport.join(", ")} mahadasha support</span>`:'<span class="mut">Jupiter transit only</span>'}</span><span>${w.strong?'<em class="chip b">Stronger</em>':""}${i===nxt?'<em class="chip a">Next</em>':""}</span></div>`;const n=nxt<0?M.windows.length:nxt,past=M.windows.slice(0,n),up=M.windows.slice(n);
     return`${past.length?`<details class="morefil"><summary>${past.length} earlier window${past.length>1?"s":""}</summary>${past.map((w,i)=>row(w,i)).join("")}</details>`:""}${up.slice(0,8).map((w,i)=>row(w,n+i)).join("")}${up.length>8?`<details class="morefil"><summary>${up.length-8} later windows</summary>${up.slice(8).map((w,i)=>row(w,n+8+i)).join("")}</details>`:""}`})()}</div>`:'<p class="mut">No windows between ages 16 and 75.</p>'}`};
   setTimeout(go,30)}
+
+/* ---- Jupiter diary ---- */
+let jdCache={k:null,v:null};
+function runDiary(){const k=D.meta.jd+"|"+D.asc.sign;setTimeout(()=>{if(jdCache.k!==k)jdCache={k,v:AST.jupiterDiary(D)};const J=jdCache.v,el=$("#jdres");if(!el)return;const now=Date.now(),M=AST.JUP_MEANING;
+  const row=x=>{const cur=x.start<=now&&now<x.end,yrs=`${new Date(x.start).getFullYear()}${new Date(x.end).getFullYear()!==new Date(x.start).getFullYear()?"–"+String(new Date(x.end).getFullYear()).slice(2):""}`;
+    const ov=x.over.map(p=>`<span class="chip ${p==="Lagna"?"a":kc(nat(p))}">${p==="Jupiter"?"Jupiter return":"over "+p}</span>`).join(""),as=x.asp.map(a=>`<span class="mut">${a.p} (${ordn(a.k)})</span>`).join(" · ");
+    const mean=[...x.over,...x.asp.filter(a=>a.k!==7||true).map(a=>a.p)].filter((p,i,a)=>a.indexOf(p)===i).slice(0,3).map(p=>M[p]).join("; ");
+    return`<div class="jdr ${cur?"cur":""} ${x.end<now?"past":""}"><div class="jdy"><b class="num">${yrs}</b><span class="mut small">age ${Math.max(0,Math.floor(x.age0))}${Math.floor(x.age1)!==Math.floor(x.age0)?"–"+Math.floor(x.age1):""}</span></div>
+      <div class="jds"><b>${SIGNS[x.sign]}</b><span class="mut small">house ${x.house} · ${x.fromMoon} from Moon</span></div>
+      <div class="jdc">${ov||'<span class="mut small">no natal graha under Jupiter</span>'}${as?`<div class="small" style="margin-top:4px">aspects ${as}</div>`:""}${mean?`<div class="mut small" style="margin-top:4px">${mean}</div>`:""}</div>
+      <div class="jdt">${cur?'<em class="chip a">Now</em>':""}${x.marriage?`<em class="chip b" title="Your marriage technique: Jupiter ${x.marriage}">Marriage transit</em>`:""}<span class="mut small">${x.dasha}</span></div></div>`};
+  const i=Math.max(0,J.findIndex(x=>x.end>now)),past=J.slice(0,i),up=J.slice(i);
+  el.innerHTML=`<p class="mut small" style="margin:-6px 0 14px">Jupiter is said to activate the natal grahas it passes over, and those in its 5th, 7th and 9th. Short stays are Jupiter's retrograde visits.</p>
+  ${past.length?`<details class="morefil"><summary>Earlier years (${past.length} passes from birth)</summary>${past.map(row).join("")}</details>`:""}${up.slice(0,10).map(row).join("")}${up.length>10?`<details class="morefil"><summary>Later years</summary>${up.slice(10).map(row).join("")}</details>`:""}`},30)}
 /* ---- Strength: Shadbala & Bhava Bala ---- */
 function strengthView(){const S=AST.shadbala(D),top=[...S.planets].sort((a,b)=>b.ratio-a.ratio),mx=Math.max(...S.planets.map(p=>p.rupas),9),hb=Math.max(...S.houses.map(h=>h.rupas),10);
   const bar=(v,max,req)=>`<span class="sbar"><i style="width:${Math.min(100,v/max*100)}%" class="${req&&v<req?"lo":""}"></i>${req?`<em style="left:${req/max*100}%"></em>`:""}</span>`;

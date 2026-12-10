@@ -544,24 +544,19 @@ export function marriageWindows(D, ageFrom = 16, ageTo = 75) {
   const in7 = D.planets.filter(r => r.sign === s7).map(r => r.name), keys = [...new Set([L7, ...in7])];
   const b0 = D.meta.jd, jd0 = b0 + ageFrom * YD, jd1 = b0 + ageTo * YD;
   const J = ingresses(D, "Jupiter", jd0, jd1).segs.filter(s => VENUS_REL[countR(v, s.sign)]);
-  const per = [];
-  for (const m of D.vimshottari.mahadashas) for (const a of m.sub) {
-    const hit = [m.lord, a.lord].filter(x => keys.includes(x)); if (!hit.length) continue;
-    per.push({ md: m.lord, ad: a.lord, hit, a: E.msToJd(ms(a.start)), b: E.msToJd(ms(a.end)) });
-  }
   const out = [];
-  for (const s of J) for (const p of per) {
-    const a = Math.max(s.jd0, p.a), b = Math.min(s.jd1, p.b); if (b - a < 1) continue;
-    out.push({ jd0: a, jd1: b, start: E.jdToMs(a), end: E.jdToMs(b), jSign: s.sign, rel: VENUS_REL[countR(v, s.sign)], md: p.md, ad: p.ad, hit: p.hit });
+  for (const s of J) {
+    const ads = [], mds = new Set();
+    for (const m of D.vimshottari.mahadashas) {
+      const ma = E.msToJd(ms(m.start)), mb = E.msToJd(ms(m.end)); if (mb <= s.jd0 || ma >= s.jd1) continue;
+      if (keys.includes(m.lord)) mds.add(m.lord);
+      for (const a of m.sub) { const aa = E.msToJd(ms(a.start)), ab = E.msToJd(ms(a.end)); if (ab <= s.jd0 || aa >= s.jd1) continue;
+        if (keys.includes(a.lord)) ads.push({ md: m.lord, ad: a.lord, start: Math.max(ms(a.start), E.jdToMs(s.jd0)), end: Math.min(ms(a.end), E.jdToMs(s.jd1)) }); }
+    }
+    out.push({ jd0: s.jd0, jd1: s.jd1, start: E.jdToMs(s.jd0), end: E.jdToMs(s.jd1), jSign: s.sign, rel: VENUS_REL[countR(v, s.sign)],
+      strong: ads.length > 0, ads, mdSupport: [...mds], periods: ads.map(x => `${x.md}-${x.ad}`) });
   }
-  out.sort((x, y) => x.jd0 - y.jd0);
-  const merged = [];
-  for (const w of out) {
-    const last = merged[merged.length - 1];
-    if (last && last.jSign === w.jSign && w.jd0 - last.jd1 < 2) { last.jd1 = Math.max(last.jd1, w.jd1); last.end = E.jdToMs(last.jd1); if (!last.periods.includes(`${w.md}-${w.ad}`)) last.periods.push(`${w.md}-${w.ad}`); }
-    else merged.push({ ...w, periods: [`${w.md}-${w.ad}`] });
-  }
-  return { venus: v, s7, L7, in7, keys, windows: merged };
+  return { venus: v, s7, L7, in7, keys, windows: out };
 }
 export function techSummary(D) {
   const g = govtJob(D).filter(x => x.yoga);
@@ -624,4 +619,22 @@ export function scoreEvents(C, events) {
     total += pts; per.push({ type: ev.type, date: ev.date, pts, lords: L.filter(Boolean).join("–"), why });
   }
   return { total, per };
+}
+
+// ---------------------------------------------------------------- Jupiter transit diary (Bhrigu Nandi Nadi style)
+export const JUP_MEANING = {
+  Lagna: "self, health and a fresh start", Sun: "father, authority, government and recognition", Moon: "mother, mind, home and public life",
+  Mars: "brothers, property, land and courage", Mercury: "education, business, communication and friends", Jupiter: "growth, teachers, children and wisdom",
+  Venus: "marriage and spouse, comforts, vehicles and the arts", Saturn: "career and work, responsibility and stability", Rahu: "foreign links, sudden rise, unusual openings",
+  Ketu: "a spiritual turn, detachment and research",
+};
+export function jupiterDiary(D, toAge = 90) {
+  const b = D.meta.jd, segs = ingresses(D, "Jupiter", b, b + toAge * YD).segs, v = sgn(D, "Venus"), mo = sgn(D, "Moon"), lag = D.asc.sign;
+  const at = s => [...(lag === s ? ["Lagna"] : []), ...PL.filter(p => sgn(D, p) === s)];
+  return segs.map(s => {
+    const over = at(s.sign), asp = [5, 7, 9].flatMap(k => at(mod(s.sign + k - 1, 12)).map(p => ({ p, k })));
+    const md = lordsAt(D, E.jdToMs(s.jd0));
+    return { jd0: s.jd0, jd1: s.jd1, start: E.jdToMs(s.jd0), end: E.jdToMs(s.jd1), sign: s.sign, house: countR(lag, s.sign), fromMoon: countR(mo, s.sign),
+      over, asp, marriage: VENUS_REL[countR(v, s.sign)] || null, dasha: md.filter(Boolean).slice(0, 2).join(" – "), age0: (s.jd0 - b) / YD, age1: (s.jd1 - b) / YD };
+  });
 }

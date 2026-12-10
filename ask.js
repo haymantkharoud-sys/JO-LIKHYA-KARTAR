@@ -655,10 +655,11 @@ function ansGovt(D) {
 function ansMarriage(D, S) {
   const M = A.marriageWindows(D), now = Date.now(), rg = rangeOf(D, S, 60);
   const ws = M.windows.filter(w => w.end > Math.max(now, rg.a) && w.start < rg.b), past = S.kw.has("before") ? M.windows.filter(w => w.end < now) : [];
-  const show = past.length ? past.reverse() : ws;
-  return out(show.length ? `${past.length ? "Past" : "Next"} marriage window: ${fd(show[0].start)} → ${fd(show[0].end)} (Jupiter in ${SIGNS[show[0].jSign]}, ${show[0].rel}; ${show[0].periods.join(", ")}).` : "No marriage window in the range searched.",
-    ul(show.slice(0, 8).map(w => `<b>${fd(w.start)} → ${fd(w.end)}</b> <span class="mut">age ${ageAt(D, w.start).toFixed(0)} · Jupiter in ${SIGNS[w.jSign]} (${w.rel}) · ${w.periods.join(", ")}</span>`)),
-    `Your technique: Jupiter in natal Venus's sign (${SIGNS[M.venus]}), its trines (${SIGNS[(M.venus + 4) % 12]}, ${SIGNS[(M.venus + 8) % 12]}) or the 7th from Venus (${SIGNS[(M.venus + 6) % 12]}), during a period of the 7th lord ${M.L7}${M.in7.length ? " or " + list(M.in7) : ""}.`, { go: "tech" });
+  const show = past.length ? past.reverse() : ws, strong = show.find(w => w.strong);
+  const d = w => `${fd(w.start)} → ${fd(w.end)}`, sup = w => w.strong ? `stronger: ${w.periods.join(", ")} antardasha` : w.mdSupport.length ? `${w.mdSupport.join(", ")} mahadasha support` : "Jupiter transit only";
+  const title = !show.length ? "No marriage window in the range searched." : `${past.length ? "Most recent" : "Next"} marriage window: ${d(show[0])} (Jupiter in ${SIGNS[show[0].jSign]}, ${show[0].rel}; ${sup(show[0])}).${strong && strong !== show[0] ? ` Next stronger window: ${d(strong)} (${strong.periods.join(", ")} antardasha).` : ""}`;
+  return out(title, ul(show.slice(0, 10).map(w => `<b>${d(w)}</b> <span class="mut">age ${ageAt(D, w.start).toFixed(0)} · Jupiter in ${SIGNS[w.jSign]} (${w.rel}) · ${sup(w)}</span>`)),
+    `Your technique: Jupiter in natal Venus's sign (${SIGNS[M.venus]}), its trines (${SIGNS[(M.venus + 4) % 12]}, ${SIGNS[(M.venus + 8) % 12]}) or the 7th from Venus (${SIGNS[(M.venus + 6) % 12]}); a window is stronger when an antardasha of the 7th lord ${M.L7}${M.in7.length ? " or of " + list(M.in7) : ""} runs inside it.`, { go: "tech" });
 }
 // ---- library
 async function ansLibrary(D, S, ctx) {
@@ -750,6 +751,9 @@ export async function answer(q, ctx) {
     if (wantsList) r = await go("library", () => ansLibrary(D, S, ctx));
     else if (has("milan") || (S.people.length >= 2 && /\b(match|milan|compatib|gun)/i.test(S.raw))) r = await go("milan", () => ansMilan(D, S, ctx));
     else if (S.people.length && D && /\b(compare|overlay|in\s+\w+'?s?\s+chart|on\s+\w+'?s?\s+chart|falls?)\b/i.test(S.raw)) r = await go("compare", () => ansCompare(D, S, ctx));
+    else if (D && /\b(diary|nadi|bhrigu|year by year|saal dar saal)\b/i.test(S.raw)) r = await go("diary", () => { const J = A.jupiterDiary(D, Math.ceil(ageAt(D, Date.now())) + 15), now = Date.now(), up = J.filter(x => x.end > now).slice(0, 6);
+      return out(`Jupiter now in ${SIGNS[up[0].sign]} (house ${up[0].house})${up[0].over.length ? ", over natal " + list(up[0].over) : ""}${up[0].asp.length ? "; aspecting " + list(up[0].asp.map(a => a.p)) : ""}.`,
+        ul(up.map(x => `<b>${fd(x.start)} → ${fd(x.end)}</b> ${SIGNS[x.sign]} <span class="mut">· house ${x.house}${x.over.length ? " · over " + list(x.over) : ""}${x.asp.length ? " · aspects " + list(x.asp.map(a => `${a.p} (${ordn(a.k)})`)) : ""}${x.marriage ? " · marriage transit" : ""}</span>`)), "", { go: "diary" }); });
     else if (has("govt")) r = await go("govt", () => needD(() => ansGovt(D), "govt"));
     else if (has("abhijit") || has("rahukaal") || has("choghadiya")) r = await go("panchang", () => ansPanchang(D, S, ctx));
     else if (has("muhurta") || (has("gooddate")) || ((has("griha") || has("vehicle") || has("business") || has("property")) && (has("when") || has("benefic")))) r = await go("muhurta", () => ansMuhurta(D, S, ctx));
@@ -815,7 +819,7 @@ export const CATALOGUE = [
   ["Divisional charts", ["Where is Venus in D9?", "What is the D10 lagna?", "Which planets are vargottama?", "10th lord in D10"]],
   ["Yogas & strength", ["Which yogas are in this chart?", "Is there Gajakesari yoga?", "Is this person Manglik?", "Kaal Sarp dosha?", "Strongest planet", "Weakest planet", "Shadbala of Mercury",
     "Strongest house", "Bindus in the 10th house", "Bindus where Jupiter transits next year"]],
-  ["My techniques", ["Government job yoga?", "When will he get married?", "Shaadi kab hogi?", "Past marriage windows"]],
+  ["My techniques", ["Jupiter diary", "Government job yoga?", "When will he get married?", "Shaadi kab hogi?", "Past marriage windows"]],
   ["Varshaphal, KP, Jaimini", ["Varshaphal for 2027", "Varshaphal at age 33", "Sub lord of the 7th cusp", "Ruling planets now", "Arudha Lagna", "Upapada", "Karakamsa"]],
   ["Panchang & Muhurta", ["Today's panchang", "Rahu Kaal today", "Choghadiya now", "Abhijit muhurta", "Panchang for 26 Jan 2027", "Next Purnima", "Next Amavasya", "Next Ekadashi",
     "Good dates for marriage in the next 3 months", "Griha pravesh muhurat", "Best date to buy a car", "Business opening date"]],

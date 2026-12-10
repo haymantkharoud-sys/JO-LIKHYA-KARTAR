@@ -151,7 +151,7 @@ svg.chart .glab text{fill:var(--on-accent);font:600 10.5px var(--sans);text-anch
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--muted);flex:none}.dot.b{background:var(--ben)}.dot.m{background:var(--mal)}
 
 /* band: dasha + karakas, no boxes */
-.band{display:grid;grid-template-columns:1.55fr 1fr;margin-top:34px;border-top:1px solid var(--hair)}
+.band{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);margin-top:34px;border-top:1px solid var(--hair)}
 .band>div{padding:22px 0}.band>div+div{border-left:1px solid var(--hair);padding-left:32px;margin-left:32px}
 .bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .chain{font:500 30px/1.15 var(--serif);letter-spacing:-.02em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -311,6 +311,40 @@ a.nk{cursor:pointer;border-bottom:1px dotted var(--muted)}a.nk:hover{color:var(-
   .lrow .more{opacity:1}.tw td{white-space:nowrap}.vh h1{font-size:23px}.vgrid{grid-template-columns:1fr 1fr;gap:20px 14px}
   .menu kbd{display:none}.menu{min-width:250px;max-width:calc(100vw - 24px)}#expmenu{right:-88px}
 }
+/* premium */
+.lrs{margin-top:10px;padding:5px 8px;border-radius:9px;cursor:pointer;transition:background .15s;margin-left:-8px;margin-right:-8px}
+.lrs:hover,.lrs.on{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.lr{display:grid;grid-template-columns:30px 1fr auto;gap:8px;font-size:12px;padding:3px 0;line-height:1.35}.lr .lc{font-weight:600;color:var(--muted)}.lr .li{color:var(--muted);white-space:nowrap}
+.chain [data-lord],.lv b[data-lord]{cursor:pointer;transition:color .15s}.chain [data-lord]:hover,.chain [data-lord].on,.lv b[data-lord]:hover,.lv b[data-lord].on{color:var(--accent)}
+.hint{font-size:11.5px;color:var(--muted);margin-top:10px}
+.nexts{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin-top:16px;padding-top:12px;border-top:1px dashed var(--hair2);font-size:13px}
+.nx{cursor:pointer}.nx:hover b,.nx.on b{color:var(--accent)}
+svg.chart .hl.own{fill:color-mix(in srgb,var(--accent) 11%,transparent);stroke:var(--accent);stroke-width:1.2;stroke-dasharray:4 3}
+svg.chart .hl.at{fill:color-mix(in srgb,var(--accent) 24%,transparent);stroke:var(--accent);stroke-width:2.2}
+svg.chart .hl.disp{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:2 3}
+.trn,.notes{border-top:1px solid var(--hair);padding:22px 0}
+.trr{display:grid;grid-template-columns:72px minmax(240px,1fr) 2fr;gap:14px;padding:9px 0;border-bottom:1px solid var(--hair);font-size:13px;align-items:baseline}
+.trr .fl .chip{white-space:normal}.chip.a{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.nadd{display:flex;gap:10px;align-items:flex-start;max-width:760px;margin-bottom:6px}
+textarea{width:100%;padding:10px 12px;border-radius:9px;border:1px solid transparent;background:var(--fill);font:inherit;color:inherit;resize:vertical;outline:none;min-height:44px}
+textarea:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.note{max-width:760px;padding:12px 0;border-bottom:1px solid var(--hair);font-size:13.5px;line-height:1.55}
+.nt{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11.5px}.nt .ib{width:24px;height:24px;opacity:0}.note:hover .nt .ib{opacity:1}
+.yg{display:grid;grid-template-columns:230px 1fr;gap:18px;padding:12px 0;border-bottom:1px solid var(--hair);font-size:13.5px;line-height:1.5}
+.yg b{font:600 15px var(--serif)}.yg b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:10px;background:var(--ben);vertical-align:2px}
+.yg.bad b{color:var(--mal)}.yg.bad b::before{background:var(--mal)}.yg.neutral b::before{background:var(--muted)}.yg0{padding:10px 0;font-size:13px}
+.avgrid{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:44px;align-items:start}
+.avr{display:grid;grid-template-columns:90px 1fr auto;padding:9px 0;border-bottom:1px solid var(--hair);font-size:13.5px}
+svg.chart .avn{font:600 27px var(--serif);text-anchor:middle;dominant-baseline:central;fill:var(--ink);pointer-events:none}
+svg.chart .avn.hi{fill:var(--ben)}svg.chart .avn.lo{fill:var(--mal)}svg.chart .avf{fill:transparent}
+svg.chart .avf.hi{fill:color-mix(in srgb,var(--ben) 9%,transparent)}svg.chart .avf.lo{fill:color-mix(in srgb,var(--mal) 7%,transparent)}
+tr.sav td{border-top:1px solid var(--hair2)}
+.mpick{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end;max-width:660px}.mpick .ib{height:38px;width:38px;font-size:17px}
+.mscore{display:flex;gap:30px;align-items:center;margin:30px 0 16px}.mscore .big{font:600 68px/1 var(--serif);letter-spacing:-.03em}
+.mscore>div:first-child{white-space:nowrap;flex:none}.mscore .of{font:400 22px var(--serif);color:var(--muted);margin-left:6px}.mscore b{font:600 21px var(--serif)}.mscore p{margin:6px 0 0;font-size:13px}
+.mbar{display:flex;gap:3px;height:7px;margin-bottom:22px;max-width:660px}.mbar i{background:var(--fill2);border-radius:3px;overflow:hidden;display:block}.mbar em{display:block;height:100%;background:var(--accent)}
+@media (max-width:760px){.trr{grid-template-columns:60px 1fr}.trr .fl{grid-column:1/-1}.yg{grid-template-columns:1fr;gap:4px}.avgrid{grid-template-columns:1fr;gap:20px}
+  .lvls{grid-template-columns:1fr!important;gap:18px}.band>div{min-width:0}.lrs{margin-left:0;margin-right:0}.mpick{grid-template-columns:1fr}.mpick .ib{justify-self:center;transform:rotate(90deg)}.mscore{gap:18px}.mscore .big{font-size:54px}.rail .rx{display:none}.nadd{flex-direction:column}.nadd .btn{align-self:flex-end}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.rail,.tb,.legend,.detail{display:none}.main{margin:0}}
 </style>
@@ -320,9 +354,12 @@ a.nk{cursor:pointer;border-bottom:1px dotted var(--muted)}a.nk:hover{color:var(-
   <svg class="mark i" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="3"/><path d="M16 3L29 16L16 29L3 16Z"/><path d="M3 3L29 29M29 3L3 29" opacity=".45"/></svg>
   <button class="ri" data-v="overview" title="Chart (1)"></button>
   <button class="ri" data-v="dasha" title="Dasha (2)"></button>
-  <button class="ri" data-v="vargas" title="Vargas (3)"></button>
-  <button class="ri" data-v="grahas" title="Grahas & houses (4)"></button>
-  <button class="ri" data-v="naks" title="Nakshatras (5)"></button>
+  <button class="ri" data-v="yogas" title="Yogas & doshas (3)"></button>
+  <button class="ri" data-v="milan" title="Kundali Milan (4)"></button>
+  <button class="ri rx" data-v="vargas" title="Vargas (5)"></button>
+  <button class="ri rx" data-v="grahas" title="Grahas & houses (6)"></button>
+  <button class="ri rx" data-v="ashtaka" title="Ashtakavarga (7)"></button>
+  <button class="ri rx" data-v="naks" title="Nakshatras (8)"></button>
   <button class="ri" id="libbtn" title="Library ( / )"></button>
   <div class="grow"></div>
   <button class="ri dk" id="themebtn" title="Appearance"></button>
@@ -407,7 +444,7 @@ const kc=n=>n==="benefic"?"b":n==="malefic"?"m":"";
 const nat=p=>D.nature[p], ncls=p=>nat(p)==="benefic"?"ben":"mal";
 const fdate=s=>new Date(s+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
 const hseOf=(c,s)=>(s-c.lagna+12)%12+1;
-const ord=k=>k+"th";
+const ord=k=>k+(k%100>=11&&k%100<=13?"th":["th","st","nd","rd"][k%10]||"th");
 
 /* ---------- icons ---------- */
 const I={
@@ -426,9 +463,12 @@ const I={
  user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
  tr:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".5"/>',
  deg:'<path d="M4 17h16M7 17V9M12 17V6M17 17v-5"/>',
- grid:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/>'};
+ grid:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/>',
+ yogas:'<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6.2 6.2l2.6 2.6M15.2 15.2l2.6 2.6M6.2 17.8l2.6-2.6M15.2 8.8l2.6-2.6"/>',
+ milan:'<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>',
+ ashtaka:'<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 16v-3M12 16V8M16 16v-5"/>'};
 const ico=(k,cls="i")=>`<svg class="${cls}" viewBox="0 0 24 24">${I[k]}</svg>`;
-const RAIL={overview:"Chart",dasha:"Dasha",vargas:"Vargas",grahas:"Grahas",naks:"Nakshatra"};
+const RAIL={overview:"Chart",dasha:"Dasha",yogas:"Yogas",milan:"Milan",vargas:"Vargas",grahas:"Grahas",ashtaka:"Ashtaka",naks:"Nakshatra"};
 $$(".ri[data-v]").forEach(b=>b.innerHTML=ico(b.dataset.v)+`<span>${RAIL[b.dataset.v]}</span>`);
 $("#libbtn").innerHTML=ico("lib")+"<span>Library</span>";$("#newbtn").innerHTML=ico("plus")+"<span>New</span>";$("#themebtn").innerHTML=ico("theme")+"<span>Theme</span>";
 
@@ -455,6 +495,7 @@ function textBlock(toks,cx,cy,per,detail){
   const lh=detail?19:22,y0=cy-(lines.length-1)*lh/2;
   return lines.map((ln,i)=>`<text class="t ${detail?"d":""}" x="${cx}" y="${y0+i*lh}">`+ln.map((k,j)=>`<tspan class="${k.c}" ${k.p?`data-p="${k.p}"`:""} dx="${j?9:0}">${k.s}</tspan>`).join("")+`</text>`).join("")}
 function highlights(code){
+  if(!sel){const L=lordHighlights(code);if(L)return L}
   if(!sel||sel.code!==code)return{list:[],arrow:null,label:null,keep:null};
   const c=D.charts[code],l=[];let arrow=null,label=null;
   if(sel.kind==="house"){
@@ -531,13 +572,14 @@ function renderCharts(){
   if($("#chartm").classList.contains("on")&&modalCode&&$("#cmchart"))$("#cmchart").innerHTML=chartSVG(modalCode,true,modalCode==="D1"&&showTr)}
 const nowIn=list=>list.find(x=>x.current);
 const pctOf=x=>{const a=new Date(x.start+"T00:00:00"),b=new Date(x.end+"T00:00:00");return Math.max(0,Math.min(100,(Date.now()-a)/(b-a)*100))};
-function lvl(title,x){return`<div class="lv"><small class="sc">${title}</small><b>${x.lord}</b><div class="prog"><i style="width:${pctOf(x)}%"></i></div><span class="until num">until ${fdate(x.end)}</span></div>`}
+function lvl(title,x){return`<div class="lv"><small class="sc">${title}</small><b data-lord="${x.lord}">${x.lord}</b><div class="prog"><i style="width:${pctOf(x)}%"></i></div><span class="until num">until ${fdate(x.end)}</span>${lordBlock(x.lord)}</div>`}
 function dashBand(){
   const md=nowIn(D.vimshottari.mahadashas);if(!md)return`<div><div class="bh"><span class="sc">Vimshottari</span></div><span class="mut">The current period is outside the listed range.</span></div>`;
   const ad=nowIn(md.sub),pd=ad&&nowIn(ad.sub);
   return`<div><div class="bh"><span class="sc">Running dasha · Vimshottari</span><button class="link" data-go="dasha">Full timeline</button></div>
-  <div class="chain"><span class="live"></span>${md.lord}<i>›</i>${ad?ad.lord:""}${pd?`<i>›</i>${pd.lord}`:""}</div>
-  <div class="lvls">${lvl("Mahadasha",md)}${ad?lvl("Antardasha",ad):""}${pd?lvl("Pratyantar",pd):""}</div></div>`}
+  <div class="chain"><span class="live"></span><span data-lord="${md.lord}">${md.lord}</span><i>›</i>${ad?`<span data-lord="${ad.lord}">${ad.lord}</span>`:""}${pd?`<i>›</i><span data-lord="${pd.lord}">${pd.lord}</span>`:""}</div>
+  <div class="lvls">${lvl("Mahadasha",md)}${ad?lvl("Antardasha",ad):""}${pd?lvl("Pratyantar",pd):""}</div>
+  <div class="hint">Houses each lord rules and occupies, counted from each chart's own lagna. Hover or tap a lord to light it up in D1, D9 and D10.</div>${nextLine()}</div>`}
 function karBand(){
   const K=D.karakas,pick=[[K[0],"Atmakaraka"],[K[1],"Amatyakaraka"],[K[6],"Darakaraka"]];
   return`<div><div class="bh"><span class="sc">Chara karakas</span><span class="mut" style="font-size:12px">7-planet</span></div><div class="kar">`+
@@ -549,7 +591,8 @@ overview(){const M=D.meta,P=D.panchanga,moon=D.planets[1],sun=D.planets[0];
   <div class="trio" id="trio"></div>
   <div class="legend"><span><i style="background:var(--ben)"></i>benefic</span><span><i style="background:var(--mal)"></i>malefic</span>${showTr?'<span style="color:var(--accent);font-style:italic">italic · today\'s transits</span>':""}<span>Tap a house for its lord and aspects, a planet for its details</span></div>
   <div class="detail" id="detail"></div>
-  <div class="band">${dashBand()}${karBand()}</div>`},
+  <div class="band">${dashBand()}${karBand()}</div>
+  <div id="trnwrap">${transitBlock()}</div><div id="notewrap">${notesBlock()}</div>`},
 dasha(){const V=D.vimshottari,md=nowIn(V.mahadashas),ad=md&&nowIn(md.sub),pd=ad&&nowIn(ad.sub);
   const t0=new Date(V.mahadashas[0].start+"T00:00:00"),t1=new Date(V.mahadashas.at(-1).end+"T00:00:00"),span=t1-t0,nowp=(Date.now()-t0)/span*100;
   let h=`<div class="vh"><h1>Vimshottari dasha</h1><p>Moon in ${nk(V.moon_nakshatra)} · balance at birth ${V.balance_str} of ${V.birth_lord}</p></div>`;
@@ -588,12 +631,30 @@ grahas(){const P=D.panchanga,asc=D.asc,card=(k,v)=>`<div><small class="sc">${k}<
   h+=`<h3 class="sc">Chara karakas · 7-planet scheme</h3><div class="tw"><table><tbody>`;
   D.karakas.forEach(k=>h+=`<tr><td>${k.role}</td><td><b class="${kc(nat(k.planet))}">${k.planet}</b></td><td>${k.deg}</td></tr>`);
   return h+`</tbody></table></div>`},
+yogas(){const Y=findYogas(),cats=["Raja & Dhana","Mahapurusha","Moon & Sun","Strength","Doshas"],ny=Y.filter(y=>y.cat!=="Doshas").length,nd=Y.length-ny;
+  return`<div class="vh"><h1>Yogas & doshas</h1><p>${ny} yoga${ny===1?"":"s"} and ${nd} dosha${nd===1?"":"s"} found in D1</p></div>`+cats.map(c=>{const L=Y.filter(y=>y.cat===c);
+    return`<h3 class="sc">${c}</h3>`+(L.length?L.map(y=>`<div class="yg ${y.tone}"><b>${y.name}</b><span>${y.why}</span></div>`).join(""):`<div class="mut yg0">${c==="Doshas"?"None of the common doshas.":"None found."}</div>`)}).join("")+
+  `<p class="mut" style="font-size:12px;margin-top:24px">Detected from classical definitions using sign-based aspects. How strongly a yoga works depends on dignity, aspects and the running dashas.</p>`},
+ashtaka(){const A=ashtakavarga(),c=D.charts.D1,cls=v=>v>=30?"hi":v<=24?"lo":"",order=Array.from({length:12},(_,i)=>(c.lagna+i)%12),top=[...order].sort((a,b)=>A.sav[b]-A.sav[a]||hseOf(c,a)-hseOf(c,b)),tot=A.sav.reduce((a,b)=>a+b);
+  const row=(s,k)=>`<div class="avr"><b>House ${hseOf(c,s)}</b><span class="mut">${SIGNS[s]}</span><span class="${k} num"><b>${A.sav[s]}</b></span></div>`;
+  return`<div class="vh"><h1>Ashtakavarga</h1><p>Sarvashtakavarga ${tot} bindus · average 28 per house</p></div>
+  <div class="avgrid"><div class="fig"><div class="cap"><span class="t1">Sarvashtakavarga</span><span class="t2">bindus in each house</span></div>${numberChart(A.sav,cls)}<div class="legend"><span><i style="background:var(--ben)"></i>30 or more</span><span><i style="background:var(--mal)"></i>24 or fewer</span></div></div>
+  <div><h3 class="sc" style="margin-top:0">Strongest houses</h3>${top.slice(0,3).map(s=>row(s,"b")).join("")}<h3 class="sc">Weakest houses</h3>${top.slice(-3).reverse().map(s=>row(s,"m")).join("")}
+  <p class="mut" style="font-size:12.5px;margin-top:16px;line-height:1.55">Houses with more bindus give fuller results, both in the birth chart and when slow planets transit them. In a planet's own row, 4 or more bindus in a sign makes its transit there supportive.</p></div></div>
+  <h3 class="sc">Bhinnashtakavarga · bindus by house</h3><div class="tw"><table class="mx"><thead><tr><th></th>${order.map(s=>`<th>${hseOf(c,s)}<br><span style="font-weight:400;letter-spacing:0;text-transform:none">${SS[s]}</span></th>`).join("")}<th>Total</th></tr></thead><tbody>
+  ${SEVEN.map(p=>`<tr><td><b>${p}</b></td>${order.map(s=>{const v=A.bav[p][s];return`<td class="${v>=5?"b":v<=2?"m":""}">${v}</td>`}).join("")}<td><b>${A.bav[p].reduce((a,b)=>a+b)}</b></td></tr>`).join("")}
+  <tr class="sav"><td><b>SAV</b></td>${order.map(s=>`<td class="${{hi:"b",lo:"m"}[cls(A.sav[s])]||""}"><b>${A.sav[s]}</b></td>`).join("")}<td><b>${tot}</b></td></tr></tbody></table></div>`},
+milan(){if(!milanPick.g&&libId)milanPick.g=libId;
+  const opts=v=>`<option value="">Choose a chart…</option>`+[...lib].sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(x=>`<option value="${x.id}" ${x.id===v?"selected":""}>${esc(x.name||"Untitled")}${x.moon!=null?" · "+SIGNS[x.moon]+" Moon":""}</option>`).join("");
+  return`<div class="vh"><h1>Kundali Milan</h1><p>Ashtakoot guna matching out of 36, with Manglik check</p></div>
+  <div class="mpick"><div><label style="margin-top:0">Groom</label><select id="mg">${opts(milanPick.g)}</select></div><button class="ib" data-act2="swap" title="Swap groom and bride">⇄</button><div><label style="margin-top:0">Bride</label><select id="mb">${opts(milanPick.b)}</select></div></div>
+  <div id="milanres"></div>`},
 naks(){const mo=NAKN.indexOf(D.planets[1].nakshatra);
   return`<div class="vh"><h1>Nakshatras</h1><p>Highlighted: your Moon's nakshatra. Tap any to open its card.</p></div><div class="nkgrid">`+NAKN.map((n,i)=>{const here=D.planets.filter(r=>NAKN.indexOf(r.nakshatra)===i).map(r=>AB[r.name]);if(NAKN.indexOf(D.asc.nakshatra)===i)here.unshift("As");
     return`<button class="nkt ${i===mo?"me":""}" data-nak="${i}"><small>${i+1} · ${VIM[i%9]}</small><b>${n}</b><small>${here.join(" ")||"&nbsp;"}</small></button>`}).join("")+`</div>`}};
 function setView(v,scroll=true){if(!VIEWS[v])v="overview";view=v;ls.set("view",v);$$(".ri[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  $$(".chartonly").forEach(x=>x.style.visibility=v==="overview"||v==="vargas"?"":"hidden");if(!D)return;sel=null;renderView();if(scroll)scrollTo({top:0})}
-function renderView(){const w=$("#wrap");w.classList.remove("enter");void w.offsetWidth;w.classList.add("enter");w.innerHTML=VIEWS[view]();if(view==="overview")renderCharts()}
+  $$(".chartonly").forEach(x=>x.style.visibility=["overview","vargas","ashtaka"].includes(v)?"":"hidden");lordHL=null;if(!D)return;sel=null;renderView();if(scroll)scrollTo({top:0})}
+function renderView(){const w=$("#wrap");w.classList.remove("enter");void w.offsetWidth;w.classList.add("enter");w.innerHTML=VIEWS[view]();if(view==="overview")renderCharts();if(view==="milan")runMilan()}
 function render(){
   const M=D.meta;$("#who").classList.remove("hidden");$("#expwrap").classList.remove("hidden");
   const when=new Date(M.local.slice(0,19)).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
@@ -661,11 +722,11 @@ function libRow(x){return`<div class="lrow ${x.id===libId?"cur":""}" data-id="${
   ${x.prof?`<div class="lp">${esc(x.prof)}</div>`:""}
   <div class="lm num">${fdate(x.date)} · ${esc((x.time||"").slice(0,5))} · ${esc(x.q||x.lat+", "+x.lon)}</div>
   <div class="lm">Lagna ${x.lagna!=null?SIGNS[x.lagna]:"–"} · Moon ${x.moon!=null?SIGNS[x.moon]:"–"}${x.nak?" · "+esc(x.nak):""}</div>
-  ${(x.tags||[]).length?`<div class="tg">${x.tags.map(esc).join(" · ")}</div>`:""}
+  ${(x.tags||[]).length||(x.notes||[]).length?`<div class="tg">${[...(x.tags||[]).map(esc),...((x.notes||[]).length?[`${x.notes.length} note${x.notes.length===1?"":"s"}`]:[])].join(" · ")}</div>`:""}
   <div class="lacts"><button data-act="rename">Rename</button><button data-act="prof">Profession</button><button data-act="tags">Tags</button><button data-act="dup">Duplicate</button><button class="del" data-act="del">Delete</button></div></div>`}
 function renderLib(){
   const q=libf.q.toLowerCase();
-  let items=lib.filter(x=>(!q||[x.name,x.q,x.prof,(x.tags||[]).join(" "),x.nak].join(" ").toLowerCase().includes(q))&&(libf.tag==="all"||(libf.tag==="fav"?x.fav:(x.tags||[]).includes(libf.tag)))&&(libf.lagna===""||x.lagna==libf.lagna)&&(libf.moon===""||x.moon==libf.moon)&&(libf.prof===""||(x.prof||"").toLowerCase()===libf.prof.toLowerCase()));
+  let items=lib.filter(x=>(!q||[x.name,x.q,x.prof,(x.tags||[]).join(" "),x.nak,(x.notes||[]).map(n=>n.text).join(" ")].join(" ").toLowerCase().includes(q))&&(libf.tag==="all"||(libf.tag==="fav"?x.fav:(x.tags||[]).includes(libf.tag)))&&(libf.lagna===""||x.lagna==libf.lagna)&&(libf.moon===""||x.moon==libf.moon)&&(libf.prof===""||(x.prof||"").toLowerCase()===libf.prof.toLowerCase()));
   items.sort((a,b)=>libf.sort==="name"?(a.name||"").localeCompare(b.name||""):(b.updated||0)-(a.updated||0));
   const opts=v=>`<option value="">Any</option>`+SIGNS.map((s,i)=>`<option value="${i}" ${v==i&&v!==""?"selected":""}>${s}</option>`).join("");
   const nf=(libf.lagna!=="")+(libf.moon!=="")+(libf.prof!=="");let body;
@@ -732,7 +793,8 @@ async function fetchChart(f,extra={}){if(OFFLINE){await engineReady;return local
 async function loadTransit(){if(!form)return;const n=new Date(),z=x=>String(x).padStart(2,"0");
   try{const j=await fetchChart({...form,off:""},{date:`${n.getUTCFullYear()}-${z(n.getUTCMonth()+1)}-${z(n.getUTCDate())}`,time:`${z(n.getUTCHours())}:${z(n.getUTCMinutes())}:00`,tzoffset:"0",tz:"UTC"});
     transit={};j.planets.forEach(r=>transit[r.name]=r.sign)}catch{transit=null}}
-async function show(f){D=await fetchChart(f);form=f;sel=null;transit=null;if(showTr)await loadTransit();render();
+async function show(f){D=await fetchChart(f);form=f;sel=null;transit=null;lordHL=null;avCache=null;if(showTr)await loadTransit();render();
+  if(!transit)loadTransit().then(refreshTransit);
   $("#trbtn").classList.toggle("on",showTr);ls.set("last",libId||"");ls.set("lastform",JSON.stringify(f))}
 $("#go").onclick=async()=>{
   const f=readForm();$("#err").textContent="";
@@ -862,8 +924,9 @@ document.addEventListener("click",e=>{if(!e.target.closest("#expwrap"))menu(fals
 let palItems=[],palI=0;
 function actions(){const a=[
   {t:"Chart",i:"overview",k:()=>setView("overview"),s:"1",need:1},{t:"Dasha timeline",i:"dasha",k:()=>setView("dasha"),s:"2",need:1},
-  {t:"Divisional charts",i:"vargas",k:()=>setView("vargas"),s:"3",need:1},{t:"Grahas & houses",i:"grahas",k:()=>setView("grahas"),s:"4",need:1},
-  {t:"Nakshatras",i:"naks",k:()=>setView("naks"),s:"5",need:1},
+  {t:"Divisional charts",i:"vargas",k:()=>setView("vargas"),s:"5",need:1},{t:"Grahas & houses",i:"grahas",k:()=>setView("grahas"),s:"6",need:1},
+  {t:"Nakshatras",i:"naks",k:()=>setView("naks"),s:"8",need:1},{t:"Yogas & doshas",i:"yogas",k:()=>setView("yogas"),s:"3",need:1},
+  {t:"Kundali Milan · match two charts",i:"milan",k:()=>setView("milan"),s:"4",need:1},{t:"Ashtakavarga",i:"ashtaka",k:()=>setView("ashtaka"),s:"7",need:1},
   {t:"New chart",i:"plus",k:()=>openForm(),s:"N"},{t:"Edit birth details",i:"user",k:()=>openForm(true),need:1},
   {t:"Library",i:"lib",k:openLib,s:"/"},
   {t:"Download PDF report",i:"pdf",k:downloadPdf,s:"P",need:1},{t:"Send to WhatsApp",i:"wa",k:sendWa,need:1},{t:"Change WhatsApp number",i:"wa",k:changeNum},
@@ -919,6 +982,213 @@ async function openPhoneMac(){
   $("#lantog").onclick=async()=>{const r=await fetch("/api/lan",{method:"POST",body:JSON.stringify({on:!s.on})});const j=await r.json();if(j.error){toast(j.error,6000);return}openPhone()};
   if($("#newpin"))$("#newpin").onclick=async()=>{if(!await ask({title:"New passcode?",msg:"Phones already set up will need to enter the new passcode.",confirm:true,ok:"Change"}))return;await fetch("/api/lan",{method:"POST",body:JSON.stringify({on:true,newpin:true})});openPhone()}}
 
+/* =====================================================================
+   Premium: dasha lords, what's next, transits, yogas, ashtakavarga, milan, notes
+   ===================================================================== */
+const ordn=n=>n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");
+const TRIO=["D1","D9","D10"],SEVEN=["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"];
+const ownHouses=(code,p)=>{const c=D.charts[code],o=[];for(let s=0;s<12;s++)if(SL[s]===p)o.push(hseOf(c,s));return o.sort((a,b)=>a-b)};
+const isNode=p=>p==="Rahu"||p==="Ketu";
+
+/* ---- dasha lords in D1 / D9 / D10 ---- */
+function lordRow(code,p){const c=D.charts[code],s=c.planets[p],h=hseOf(c,s),dg=c.dig[p],disp=SL[s];
+  const rules=isNode(p)?`acts through ${disp} <span class="mut">· rules ${ownHouses(code,disp).join(", ")}</span>`:`rules ${ownHouses(code,p).join(", ")}`;
+  const tag=dg&&/Exalted|Own|Debil/.test(dg)?` <span class="${/Debil/.test(dg)?"m":"b"}">· ${dg==="Own sign"?"own sign":dg.toLowerCase()}</span>`:"";
+  return`<div class="lr"><span class="lc">${code}</span><span>${rules}</span><span class="li">in ${h}${tag}</span></div>`}
+function lordBlock(p){return`<div class="lrs" data-lord="${p}" title="Light up ${p} in D1, D9 and D10">${TRIO.map(k=>lordRow(k,p)).join("")}</div>`}
+let lordHL=null;
+function lordHighlights(code){
+  if(!lordHL||!TRIO.includes(code))return null;const c=D.charts[code],p=lordHL.p,at=c.planets[p],l=[];
+  const owner=isNode(p)?SL[at]:p;
+  for(let s=0;s<12;s++)if(SL[s]===owner&&s!==at)l.push([s,"own"]);
+  if(isNode(p)&&c.planets[owner]!==at)l.push([c.planets[owner],"disp"]);
+  l.push([at,"at"]);
+  return{list:l,arrow:null,label:[at,p+(isNode(p)?"":" · in "+hseOf(c,at))],keep:new Set(l.map(x=>x[0]))}}
+function markLords(){$$("[data-lord]").forEach(x=>x.classList.toggle("on",!!lordHL&&x.dataset.lord===lordHL.p))}
+function setLordHL(v){lordHL=v;renderCharts();markLords()}
+$("#wrap").addEventListener("mouseover",e=>{if(e.pointerType==="touch")return;const l=e.target.closest("[data-lord]");if(!l||lordHL?.pin||lordHL?.p===l.dataset.lord)return;setLordHL({p:l.dataset.lord})});
+$("#wrap").addEventListener("mouseout",e=>{const l=e.target.closest("[data-lord]");if(!l||lordHL?.pin)return;const to=e.relatedTarget?.closest?.("[data-lord]");if(to&&to.dataset.lord===l.dataset.lord)return;setLordHL(null)});
+document.addEventListener("click",e=>{const l=e.target.closest("[data-lord]");
+  if(l&&e.target.closest("#wrap")){const p=l.dataset.lord;setLordHL(lordHL?.pin&&lordHL.p===p?null:{p,pin:true});
+    if(lordHL&&matchMedia("(max-width:760px)").matches)$("#trio")?.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(lordHL?.pin&&!e.target.closest("svg.chart"))setLordHL(null)},true);
+
+/* ---- what comes next ---- */
+const daysTo=s=>Math.ceil((new Date(s+"T00:00:00")-Date.now())/864e5);
+const inDays=n=>n<=0?"today":n===1?"tomorrow":n<60?`in ${n} days`:n<730?`in ${Math.round(n/30.44)} months`:`in ${(n/365.25).toFixed(1)} years`;
+function upcoming(){const V=D.vimshottari.mahadashas,mi=V.findIndex(x=>x.current);if(mi<0)return null;
+  const md=V[mi],ai=md.sub.findIndex(x=>x.current),ad=md.sub[ai],pi=ad?ad.sub.findIndex(x=>x.current):-1;
+  const nAD=ai>=0&&ai<md.sub.length-1?md.sub[ai+1]:V[mi+1]?.sub[0];
+  const nPD=ad&&(pi<ad.sub.length-1?ad.sub[pi+1]:nAD?.sub?.[0]);
+  return{nMD:V[mi+1],nAD,nPD}}
+function nextLine(){const u=upcoming();if(!u)return"";const it=(x,kind)=>x?`<span class="nx" data-lord="${x.lord}"><b>${x.lord}</b> ${kind} <span class="mut">${inDays(daysTo(x.start))} · ${fdate(x.start)}</span></span>`:"";
+  return`<div class="nexts"><span class="sc">Next</span>${it(u.nPD,"pratyantar")}${it(u.nAD,"antardasha")}${it(u.nMD,"mahadasha")}</div>`}
+
+/* ---- transits over the chart ---- */
+function transitRows(){if(!transit)return null;const c=D.charts.D1,moon=D.planets[1].sign,md=nowIn(D.vimshottari.mahadashas),ad=md&&nowIn(md.sub),AVD=ashtakavarga();
+  return["Saturn","Jupiter","Rahu","Ketu"].map(p=>{const s=transit[p],h=hseOf(c,s),hm=(s-moon+12)%12+1,f=[];
+    for(const[lv,L]of[["mahadasha",md],["antardasha",ad]]){if(!L)continue;const lp=L.lord;
+      if(c.planets[lp]===s)f.push({t:`over natal ${lp}, your ${lv} lord`,k:"a"});
+      else if(!isNode(lp)&&ownHouses("D1",lp).includes(h))f.push({t:`through house ${h}, ruled by ${lv} lord ${lp}`,k:"a"})}
+    if(p==="Saturn"){const ss={12:"Sade Sati · rising phase",1:"Sade Sati · peak, over the Moon",2:"Sade Sati · setting phase",4:"Kantaka Shani · 4th from Moon",8:"Ashtama Shani · 8th from Moon"}[hm];if(ss)f.push({t:ss,k:"m"})}
+    if(p==="Jupiter"&&[2,5,7,9,11].includes(hm))f.push({t:`favourable · ${ordn(hm)} from the Moon`,k:"b"});
+    const bav=SEVEN.includes(p)?AVD.bav[p][s]:null;
+    if(bav!=null)f.push({t:`${bav} of 8 bindus here`,k:bav>=4?"b":"m"});
+    return{p,s,h,hm,f,sav:AVD.sav[s]}})}
+function transitBlock(){const rows=transitRows();
+  if(!rows)return`<div class="trn"><div class="bh"><span class="sc">Transits today</span></div><span class="mut">Calculating…</span></div>`;
+  return`<div class="trn"><div class="bh"><span class="sc">Transits today · slow planets</span><button class="link" data-act2="tr">${showTr?"Hide on D1":"Show on D1"}</button></div>`+rows.map(r=>`<div class="trr"><b>${r.p}</b><span>${SIGNS[r.s]} <span class="mut">· house ${r.h} · ${ordn(r.hm)} from Moon · SAV ${r.sav}</span></span><span class="fl">${r.f.map(x=>`<span class="chip ${x.k==="m"?"m":x.k==="b"?"b":"a"}">${x.t}</span>`).join("")}</span></div>`).join("")+`</div>`}
+function refreshTransit(){const t=$("#trnwrap");if(t)t.innerHTML=transitBlock()}
+
+/* ---- ashtakavarga (BPHS) ---- */
+// [target][source] benefic places, sources: Sun..Saturn, Lagna
+const AVT=[
+ [[1,2,4,7,8,9,10,11],[3,6,10,11],[1,2,4,7,8,9,10,11],[3,5,6,9,10,11,12],[5,6,9,11],[6,7,12],[1,2,4,7,8,9,10,11],[3,4,6,10,11,12]],
+ [[3,6,7,8,10,11],[1,3,6,7,9,10,11],[2,3,5,6,10,11],[1,3,4,5,7,8,10,11],[1,2,4,7,8,10,11],[3,4,5,7,9,10,11],[3,5,6,11],[3,6,10,11]],
+ [[3,5,6,10,11],[3,6,11],[1,2,4,7,8,10,11],[3,5,6,11],[6,10,11,12],[6,8,11,12],[1,4,7,8,9,10,11],[1,3,6,10,11]],
+ [[5,6,9,11,12],[2,4,6,8,10,11],[1,2,4,7,8,9,10,11],[1,3,5,6,9,10,11,12],[6,8,11,12],[1,2,3,4,5,8,9,11],[1,2,4,7,8,9,10,11],[1,2,4,6,8,10,11]],
+ [[1,2,3,4,7,8,9,10,11],[2,5,7,9,11],[1,2,4,7,8,10,11],[1,2,4,5,6,9,10,11],[1,2,3,4,7,8,10,11],[2,5,6,9,10,11],[3,5,6,12],[1,2,4,5,6,7,9,10,11]],
+ [[8,11,12],[1,2,3,4,5,8,9,11,12],[3,4,6,9,11,12],[3,5,6,9,11],[5,8,9,10,11],[1,2,3,4,5,8,9,10,11],[3,4,5,8,9,10,11],[1,2,3,4,5,8,9,11]],
+ [[1,2,4,7,8,10,11],[3,6,11],[3,5,6,10,11,12],[6,8,9,10,11,12],[5,6,11,12],[6,11,12],[3,5,6,11],[1,3,4,6,10,11]]];
+let avCache=null;
+function ashtakavarga(){if(avCache&&avCache.D===D)return avCache;const c=D.charts.D1,src=[...SEVEN.map(p=>c.planets[p]),c.lagna],bav={};
+  SEVEN.forEach((t,ti)=>{const a=Array(12).fill(0);AVT[ti].forEach((hs,si)=>hs.forEach(h=>a[(src[si]+h-1)%12]++));bav[t]=a});
+  const sav=Array.from({length:12},(_,s)=>SEVEN.reduce((n,p)=>n+bav[p][s],0));return avCache={D,bav,sav}}
+function numberChart(vals,cls){const c=D.charts.D1;let o=`<svg class="chart ${style} avc" viewBox="-2 -2 404 404">`;
+  if(style==="north")o+=`<rect class="ln" x="0" y="0" width="${S}" height="${S}"/><path class="ln" d="M0 0L${S} ${S}M${S} 0L0 ${S}M${S/2} 0L${S} ${S/2}L${S/2} ${S}L0 ${S/2}Z"/>`;
+  else for(let s=0;s<12;s++){const[x,y]=SOUTH[s];o+=`<rect class="cell" x="${x*100}" y="${y*100}" width="100" height="100"/>`;if(s===c.lagna)o+=`<path class="lg" d="M${x*100} ${y*100+24}L${x*100+24} ${y*100}"/>`}
+  for(let s=0;s<12;s++){const g=signGeom(c,s);o+=shape(g,"avf "+cls(vals[s]));
+    if(style==="north")o+=`<text class="sn" x="${g.h.a[0]*S}" y="${g.h.a[1]*S}" text-anchor="middle" dominant-baseline="central">${s+1}</text>`;
+    else o+=`<text class="sn" x="${g.cx+44}" y="${g.cy+44}" text-anchor="end">${SS[s]}</text>`;
+    o+=`<text class="avn ${cls(vals[s])}" x="${g.cx}" y="${g.cy+(style==="north"&&g.h.d?-4:2)}">${vals[s]}</text>`}
+  return o+`</svg>`}
+
+/* ---- yogas & doshas ---- */
+const NAT_F={Sun:["Moon","Mars","Jupiter"],Moon:["Sun","Mercury"],Mars:["Sun","Moon","Jupiter"],Mercury:["Sun","Venus"],Jupiter:["Sun","Moon","Mars"],Venus:["Mercury","Saturn"],Saturn:["Mercury","Venus"]};
+const NAT_E={Sun:["Venus","Saturn"],Moon:[],Mars:["Mercury"],Mercury:["Moon"],Jupiter:["Mercury","Venus"],Venus:["Sun","Moon"],Saturn:["Sun","Moon","Mars"]};
+const relOf=(a,b)=>NAT_F[a].includes(b)?"F":NAT_E[a].includes(b)?"E":"N";
+const EXS={Sun:0,Moon:1,Mars:9,Mercury:5,Jupiter:3,Venus:11,Saturn:6};
+const KSNAMES=["Anant","Kulik","Vasuki","Shankhpal","Padma","Mahapadma","Takshak","Karkotak","Shankhachur","Ghatak","Vishdhar","Sheshnag"];
+function findYogas(){
+  const R=Object.fromEntries(D.planets.map(r=>[r.name,r])),lag=D.asc.sign,H=p=>R[p].house,Sg=p=>R[p].sign,lordOf=h=>SL[(lag+h-1)%12];
+  const fromMoon=p=>(Sg(p)-Sg("Moon")+12)%12+1,fromSun=p=>(Sg(p)-Sg("Sun")+12)%12+1,owns=p=>ownHouses("D1",p).join(" & ");
+  const asp=(a,b)=>ASP[a].some(k=>(Sg(a)+k-1)%12===Sg(b)),xchg=(a,b)=>SL[Sg(a)]===b&&SL[Sg(b)]===a;
+  const rel=(a,b)=>a===b?null:Sg(a)===Sg(b)?`together in house ${H(a)}`:xchg(a,b)?`in exchange (houses ${H(a)} and ${H(b)})`:asp(a,b)&&asp(b,a)?`in mutual aspect (houses ${H(a)} and ${H(b)})`:null;
+  const out=[],add=(cat,name,why,tone="good")=>out.push({cat,name,why,tone});
+  const kendra=h=>[1,4,7,10].includes(h),P5=["Mars","Mercury","Jupiter","Venus","Saturn"];
+  // Raja & Dhana
+  SEVEN.forEach(p=>{const o=ownHouses("D1",p);if(o.some(h=>[4,7,10].includes(h))&&o.some(h=>[5,9].includes(h)))add("Raja & Dhana",`${p} is Yogakaraka`,`${p} rules houses ${o.join(" and ")}, a kendra and a trikona, for ${D.asc.sign_name} lagna. It is placed in house ${H(p)}${R[p].dignity?`, ${R[p].dignity.toLowerCase()}`:""}.`)});
+  const seen=new Set();
+  [1,4,7,10].forEach(k=>[1,5,9].forEach(t=>{const a=lordOf(k),b=lordOf(t),key=[a,b].sort().join();if(a===b||seen.has(key))return;const r=rel(a,b);if(r){seen.add(key);add("Raja & Dhana","Raja yoga",`${a} (lord of ${owns(a)}) and ${b} (lord of ${owns(b)}) are ${r}: a kendra lord joined with a trikona lord.`)}}));
+  const seenD=new Set();
+  [2,11].forEach(w=>[1,5,9,2,11].forEach(t=>{if(t===w)return;const a=lordOf(w),b=lordOf(t),key=[a,b].sort().join();if(a===b||seenD.has(key)||seen.has(key))return;const r=rel(a,b);if(r){seenD.add(key);add("Raja & Dhana","Dhana yoga",`${a} (lord of ${owns(a)}) and ${b} (lord of ${owns(b)}) are ${r}: wealth houses linked.`)}}));
+  // Mahapurusha
+  [["Mars","Ruchaka"],["Mercury","Bhadra"],["Jupiter","Hamsa"],["Venus","Malavya"],["Saturn","Shasha"]].forEach(([p,n])=>{const d=R[p].dignity;
+    if(kendra(H(p))&&/Exalted|Own|Moolatrikona/.test(d))add("Mahapurusha",`${n} yoga`,`${p} is ${d.toLowerCase()} in ${R[p].sign_name} and sits in a kendra (house ${H(p)}).${R[p].combust?" It is combust, which tempers the result.":""}`)});
+  // Moon & Sun
+  const jm=fromMoon("Jupiter");if(kendra(jm))add("Moon & Sun","Gajakesari yoga",`Jupiter is ${jm===1?"with the Moon":"in the "+ordn(jm)+" from the Moon"}, a kendra from the Moon.${R.Jupiter.dignity==="Debilitated"?" Jupiter is debilitated, which weakens it.":""}`);
+  if(Sg("Sun")===Sg("Mercury"))add("Moon & Sun","Budha-Aditya yoga",`Sun and Mercury are together in house ${H("Sun")}${R.Mercury.combust?". Mercury is combust, so the yoga is weaker":""}.`);
+  if(Sg("Moon")===Sg("Mars"))add("Moon & Sun","Chandra-Mangala yoga",`Moon and Mars are together in house ${H("Moon")}.`);
+  const in2=P5.filter(p=>fromMoon(p)===2),in12=P5.filter(p=>fromMoon(p)===12),withM=P5.filter(p=>fromMoon(p)===1);
+  if(in2.length&&in12.length)add("Moon & Sun","Durudhara yoga",`Planets on both sides of the Moon: ${in2.join(", ")} in the 2nd and ${in12.join(", ")} in the 12th from it.`);
+  else if(in2.length)add("Moon & Sun","Sunapha yoga",`${in2.join(", ")} in the 2nd from the Moon.`);
+  else if(in12.length)add("Moon & Sun","Anapha yoga",`${in12.join(", ")} in the 12th from the Moon.`);
+  const ben=["Mercury","Jupiter","Venus"].filter(p=>[6,7,8].includes(fromMoon(p)));
+  if(ben.length>=2)add("Moon & Sun",ben.length===3?"Adhi yoga":"Adhi yoga (partial)",`${ben.join(", ")} in the 6th, 7th or 8th from the Moon.`);
+  const s2=P5.filter(p=>fromSun(p)===2),s12=P5.filter(p=>fromSun(p)===12);
+  if(s2.length&&s12.length)add("Moon & Sun","Ubhayachari yoga",`${s2.join(", ")} in the 2nd and ${s12.join(", ")} in the 12th from the Sun.`);
+  else if(s2.length)add("Moon & Sun","Vesi yoga",`${s2.join(", ")} in the 2nd from the Sun.`);
+  else if(s12.length)add("Moon & Sun","Vasi yoga",`${s12.join(", ")} in the 12th from the Sun.`);
+  const tenth=(lag+9)%12,inTenth=SEVEN.filter(p=>Sg(p)===tenth&&p!=="Sun");
+  if(inTenth.length&&inTenth.every(p=>nat(p)==="benefic"))add("Moon & Sun","Amala yoga",`Only natural benefics (${inTenth.join(", ")}) occupy the 10th house.`);
+  // Strength
+  SEVEN.forEach(p=>{if(R[p].dignity!=="Debilitated")return;const s=Sg(p),disp=SL[s],exl=Object.keys(EXS).find(q=>EXS[q]===s),why=[];
+    const kd=q=>kendra(H(q))?"a kendra from the Lagna":kendra(fromMoon(q))?"a kendra from the Moon":null;
+    if(disp!==p&&kd(disp))why.push(`its dispositor ${disp} is in ${kd(disp)}`);
+    if(exl&&exl!==p&&kd(exl))why.push(`${exl}, exalted in ${SIGNS[s]}, is in ${kd(exl)}`);
+    if(disp!==p&&Sg(disp)===s)why.push(`${disp}, lord of ${SIGNS[s]}, sits with it`);
+    if(why.length)add("Strength",`Neecha Bhanga · ${p}`,`${p} is debilitated in ${SIGNS[s]}, but ${why.join("; ")}. The debility is cancelled.`)});
+  [6,8,12].forEach(h=>{const L=lordOf(h);if([6,8,12].includes(H(L))&&H(L)!==h)add("Strength",`${{6:"Harsha",8:"Sarala",12:"Vimala"}[h]} yoga (Viparita Raja)`,`${L}, lord of the ${ordn(h)}, sits in the ${ordn(H(L))}: one dusthana lord in another.`)});
+  for(let i=0;i<7;i++)for(let j=i+1;j<7;j++){const a=SEVEN[i],b=SEVEN[j];if(!xchg(a,b))continue;const hs=[H(a),H(b)];
+    const kind=hs.some(h=>[6,8,12].includes(h))?["Dainya parivartana","neutral"]:hs.includes(3)?["Khala parivartana","neutral"]:["Maha parivartana","good"];
+    add("Strength",kind[0],`${a} and ${b} exchange signs (houses ${hs[0]} and ${hs[1]}).`,kind[1])}
+  // Doshas
+  const mH=H("Mars"),mM=fromMoon("Mars"),mV=(Sg("Mars")-Sg("Venus")+12)%12+1,MG=[1,2,4,7,8,12],from=[];
+  if(MG.includes(mH))from.push(`the Lagna (house ${mH})`);if(MG.includes(mM))from.push(`the Moon (${ordn(mM)})`);if(MG.includes(mV))from.push(`Venus (${ordn(mV)})`);
+  if(from.length)add("Doshas","Manglik (Kuja dosha)",`Mars is in a Manglik position from ${from.join(", ")}.${["Exalted","Own sign","Moolatrikona"].includes(R.Mars.dignity)?` Mars is ${R.Mars.dignity.toLowerCase()}, a commonly cited cancellation.`:""}`,"bad");
+  const rl=R.Rahu.lon,side=SEVEN.map(p=>((R[p].lon-rl+360)%360)<180),cnt=side.filter(Boolean).length;
+  if(cnt===7||cnt===0)add("Doshas",`Kaal Sarp dosha · ${KSNAMES[H("Rahu")-1]}`,`All seven planets lie on one side of the Rahu–Ketu axis (Rahu in house ${H("Rahu")}).`,"bad");
+  else if(cnt===6||cnt===1)add("Doshas","Partial Kaal Sarp",`Six of the seven planets lie on one side of the Rahu–Ketu axis; ${SEVEN[side.indexOf(cnt===1)]} breaks it.`,"neutral");
+  if(Sg("Jupiter")===Sg("Rahu"))add("Doshas","Guru Chandala",`Jupiter is with Rahu in house ${H("Jupiter")}.`,"bad");
+  ["Sun","Moon"].forEach(p=>["Rahu","Ketu"].forEach(n=>{if(Sg(p)===Sg(n))add("Doshas",`Grahan dosha · ${p}`,`${p} is with ${n} in house ${H(p)}.`,"bad")}));
+  if(!in2.length&&!in12.length&&!withM.length){const k=P5.filter(p=>kendra(H(p))||kendra(fromMoon(p)));
+    add("Doshas","Kemadruma",`No planets in the 2nd or 12th from the Moon, nor with it.${k.length?` Cancelled: ${k.join(", ")} in a kendra from the Lagna or Moon.`:""}`,k.length?"neutral":"bad")}
+  return out}
+
+/* ---- kundali milan (ashtakoot) ---- */
+const VASHYA_N=["Chatushpada","Manava","Jalachara","Vanachara","Keeta"];
+const VASHYA_T=[[2,1,1,0,1],[1,2,.5,0,1],[1,.5,2,0,1],[0,0,0,2,0],[1,1,1,0,2]];
+const vashyaOf=lon=>{const s=Math.floor(lon/30),d=lon-s*30;if(s<=1)return 0;if(s===8)return d<15?1:0;if(s===9)return d<15?0:2;if([2,5,6,10].includes(s))return 1;if(s===3||s===11)return 2;return s===4?3:4};
+const VARNA_N=["Brahmin","Kshatriya","Vaishya","Shudra"],varnaOf=s=>[1,2,3,0][s%4];
+const TARA_N=["Janma","Sampat","Vipat","Kshema","Pratyari","Sadhaka","Vadha","Mitra","Ati-mitra"];
+const YONI_MAP=[0,1,2,3,3,4,5,2,5,6,6,7,8,9,8,9,10,10,4,11,12,11,13,0,13,7,1];
+const YONI_N=["Horse","Elephant","Sheep","Serpent","Dog","Cat","Rat","Cow","Buffalo","Tiger","Deer","Monkey","Mongoose","Lion"];
+const YONI_T=[[4,2,2,3,2,2,2,1,0,1,1,3,2,1],[2,4,3,3,2,2,2,2,3,1,2,3,2,0],[2,3,4,2,1,2,1,3,3,1,2,0,3,1],[3,3,2,4,2,1,1,1,1,2,2,2,0,2],[2,2,1,2,4,2,1,2,2,1,0,2,1,1],[2,2,2,1,2,4,0,2,2,1,3,3,2,1],[2,2,1,1,1,0,4,2,2,2,2,2,1,2],[1,2,3,1,2,2,2,4,3,0,3,2,2,1],[0,3,3,1,2,2,2,3,4,1,2,2,2,1],[1,1,1,2,1,1,2,0,1,4,1,1,2,1],[1,2,2,2,0,3,2,3,2,1,4,2,2,1],[3,3,0,2,2,3,2,2,2,1,2,4,3,2],[2,2,3,0,1,2,1,2,2,2,2,3,4,2],[1,0,1,2,1,1,2,1,1,1,1,2,2,4]];
+const GANA_N=["Deva","Manushya","Rakshasa"],ganaOf=i=>[0,4,6,7,12,14,16,21,26].includes(i)?0:[1,3,5,10,11,19,20,24,25].includes(i)?1:2;
+const GANA_T=[[6,6,0],[5,6,0],[1,0,6]]; // [bride][groom]
+const NADI_N=["Adi","Madhya","Antya"],nadiOf=i=>[0,1,2,2,1,0][i%6];
+const MAITRI={FF:5,FN:4,NF:4,NN:3,FE:1,EF:1,NE:.5,EN:.5,EE:0};
+function moonOf(C){const m=C.planets[1];return{n:NAKN.indexOf(m.nakshatra),pd:m.pada,s:m.sign,lon:m.lon}}
+function manglik(C){const R=Object.fromEntries(C.planets.map(r=>[r.name,r])),M=[1,2,4,7,8,12],h=R.Mars.house,hm=(R.Mars.sign-R.Moon.sign+12)%12+1;
+  return{lagna:M.includes(h),moon:M.includes(hm),h,hm,strong:["Exalted","Own sign","Moolatrikona"].includes(R.Mars.dignity)}}
+function ashtakoot(G,B){const g=moonOf(G),b=moonOf(B),K=[];
+  const vg=varnaOf(g.s),vb=varnaOf(b.s);K.push({k:"Varna",max:1,p:vg<=vb?1:0,g:VARNA_N[vg],b:VARNA_N[vb],a:"Work and ego"});
+  const wg=vashyaOf(g.lon),wb=vashyaOf(b.lon);K.push({k:"Vashya",max:2,p:VASHYA_T[wg][wb],g:VASHYA_N[wg],b:VASHYA_N[wb],a:"Mutual attraction"});
+  const t1=((g.n-b.n+27)%27+1)%9||9,t2=((b.n-g.n+27)%27+1)%9||9,bad=x=>[3,5,7].includes(x);
+  K.push({k:"Tara",max:3,p:(bad(t1)?0:1.5)+(bad(t2)?0:1.5),g:TARA_N[t2-1],b:TARA_N[t1-1],a:"Destiny and health"});
+  const yg=YONI_MAP[g.n],yb=YONI_MAP[b.n];K.push({k:"Yoni",max:4,p:YONI_T[yg][yb],g:YONI_N[yg],b:YONI_N[yb],a:"Physical compatibility"});
+  const lg=SL[g.s],lb=SL[b.s];K.push({k:"Graha Maitri",max:5,p:lg===lb?5:MAITRI[relOf(lg,lb)+relOf(lb,lg)],g:lg,b:lb,a:"Mental wavelength"});
+  const gg=ganaOf(g.n),gb=ganaOf(b.n);K.push({k:"Gana",max:6,p:GANA_T[gb][gg],g:GANA_N[gg],b:GANA_N[gb],a:"Temperament"});
+  const d=(b.s-g.s+12)%12+1;K.push({k:"Bhakoot",max:7,p:[2,12,5,9,6,8].includes(d)?0:7,g:SIGNS[g.s],b:SIGNS[b.s],a:"Love, family and prosperity",d});
+  const ng=nadiOf(g.n),nb=nadiOf(b.n);K.push({k:"Nadi",max:8,p:ng===nb?0:8,g:NADI_N[ng],b:NADI_N[nb],a:"Health and progeny"});
+  const total=K.reduce((a,x)=>a+x.p,0),notes=[];
+  if(K[7].p===0){const why=g.s===b.s&&g.n!==b.n?"same Moon sign, different nakshatras":g.n===b.n&&g.s!==b.s?"same nakshatra, different Moon signs":g.n===b.n&&g.pd!==b.pd?"same nakshatra, different padas":null;
+    notes.push({t:"Nadi dosha",x:why?`Traditionally considered cancelled: ${why}.`:"Both share the same Nadi. Traditionally given the most weight of all doshas.",k:why?"neutral":"bad"})}
+  if(K[6].p===0){const fr=lg===lb||(relOf(lg,lb)==="F"&&relOf(lb,lg)==="F");const dd={2:"2/12",12:"2/12",5:"5/9",9:"5/9",6:"6/8",8:"6/8"}[d];
+    notes.push({t:`Bhakoot dosha (${dd})`,x:fr?`Traditionally considered cancelled: the Moon-sign lords (${lg}${lg===lb?"":" and "+lb}) are ${lg===lb?"the same":"mutual friends"}.`:`Moon signs are ${dd} from each other.`,k:fr?"neutral":"bad"})}
+  if(K[5].p<=1)notes.push({t:"Gana dosha",x:`${GANA_N[gg]} and ${GANA_N[gb]} temperaments.${K[4].p>=4||K[6].p===7?" Softened by good Graha Maitri or Bhakoot.":""}`,k:K[4].p>=4||K[6].p===7?"neutral":"bad"});
+  return{K,total,g,b,notes}}
+const milanVerdict=t=>t>=32?["Excellent match","b"]:t>=25?["Very good match","b"]:t>=18?["Acceptable match",""]:["Below the traditional 18-point minimum","m"];
+let milanPick={g:ls.get("milanG",""),b:ls.get("milanB","")};
+async function runMilan(){const box=$("#milanres");if(!box)return;const G=lib.find(x=>x.id===milanPick.g),B=lib.find(x=>x.id===milanPick.b);
+  if(!G||!B||G.id===B.id){box.innerHTML=`<div class="mut" style="padding:30px 0">${lib.length<2?"Save at least two charts to the library to match them.":"Choose a groom and a bride above."}</div>`;return}
+  box.innerHTML=`<div class="mut" style="padding:30px 0">Calculating…</div>`;
+  try{const[CG,CB]=await Promise.all([fetchChart(G),fetchChart(B)]);const r=ashtakoot(CG,CB),v=milanVerdict(r.total),mg=manglik(CG),mb=manglik(CB);
+    const mtxt=m=>m.lagna||m.moon?`Manglik <span class="mut">· Mars ${ordn(m.h)} from Lagna, ${ordn(m.hm)} from Moon${m.strong?" · Mars strong":""}</span>`:`Not Manglik <span class="mut">· Mars ${ordn(m.h)} from Lagna, ${ordn(m.hm)} from Moon</span>`;
+    const mm=(mg.lagna||mg.moon)===(mb.lagna||mb.moon);
+    box.innerHTML=`<div class="mscore"><div><span class="big">${r.total}</span><span class="of">/ 36</span></div><div><b class="${v[1]}">${v[0]}</b><p class="mut">${esc(G.name)} · ${NAKN[r.g.n]} ${r.g.pd}, ${SIGNS[r.g.s]} Moon<br>${esc(B.name)} · ${NAKN[r.b.n]} ${r.b.pd}, ${SIGNS[r.b.s]} Moon</p></div></div>
+    <div class="mbar">${r.K.map(k=>`<i style="flex:${k.max}" title="${k.k} ${k.p}/${k.max}"><em style="width:${k.p/k.max*100}%"></em></i>`).join("")}</div>
+    <div class="tw"><table class="kt"><thead><tr><th>Koota</th><th>Groom</th><th>Bride</th><th>Points</th><th>About</th></tr></thead><tbody>${r.K.map(k=>`<tr><td><b>${k.k}</b></td><td>${k.g}</td><td>${k.b}</td><td class="num"><span class="${k.p===0?"m":k.p===k.max?"b":""}"><b>${k.p}</b></span> <span class="mut">/ ${k.max}</span></td><td class="mut">${k.a}</td></tr>`).join("")}</tbody></table></div>
+    <h3 class="sc">Doshas</h3>${r.notes.length?r.notes.map(n=>`<div class="yg ${n.k}"><b>${n.t}</b><span>${n.x}</span></div>`).join(""):`<div class="yg good"><b>No Nadi, Bhakoot or Gana dosha</b><span>The three weightiest kootas carry no dosha.</span></div>`}
+    <h3 class="sc">Manglik</h3><div class="yg ${mm?"good":"bad"}"><b>${mm?"Balanced":"One-sided Manglik"}</b><span>${esc(G.name)}: ${mtxt(mg)}<br>${esc(B.name)}: ${mtxt(mb)}${mm?"":"<br>Traditionally checked further for cancellations before deciding."}</span></div>
+    <p class="mut" style="font-size:12px;margin-top:18px">Ashtakoot uses the Moon's nakshatra and sign. Most astrologers read it alongside both full charts, especially the 7th house, its lord and Venus.</p>`}
+  catch(e){box.innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+
+/* ---- notes ---- */
+function notesBlock(){const rec=lib.find(x=>x.id===libId);
+  if(!rec)return`<div class="notes"><div class="bh"><span class="sc">Notes</span></div><span class="mut">Save this chart to the library to keep notes with it.</span></div>`;
+  const ns=rec.notes||[];
+  return`<div class="notes"><div class="bh"><span class="sc">Notes · ${ns.length}</span></div><div class="nadd"><textarea id="ntext" rows="2" placeholder="A reading, a consultation, something to follow up…"></textarea><button class="btn primary" data-act2="nadd">Add</button></div>
+  ${ns.slice().reverse().map(n=>`<div class="note"><div class="nt">${new Date(n.t).toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}<button class="ib" data-act2="ndel" data-nid="${n.id}" title="Delete note">✕</button></div><div>${esc(n.text).replace(/\n/g,"<br>")}</div></div>`).join("")}</div>`}
+$("#wrap").addEventListener("click",async e=>{const a=e.target.closest("[data-act2]");if(!a)return;const k=a.dataset.act2;
+  if(k==="tr"){await toggleTr();return}
+  if(k==="swap"){milanPick={g:milanPick.b,b:milanPick.g};ls.set("milanG",milanPick.g);ls.set("milanB",milanPick.b);$("#mg").value=milanPick.g;$("#mb").value=milanPick.b;runMilan();return}
+  const rec=lib.find(x=>x.id===libId);if(!rec)return;
+  if(k==="nadd"){const t=$("#ntext").value.trim();if(!t)return;(rec.notes=rec.notes||[]).push({id:uid(),t:Date.now(),text:t});rec.updated=Date.now();await saveLib();$("#notewrap").innerHTML=notesBlock();toast("Note added")}
+  if(k==="ndel"){if(!await ask({title:"Delete this note?",confirm:true,ok:"Delete",danger:true}))return;rec.notes=(rec.notes||[]).filter(n=>n.id!==a.dataset.nid);rec.updated=Date.now();await saveLib();$("#notewrap").innerHTML=notesBlock()}});
+$("#wrap").addEventListener("keydown",e=>{if(e.target.id==="ntext"&&e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('[data-act2="nadd"]')?.click()}});
+$("#wrap").addEventListener("change",e=>{if(e.target.id==="mg"||e.target.id==="mb"){milanPick[e.target.id==="mg"?"g":"b"]=e.target.value;ls.set("milanG",milanPick.g);ls.set("milanB",milanPick.b);runMilan()}});
+
 /* ---------- chrome ---------- */
 function openModal(id,closeOthers=true){if(closeOthers)$$(".modal").forEach(x=>{if("#"+x.id!==id&&x.id!=="askm")x.classList.remove("on")});$(id).classList.add("on")}
 function closeAll(){if($("#chartm").classList.contains("on")&&sel)clearSel();$$(".modal,.drawer").forEach(x=>{if(x.id!=="askm")x.classList.remove("on")});$("#scrim").classList.remove("on");$("#libbtn").classList.remove("on")}
@@ -930,7 +1200,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="/"){e.preventDefault();openLib();setTimeout(()=>$("#lq")?.focus(),50)}else if(k==="n")openForm();
   if(!D)return;
   if(k==="p"){e.preventDefault();downloadPdf()}else if(k==="e")menu();else if(k==="t")toggleTr();else if(k==="d")openDeg();
-  else if("12345".includes(k))setView(Object.keys(RAIL)[+k-1])});
+  else if("12345678".includes(k))setView(Object.keys(RAIL)[+k-1])});
 $$(".ri[data-v]").forEach(b=>b.onclick=()=>{closeAll();if(!D){openForm();return}setView(b.dataset.v)});
 $("#libbtn").onclick=()=>{$("#libdr").classList.contains("on")?closeAll():openLib()};
 $("#newbtn").onclick=$("#mnew").onclick=()=>openForm();$("#who").onclick=()=>openForm(true);
@@ -940,10 +1210,10 @@ function openDeg(){if(!D)return;renderDegrees();$("#dgdr").classList.add("on");$
 async function toggleTr(){showTr=!showTr;if(showTr&&!transit)await loadTransit();$("#trbtn").classList.toggle("on",showTr);if(D&&view==="overview")renderView()}
 $("#dgbtn").onclick=openDeg;$("#trbtn").onclick=toggleTr;
 $("#mmore").onclick=e=>{e.stopPropagation();menu(false);const m=$("#mmenu");
-  m.innerHTML=(D?`<button data-m="style"><span>${style==="north"?"South Indian style":"North Indian style"}</span></button><button data-m="tr"><span>${showTr?"Hide transits":"Today's transits"}</span></button><button data-m="deg"><span>Degrees</span></button><button data-m="edit"><span>Edit birth details</span></button><hr>`:"")+
+  m.innerHTML=(D?`<button data-m="v:vargas"><span>Divisional charts</span></button><button data-m="v:grahas"><span>Grahas & houses</span></button><button data-m="v:ashtaka"><span>Ashtakavarga</span></button><button data-m="v:naks"><span>Nakshatras</span></button><hr><button data-m="style"><span>${style==="north"?"South Indian style":"North Indian style"}</span></button><button data-m="tr"><span>${showTr?"Hide transits":"Today's transits"}</span></button><button data-m="deg"><span>Degrees</span></button><button data-m="edit"><span>Edit birth details</span></button><hr>`:"")+
   `<button data-m="theme"><span>Appearance</span><small>${THEMES[theme]}</small></button><button data-m="phone"><span>${OFFLINE?"Backup & sync":"Use on iPhone"}</span></button>`;m.classList.toggle("on")};
 $("#mmenu").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;$("#mmenu").classList.remove("on");const a=b.dataset.m;
-  if(a==="style")setStyle(style==="north"?"south":"north");else if(a==="tr")toggleTr();else if(a==="deg")openDeg();else if(a==="edit")openForm(true);else if(a==="theme")$("#themebtn").click();else if(a==="phone")openPhone()};
+  if(a.startsWith("v:"))setView(a.slice(2));else if(a==="style")setStyle(style==="north"?"south":"north");else if(a==="tr")toggleTr();else if(a==="deg")openDeg();else if(a==="edit")openForm(true);else if(a==="theme")$("#themebtn").click();else if(a==="phone")openPhone()};
 function setTheme(t){theme=t;document.documentElement.dataset.theme=t;ls.set("theme",t);
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();$("#themebtn").title="Appearance · "+THEMES[t]}
 function setStyle(s){style=s;ls.set("style",s);$$("#styleseg button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));if(D){renderView();if($("#chartm").classList.contains("on"))renderCharts()}}

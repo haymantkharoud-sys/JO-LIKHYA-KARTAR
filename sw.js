@@ -1,5 +1,5 @@
 // Offline cache for Jo Likhya Kartar. The version changes whenever any file changes.
-const V = "jlk-2188e62aba86";
+const V = "jlk-e010051f14bc";
 const FILES = ["./", "index.html", "icon.png", "manifest.webmanifest", "engine.js", "report.js", "swisseph.js", "swisseph.wasm", "swisseph.data"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("jlk-") && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

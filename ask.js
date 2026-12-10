@@ -652,14 +652,18 @@ function ansGovt(D) {
   return out(on.length ? `Government job technique is present from the ${list(on.map(g => g.from))}${nxt ? `; it activates in ${nxt.level === "Mahadasha" ? nxt.md + " mahadasha" : nxt.md + " – " + nxt.ad} (${fd(new Date(nxt.start))} → ${fd(new Date(nxt.end))})` : ""}.` : "Government job technique is not present from the Lagna or the Moon.",
     ul(G.map(g => `<b>From the ${g.from}</b> ${g.yoga ? "present" : "not present"} <span class="mut">· A ${g.A.ok ? "✓" : "✗"} · B ${g.B.ok ? "✓" : "✗"} · D ${g.D.ok ? "✓" : "✗"} · 4th lord ${g.L4}</span>`)), "Your technique: 4th lord with Jupiter, or 4th and 9th lords connected with Jupiter on them; timing by the 4th lord's periods.", { go: "tech" });
 }
-function ansMarriage(D, S) {
-  const M = A.marriageWindows(D), now = Date.now(), rg = rangeOf(D, S, 60);
+function ansMarriage(D, S, ctx) {
+  const sex = ctx.sex ? ctx.sex() : "";
+  if (!sex) return out("Is this a male or a female chart? Set it in Analysis › My techniques (or Edit birth details), then ask again.", "", "The marriage technique uses Venus for a man's chart and Mars for a woman's.", { go: "tech" });
+  const M = A.marriageWindows(D, sex), now = Date.now(), rg = rangeOf(D, S, 60);
   const ws = M.windows.filter(w => w.end > Math.max(now, rg.a) && w.start < rg.b), past = S.kw.has("before") ? M.windows.filter(w => w.end < now) : [];
   const show = past.length ? past.reverse() : ws, strong = show.find(w => w.strong);
   const d = w => `${fd(w.start)} → ${fd(w.end)}`, sup = w => w.strong ? `stronger: ${w.periods.join(", ")} antardasha` : w.mdSupport.length ? `${w.mdSupport.join(", ")} mahadasha support` : "Jupiter transit only";
-  const title = !show.length ? "No marriage window in the range searched." : `${past.length ? "Most recent" : "Next"} marriage window: ${d(show[0])} (Jupiter in ${SIGNS[show[0].jSign]}, ${show[0].rel}; ${sup(show[0])}).${strong && strong !== show[0] ? ` Next stronger window: ${d(strong)} (${strong.periods.join(", ")} antardasha).` : ""}`;
-  return out(title, ul(show.slice(0, 10).map(w => `<b>${d(w)}</b> <span class="mut">age ${ageAt(D, w.start).toFixed(0)} · Jupiter in ${SIGNS[w.jSign]} (${w.rel}) · ${sup(w)}</span>`)),
-    `Your technique: Jupiter in natal Venus's sign (${SIGNS[M.venus]}), its trines (${SIGNS[(M.venus + 4) % 12]}, ${SIGNS[(M.venus + 8) % 12]}) or the 7th from Venus (${SIGNS[(M.venus + 6) % 12]}); a window is stronger when an antardasha of the 7th lord ${M.L7}${M.in7.length ? " or of " + list(M.in7) : ""} runs inside it.`, { go: "tech" });
+  const mo = (show.flatMap(w => w.months.filter(m => m.end > now)))[0], best = show.flatMap(w => w.months.filter(m => m.best && m.end > now))[0];
+  const title = !show.length ? "No marriage window in the range searched." : `${past.length ? "Most recent" : "Next"} marriage window: ${d(show[0])} (Jupiter in ${SIGNS[show[0].jSign]}, ${show[0].rel}; ${sup(show[0])}).${strong && strong !== show[0] ? ` Next stronger window: ${d(strong)} (${strong.periods.join(", ")} antardasha).` : ""}${!past.length && mo ? ` Next ${M.sub} period: ${d(mo)}${mo.best ? " (best)" : ""}.` : ""}${!past.length && best && best !== mo ? ` Best dates: ${M.sub} in ${SIGNS[best.sign]}, ${d(best)}.` : ""}`;
+  return out(title, ul(show.slice(0, 10).map(w => `<b>${d(w)}</b> <span class="mut">age ${ageAt(D, w.start).toFixed(0)} · Jupiter in ${SIGNS[w.jSign]} (${w.rel}) · ${sup(w)}</span>${w.months.length ? `<br><span class="small">${w.months.map(m => `${M.sub} in ${SIGNS[m.sign]} ${fd(m.start)} → ${fd(m.end)}${m.best ? " <b>· best</b>" : ""}`).join("; ")}</span>` : ""}`)),
+    M.sex === "F" ? `Your technique (female): Jupiter in the 5th, 9th or 7th from natal Mars (${SIGNS[M.mars]}); inside it, Mars in the 5th, 9th or 7th from natal Jupiter (${SIGNS[M.jupiter]}). Stronger with an antardasha of the 7th lord ${M.L7}${M.in7.length ? " or of " + list(M.in7) : ""}.`
+      : `Your technique (male): Jupiter over natal Venus (${SIGNS[M.venus]}) or in the 5th, 9th or 7th from it; inside it, Venus in the 5th, 9th or 7th from natal Jupiter (${SIGNS[M.jupiter]}). Stronger with an antardasha of the 7th lord ${M.L7}${M.in7.length ? " or of " + list(M.in7) : ""}.`, { go: "tech" });
 }
 // ---- library
 async function ansLibrary(D, S, ctx) {
@@ -680,7 +684,7 @@ async function ansLibrary(D, S, ctx) {
     else if (S.kw.has("dasha") || S.kw.has("start")) { const want = S.planets[0]?.p, md = C.vimshottari.mahadashas.find(m => new Date(m.start) >= rg.a && new Date(m.start) < rg.b && (!want || m.lord === want)); const ad = !md && want ? C.vimshottari.mahadashas.flatMap(m => m.sub.map(a => ({ ...a, md: m.lord }))).find(a => a.lord === want && new Date(a.start) >= rg.a && new Date(a.start) < rg.b) : null;
       if (md) hit = `${md.lord} mahadasha from ${fd(new Date(md.start))}`; else if (ad) hit = `${ad.md} – ${ad.lord} from ${fd(new Date(ad.start))}`; }
     else if (S.kw.has("govt")) { const g = A.govtJob(C).filter(z => z.yoga); if (g.length) hit = `from the ${list(g.map(z => z.from))}`; }
-    else if (S.kw.has("marriage")) { const w = A.marriageWindows(C).windows.find(w => w.end > rg.a && w.start < rg.b); if (w) hit = `${fd(w.start)} → ${fd(w.end)}`; }
+    else if (S.kw.has("marriage")) { if (!x.sex) continue; const w = A.marriageWindows(C, x.sex).windows.find(w => w.end > rg.a && w.start < rg.b); if (w) hit = `${fd(w.start)} → ${fd(w.end)}`; }
     else {
       const conds = [];
       if (S.signs.length) { const s = S.signs[0].s; conds.push(S.kw.has("lagna") ? C.asc.sign === s : S.planets[0] ? R(C, S.planets[0].p).sign === s : R(C, "Moon").sign === s); }
@@ -751,13 +755,13 @@ export async function answer(q, ctx) {
     if (wantsList) r = await go("library", () => ansLibrary(D, S, ctx));
     else if (has("milan") || (S.people.length >= 2 && /\b(match|milan|compatib|gun)/i.test(S.raw))) r = await go("milan", () => ansMilan(D, S, ctx));
     else if (S.people.length && D && /\b(compare|overlay|in\s+\w+'?s?\s+chart|on\s+\w+'?s?\s+chart|falls?)\b/i.test(S.raw)) r = await go("compare", () => ansCompare(D, S, ctx));
-    else if (D && /\b(diary|nadi|bhrigu|year by year|saal dar saal)\b/i.test(S.raw)) r = await go("diary", () => { const J = A.jupiterDiary(D, Math.ceil(ageAt(D, Date.now())) + 15), now = Date.now(), up = J.filter(x => x.end > now).slice(0, 6);
+    else if (D && /\b(diary|nadi|bhrigu|year by year|saal dar saal)\b/i.test(S.raw)) r = await go("diary", () => { const J = A.jupiterDiary(D, Math.ceil(ageAt(D, Date.now())) + 15, ctx.sex ? ctx.sex() : "M"), now = Date.now(), up = J.filter(x => x.end > now).slice(0, 6);
       return out(`Jupiter now in ${SIGNS[up[0].sign]} (house ${up[0].house})${up[0].over.length ? ", over natal " + list(up[0].over) : ""}${up[0].asp.length ? "; aspecting " + list(up[0].asp.map(a => a.p)) : ""}.`,
         ul(up.map(x => `<b>${fd(x.start)} → ${fd(x.end)}</b> ${SIGNS[x.sign]} <span class="mut">· house ${x.house}${x.over.length ? " · over " + list(x.over) : ""}${x.asp.length ? " · aspects " + list(x.asp.map(a => `${a.p} (${ordn(a.k)})`)) : ""}${x.marriage ? " · marriage transit" : ""}</span>`)), "", { go: "diary" }); });
     else if (has("govt")) r = await go("govt", () => needD(() => ansGovt(D), "govt"));
     else if (has("abhijit") || has("rahukaal") || has("choghadiya")) r = await go("panchang", () => ansPanchang(D, S, ctx));
     else if (has("muhurta") || (has("gooddate")) || ((has("griha") || has("vehicle") || has("business") || has("property")) && (has("when") || has("benefic")))) r = await go("muhurta", () => ansMuhurta(D, S, ctx));
-    else if (has("marriage") && !has("milan")) r = await go("marriage", () => needD(() => ansMarriage(D, S), "marriage"));
+    else if (has("marriage") && !has("milan")) r = await go("marriage", () => needD(() => ansMarriage(D, S, ctx), "marriage"));
     else if (has("rahukaal") || has("choghadiya") || has("abhijit") || has("sunrise") || has("sunset") || (has("panchang") && !S.planets.length)) r = await go("panchang", () => ansPanchang(D, S, ctx));
     else if (has("purnima") || has("amavasya") || has("ekadashi")) r = await go("phase", () => ansPhase(D || { meta: { ayanamsa: "lahiri", node: "mean" } }, S));
     else if (!D) r = out("Open a chart first — or ask about the Panchang, Muhurta or your library.");

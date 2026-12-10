@@ -442,14 +442,19 @@ body.noscroll{overflow:hidden}
 .jdr.cur{background:color-mix(in srgb,var(--accent) 6%,transparent);margin:0 -10px;padding:11px 10px;border-radius:8px}.jdr.past{opacity:.55}
 .jdy,.jds{display:flex;flex-direction:column;gap:2px}.jds b{font:600 15px var(--serif)}.jdt{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 @media (max-width:760px){.jdr{grid-template-columns:80px 1fr;gap:6px 12px}.jdc,.jdt{grid-column:2}.jdt{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
+.sexq{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;background:var(--fill);border-radius:10px;font-size:14px}
+.mw{border-bottom:1px solid var(--rule);padding:8px 0;text-align:left}.mwh>span{justify-self:start}.mwh>span:last-child{justify-self:end}.mw.past{opacity:.45}.mwh{display:grid;grid-template-columns:210px 64px 1fr 1fr 130px;gap:12px;align-items:center;font-size:13.5px}.mw.nx .mwh{font-weight:600}
+.mmos{margin:6px 0 2px 0;padding-left:14px;border-left:2px solid var(--hair)}.mmo{display:flex;gap:14px;align-items:center;font-size:12.8px;padding:3px 0;flex-wrap:wrap}.mmo.best{font-weight:600}.mmo.past{opacity:.5}
+.mnarrow{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;padding:12px 0 14px}.mnarrow b{font:600 18px var(--serif)}
+@media (max-width:760px){.mwh{grid-template-columns:1fr auto;gap:2px 10px}.mwh>span:nth-child(3),.mwh>span:nth-child(4){grid-column:1/-1}}
 .tbars{display:grid;grid-template-columns:1fr 1fr;gap:28px}.tbar{border-top:1px solid var(--rule);padding-top:12px;min-width:0}.tbar.on .tbh b{color:var(--ben)}
 .tbh{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}.tbh small{display:block}.tbh b{font:600 19px var(--serif)}
 .trow{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13.5px}.trow b{font-weight:600;display:block}.trow .mut{font-size:12.5px}
 .tk{font-weight:700}.tk.y{color:var(--ben)}.tk.n{color:var(--muted);opacity:.6}
 .tdates{margin-top:12px}.tdates>div{display:flex;gap:12px;align-items:center;padding:5px 0;font-size:13px;flex-wrap:wrap}.tdates>div span:first-child{min-width:150px}.tdates .cur{font-weight:600}
-.mwl>div{display:grid;grid-template-columns:200px 56px minmax(0,1fr) minmax(0,1.3fr) 130px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule);font-size:13.5px}.mwl .past{opacity:.45}.mwl .nx{font-weight:600}
+.mwl>.mwx{display:grid;grid-template-columns:200px 56px minmax(0,1fr) minmax(0,1.3fr) 130px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule);font-size:13.5px}.mwl .past{opacity:.45}.mwl .nx{font-weight:600}
 .techline{display:block;margin:8px 0 0;font:500 13px var(--sans);color:var(--accent);background:none;border:0;padding:0;cursor:pointer}
-@media (max-width:760px){.tbars{grid-template-columns:1fr}.mwl>div{grid-template-columns:1fr auto;gap:2px 10px}.mwl>div>span:nth-child(3),.mwl>div>span:nth-child(4){grid-column:1/-1}}
+@media (max-width:760px){.tbars{grid-template-columns:1fr}.mwl>.mwx{grid-template-columns:1fr auto;gap:2px 10px}.mwl>.mwx>span:nth-child(3),.mwl>.mwx>span:nth-child(4){grid-column:1/-1}}
 .srow{display:grid;grid-template-columns:150px 1fr 110px;gap:16px;align-items:center;padding:6px 0;font-size:13.5px}
 .sbar{position:relative;height:8px;background:var(--fill2);border-radius:4px}.sbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent)}.sbar i.lo{background:var(--mal)}
 .sbar em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
@@ -503,7 +508,7 @@ body.noscroll{overflow:hidden}
 <div class="modal" id="formm"><div class="sheet">
   <h2><span id="ftitle">New chart</span><button class="ib" data-close title="Close">✕</button></h2>
   <label style="margin-top:0">Name</label><input id="name" placeholder="Full name" autocomplete="off">
-  <label>Profession <span class="mut" style="font-weight:400">· optional</span></label><input id="prof" list="profs" placeholder="e.g. Doctor, Advocate, Farmer" autocomplete="off"><datalist id="profs"></datalist>
+  <div class="row"><div style="flex:0 0 130px"><label>Gender</label><select id="sex"><option value="">—</option><option value="M">Male</option><option value="F">Female</option></select></div><div><label>Profession <span class="mut" style="font-weight:400">· optional</span></label><input id="prof" list="profs" placeholder="e.g. Doctor, Advocate, Farmer" autocomplete="off"><datalist id="profs"></datalist></div></div>
   <div class="row"><div><label>Date of birth</label><input id="date" type="date"></div><div><label>Time</label><input id="time" type="time" step="1"></div></div>
   <label>Place of birth</label>
   <div class="row"><input id="q" placeholder="City, country" autocomplete="off"><button class="btn" id="find" style="flex:0 0 auto;height:38px">Find</button></div>
@@ -906,7 +911,7 @@ async function backfill(){const todo=lib.filter(x=>x.date&&(x.nak==null||x.lagna
   await saveLib();if($("#libdr").classList.contains("on"))renderLib()}
 
 /* ---------- form & calc ---------- */
-const F=["name","prof","date","time","q","lat","lon","tz","off","ayan","node"];
+const F=["name","sex","prof","date","time","q","lat","lon","tz","off","ayan","node"];
 function fillForm(o){F.forEach(k=>{$("#"+k).value=o?.[k]??""});if(!o?.ayan)$("#ayan").value="lahiri";if(!o?.node)$("#node").value="mean"}
 function readForm(){const o={};F.forEach(k=>o[k]=$("#"+k).value);return o}
 function drawFTags(){$("#ftags").innerHTML=allTags().map(t=>`<button data-ft="${esc(t)}" class="${ftags.has(t)?"on":""}">${esc(t)}</button>`).join("")+`<button data-ft="+" style="background:none;color:var(--accent)">＋ Tag</button>`}
@@ -1105,7 +1110,9 @@ $("#pallist").addEventListener("click",e=>{const it=e.target.closest(".it");if(i
 /* ---------- Ask ---------- */
 let askLast=null,askLog=[],askFor=null;const askCache=new Map();
 async function chartOfLib(x){const k=x.id+"|"+(x.updated||"");if(!askCache.has(k))askCache.set(k,await fetchChart(x));return askCache.get(k)}
-function askCtx(){return{D,lib,current:lib.find(x=>x.id===libId)||null,chartOf:chartOfLib,home:homePlace,last:askLast,
+function curSex(){return(lib.find(x=>x.id===libId)||{}).sex||form?.sex||""}
+async function setSex(v){const rec=lib.find(x=>x.id===libId);if(rec){rec.sex=v;rec.updated=Date.now();await saveLib()}if(form)form.sex=v;mwCache={k:null,v:null};jdCache={k:null,v:null}}
+function askCtx(){return{D,lib,sex:curSex,current:lib.find(x=>x.id===libId)||null,chartOf:chartOfLib,home:homePlace,last:askLast,
   yogas:()=>D?findYogas():[],yogasFor:C=>{const o=D;D=C;try{return findYogas()}finally{D=o}},milan:(a,b)=>ashtakoot(a,b),kpNow:()=>{try{return kpNow()}catch{return null}}}}
 function openAsk(q){const k=D?D.meta.jd+"|"+D.meta.name:"none";if(askFor!==k){askFor=k;askLast=null;askLog=[]}
   drawAsk();openModal("#askp",false);const i=$("#askq");i.value="";setTimeout(()=>i.focus(),40);if(q)runAsk(q)}
@@ -1176,7 +1183,7 @@ function consData(){const R=Object.fromEntries(D.planets.map(r=>[r.name,r])),now
   const md=D.vimshottari.mahadashas.find(m=>ms(m.start)<=now&&now<ms(m.end)),ad=md?.sub.find(a=>ms(a.start)<=now&&now<ms(a.end)),pd=ad?.sub?.find(a=>ms(a.start)<=now&&now<ms(a.end));
   const L1=SL[D.asc.sign],jd=ENG.msToJd(now),B=ENG.bodies(jd,D.meta.ayanamsa,D.meta.node),mo=R.Moon.sign,la=D.asc.sign,hs=s=>(s-la+12)%12+1,hm=s=>(s-mo+12)%12+1;
   const segs=AST.ingresses(D,"Saturn",jd-3*365.25,jd+10*365.25).segs,SS=AST.sadeSati(D,segs),cur=SS.phases.find(x=>x.jd0<=jd&&jd<x.jd1),nxt=SS.spells.find(x=>x.jd0>jd);
-  const Y=findYogas(),good=Y.filter(y=>y.cat!=="Doshas"),dos=Y.filter(y=>y.cat==="Doshas"),G=AST.govtJob(D).filter(g=>g.yoga),MWall=AST.marriageWindows(D).windows,MW=MWall.find(w=>w.end>now),MWS=MWall.find(w=>w.end>now&&w.strong);
+  const Y=findYogas(),good=Y.filter(y=>y.cat!=="Doshas"),dos=Y.filter(y=>y.cat==="Doshas"),G=AST.govtJob(D).filter(g=>g.yoga),MWall=curSex()?AST.marriageWindows(D,curSex()).windows:[],MW=MWall.find(w=>w.end>now),MWS=MWall.find(w=>w.end>now&&w.strong);
   const sky=["Saturn","Jupiter","Rahu","Ketu"].map(p=>{const s=Math.floor(B[p].lon/30);return`${p} in ${SIGNS[s]} — ${ordn(hs(s))} from the Lagna, ${ordn(hm(s))} from the Moon`});
   return{R,md,ad,pd,L1,sky,cur,nxt,good,dos,G,MW,MWS}}
 function buildConsult(){const X=consData(),R=X.R,f=d=>fdate(d),name=esc(D.meta.name||"This chart"),when=new Date(D.meta.local.slice(0,19)).toLocaleString("en-GB",{dateStyle:"long",timeStyle:"short"});
@@ -1602,16 +1609,26 @@ function techView(){const G=AST.govtJob(D),ok=b=>`<span class="tk ${b?"y":"n"}">
   <h3 class="sc">Government job</h3><p class="mut small" style="margin:-4px 0 12px">Present when A or B holds in D1. Connection: same sign, aspect, trine, sign exchange, or one in the other's sign.</p>
   <div class="tbars">${G.map(bar).join("")}</div>
   <h3 class="sc" style="margin-top:34px">Marriage windows</h3><div id="mwin"><p class="mut">Finding Jupiter's passes…</p></div>`}
-function runTech(){const k=D.meta.jd+"|"+D.asc.sign;const go=()=>{if(mwCache.k!==k)mwCache={k,v:AST.marriageWindows(D)};const M=mwCache.v,now=Date.now(),el=$("#mwin");if(!el)return;
-  const birth=ENG.jdToMs(D.meta.jd),age=ms=>Math.floor((ms-birth)/31557600000),nxt=M.windows.findIndex(w=>w.end>now);
-  el.innerHTML=`<p class="mut small" style="margin:-4px 0 12px">Jupiter in ${SIGNS[M.venus]} (natal Venus), ${SIGNS[(M.venus+4)%12]} or ${SIGNS[(M.venus+8)%12]} (its trines), or ${SIGNS[(M.venus+6)%12]} (7th from Venus). Windows marked <b>Stronger</b> have an antardasha of the 7th lord ${M.L7}${M.in7.length?` or of ${M.in7.join(", ")} in the 7th`:""} running inside them.</p>
-  ${M.windows.length?`<div class="mwl">${(()=>{const row=(w,i)=>`<div class="${w.end<now?"past":""} ${i===nxt?"nx":""}"><span class="num">${fdd(w.start)} → ${fdd(w.end)}</span><span class="mut">age ${age(w.start)}</span><span>Jupiter in <b>${SIGNS[w.jSign]}</b> <span class="mut">· ${w.rel}</span></span><span>${w.ads.length?w.ads.map(a=>`${a.md} – <b>${a.ad}</b> antardasha <span class="mut">${fdd(a.start)} → ${fdd(a.end)}</span>`).join("<br>"):w.mdSupport.length?`<span class="mut">${w.mdSupport.join(", ")} mahadasha support</span>`:'<span class="mut">Jupiter transit only</span>'}</span><span>${w.strong?'<em class="chip b">Stronger</em>':""}${i===nxt?'<em class="chip a">Next</em>':""}</span></div>`;const n=nxt<0?M.windows.length:nxt,past=M.windows.slice(0,n),up=M.windows.slice(n);
-    return`${past.length?`<details class="morefil"><summary>${past.length} earlier window${past.length>1?"s":""}</summary>${past.map((w,i)=>row(w,i)).join("")}</details>`:""}${up.slice(0,8).map((w,i)=>row(w,n+i)).join("")}${up.length>8?`<details class="morefil"><summary>${up.length-8} later windows</summary>${up.slice(8).map((w,i)=>row(w,n+8+i)).join("")}</details>`:""}`})()}</div>`:'<p class="mut">No windows between ages 16 and 75.</p>'}`};
+function runTech(){const sx=curSex(),k=D.meta.jd+"|"+D.asc.sign+"|"+sx;const go=()=>{const el=$("#mwin");if(!el)return;
+  if(!sx){el.innerHTML=`<div class="sexq"><span>Is this a male or a female chart? The technique uses Venus for a man and Mars for a woman.</span><span class="seg"><button data-sex="M">Male</button><button data-sex="F">Female</button></span></div>`;return}
+  if(mwCache.k!==k)mwCache={k,v:AST.marriageWindows(D,sx)};const M=mwCache.v,now=Date.now();
+  const birth=ENG.jdToMs(D.meta.jd),age=ms=>Math.floor((ms-birth)/31557600000),nxt=M.windows.findIndex(w=>w.end>now),fem=M.sex==="F";
+  const up=M.windows.filter(w=>w.end>now),best=up.flatMap(w=>w.months.filter(m=>m.best&&m.end>now))[0],nm=up.flatMap(w=>w.months.filter(m=>m.end>now))[0];
+  const rule=fem?`Jupiter in ${SIGNS[(M.mars+4)%12]}, ${SIGNS[(M.mars+8)%12]} (trines of natal Mars) or ${SIGNS[(M.mars+6)%12]} (7th from Mars); inside it, Mars in ${SIGNS[(M.jupiter+4)%12]}, ${SIGNS[(M.jupiter+8)%12]} or ${SIGNS[(M.jupiter+6)%12]} (5th, 9th, 7th from natal Jupiter).`
+    :`Jupiter in ${SIGNS[M.venus]} (natal Venus), ${SIGNS[(M.venus+4)%12]} or ${SIGNS[(M.venus+8)%12]} (its trines), or ${SIGNS[(M.venus+6)%12]} (7th from Venus); inside it, Venus in ${SIGNS[(M.jupiter+4)%12]}, ${SIGNS[(M.jupiter+8)%12]} or ${SIGNS[(M.jupiter+6)%12]} (5th, 9th, 7th from natal Jupiter).`;
+  const mrow=m=>`<div class="mmo ${m.best?"best":""} ${m.end<now?"past":""}"><span>${M.sub} in <b>${SIGNS[m.sign]}</b> <span class="mut">· ${m.rel}</span></span><span class="num">${fdd(m.start)} → ${fdd(m.end)}</span>${m.best?'<em class="chip b">Best</em>':""}</div>`;
+  el.innerHTML=`<div class="sexl mut small">${fem?"Female":"Male"} chart · <button class="linkbtn" data-sex="${fem?"M":"F"}">change to ${fem?"male":"female"}</button></div>
+  <p class="mut small" style="margin:4px 0 12px">${rule} Windows marked <b>Stronger</b> have an antardasha of the 7th lord ${M.L7}${M.in7.length?` or of ${M.in7.join(", ")} in the 7th`:""} running inside them; <b>Best</b> marks ${M.sub} periods that fall inside that antardasha.</p>
+  ${nm?`<div class="mnarrow"><small class="sc">Next ${M.sub} period</small><b class="num">${fdd(nm.start)} → ${fdd(nm.end)}</b><span class="mut">${M.sub} in ${SIGNS[nm.sign]}${nm.best?" · inside a stronger antardasha":""}</span></div>`:""}${best&&best!==nm?`<div class="mnarrow" style="padding-top:0"><small class="sc">Best dates ahead</small><b class="num">${fdd(best.start)} → ${fdd(best.end)}</b><span class="mut">${M.sub} in ${SIGNS[best.sign]} · inside a stronger antardasha</span></div>`:""}
+  ${M.windows.length?`<div class="mwl">${(()=>{const row=(w,i)=>`<div class="mw ${w.end<now?"past":""} ${i===nxt?"nx":""}"><div class="mwh"><span class="num">${fdd(w.start)} → ${fdd(w.end)}</span><span class="mut">age ${age(w.start)}</span><span>Jupiter in <b>${SIGNS[w.jSign]}</b> <span class="mut">· ${w.rel}</span></span><span>${w.ads.length?w.ads.map(a=>`${a.md} – <b>${a.ad}</b> antardasha <span class="mut">${fdd(a.start)} → ${fdd(a.end)}</span>`).join("<br>"):w.mdSupport.length?`<span class="mut">${w.mdSupport.join(", ")} mahadasha support</span>`:'<span class="mut">Jupiter transit only</span>'}</span><span>${w.strong?'<em class="chip b">Stronger</em>':""}${i===nxt?'<em class="chip a">Next</em>':""}</span></div>${w.months.length?`<div class="mmos">${w.months.map(mrow).join("")}</div>`:`<div class="mmos mut small">No ${M.sub} period inside this window.</div>`}</div>`;
+    const n=nxt<0?M.windows.length:nxt,past=M.windows.slice(0,n),upw=M.windows.slice(n);
+    return`${past.length?`<details class="morefil"><summary>${past.length} earlier window${past.length>1?"s":""}</summary>${past.map((w,i)=>row(w,i)).join("")}</details>`:""}${upw.slice(0,8).map((w,i)=>row(w,n+i)).join("")}${upw.length>8?`<details class="morefil"><summary>${upw.length-8} later windows</summary>${upw.slice(8).map((w,i)=>row(w,n+8+i)).join("")}</details>`:""}`})()}</div>`:'<p class="mut">No windows between ages 16 and 75.</p>'}`};
   setTimeout(go,30)}
+$("#wrap").addEventListener("click",async e=>{const b=e.target.closest("[data-sex]");if(!b)return;await setSex(b.dataset.sex);if(panelOf(view)==="tech")runTech();else if(panelOf(view)==="diary")runDiary()});
 
 /* ---- Jupiter diary ---- */
 let jdCache={k:null,v:null};
-function runDiary(){const k=D.meta.jd+"|"+D.asc.sign;setTimeout(()=>{if(jdCache.k!==k)jdCache={k,v:AST.jupiterDiary(D)};const J=jdCache.v,el=$("#jdres");if(!el)return;const now=Date.now(),M=AST.JUP_MEANING;
+function runDiary(){const k=D.meta.jd+"|"+D.asc.sign+"|"+curSex();setTimeout(()=>{if(jdCache.k!==k)jdCache={k,v:AST.jupiterDiary(D,90,curSex()||"M")};const J=jdCache.v,el=$("#jdres");if(!el)return;const now=Date.now(),M=AST.JUP_MEANING;
   const row=x=>{const cur=x.start<=now&&now<x.end,yrs=`${new Date(x.start).getFullYear()}${new Date(x.end).getFullYear()!==new Date(x.start).getFullYear()?"–"+String(new Date(x.end).getFullYear()).slice(2):""}`;
     const ov=x.over.map(p=>`<span class="chip ${p==="Lagna"?"a":kc(nat(p))}">${p==="Jupiter"?"Jupiter return":"over "+p}</span>`).join(""),as=x.asp.map(a=>`<span class="mut">${a.p} (${ordn(a.k)})</span>`).join(" · ");
     const mean=[...x.over,...x.asp.filter(a=>a.k!==7||true).map(a=>a.p)].filter((p,i,a)=>a.indexOf(p)===i).slice(0,3).map(p=>M[p]).join("; ");

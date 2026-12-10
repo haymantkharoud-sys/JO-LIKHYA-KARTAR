@@ -536,27 +536,51 @@ export function govtJob(D) {
       timing: yoga ? lordPeriods(D, L4) : [] };
   });
 }
-// Marriage: Jupiter in signs 1/5/9 from natal Venus (its trines) or the 7th from Venus, during a dasha or antardasha
-// of the 7th lord or of a graha in the 7th (from the Lagna)
+// Marriage timing (the user's technique)
+//  Male:   Jupiter transits natal Venus's sign or the 5th/9th/7th from Venus (the year); inside it, Venus transits the 5th/9th/7th
+//          from natal Jupiter (the month).
+//  Female: Jupiter transits the 5th/9th/7th from natal Mars (the year); inside it, Mars transits the 5th/9th/7th from natal Jupiter.
+//  A window is stronger when an antardasha of the 7th lord or of a graha in the 7th (from the Lagna) runs inside it.
 const VENUS_REL = { 1: "over natal Venus", 5: "5th from Venus", 9: "9th from Venus", 7: "7th from Venus" };
-export function marriageWindows(D, ageFrom = 16, ageTo = 75) {
-  const v = sgn(D, "Venus"), s7 = mod(D.asc.sign + 6, 12), L7 = SL[s7];
+const TRI7 = { 5: "5th", 9: "9th", 7: "7th" };
+function spansIn(D, p, signs, jd0, jd1, step = 1) {
+  const sg = jd => Math.floor(E.bodies(jd, D.meta.ayanamsa, D.meta.node)[p].lon / 30), out = [];
+  let a = jd0, sa = sg(a), cur = signs.includes(sa) ? { sign: sa, jd0: a } : null;
+  while (a < jd1) {
+    const b = Math.min(a + step, jd1), sb = sg(b);
+    if (sb !== sa) { let lo = a, hi = b; for (let i = 0; i < 25; i++) { const m = (lo + hi) / 2; if (sg(m) === sa) lo = m; else hi = m; }
+      if (cur) { cur.jd1 = hi; out.push(cur); cur = null; } if (signs.includes(sb)) cur = { sign: sb, jd0: hi }; sa = sb; }
+    a = b;
+  }
+  if (cur) { cur.jd1 = jd1; out.push(cur); }
+  return out;
+}
+export function marriageWindows(D, sex = "M", ageFrom = 16, ageTo = 75) {
+  const fem = sex === "F", v = sgn(D, "Venus"), ma = sgn(D, "Mars"), ju = sgn(D, "Jupiter"), s7 = mod(D.asc.sign + 6, 12), L7 = SL[s7];
   const in7 = D.planets.filter(r => r.sign === s7).map(r => r.name), keys = [...new Set([L7, ...in7])];
   const b0 = D.meta.jd, jd0 = b0 + ageFrom * YD, jd1 = b0 + ageTo * YD;
-  const J = ingresses(D, "Jupiter", jd0, jd1).segs.filter(s => VENUS_REL[countR(v, s.sign)]);
+  const base = fem ? ma : v, baseName = fem ? "Mars" : "Venus";
+  const relOf = s => { const d = countR(base, s); return fem ? (TRI7[d] ? `${TRI7[d]} from natal Mars` : null) : VENUS_REL[d] || null; };
+  const sub = fem ? "Mars" : "Venus", subSigns = [5, 9, 7].map(k => mod(ju + k - 1, 12));
+  const J = ingresses(D, "Jupiter", jd0, jd1).segs.filter(s => relOf(s.sign));
   const out = [];
   for (const s of J) {
     const ads = [], mds = new Set();
     for (const m of D.vimshottari.mahadashas) {
-      const ma = E.msToJd(ms(m.start)), mb = E.msToJd(ms(m.end)); if (mb <= s.jd0 || ma >= s.jd1) continue;
+      const ma0 = E.msToJd(ms(m.start)), mb = E.msToJd(ms(m.end)); if (mb <= s.jd0 || ma0 >= s.jd1) continue;
       if (keys.includes(m.lord)) mds.add(m.lord);
       for (const a of m.sub) { const aa = E.msToJd(ms(a.start)), ab = E.msToJd(ms(a.end)); if (ab <= s.jd0 || aa >= s.jd1) continue;
-        if (keys.includes(a.lord)) ads.push({ md: m.lord, ad: a.lord, start: Math.max(ms(a.start), E.jdToMs(s.jd0)), end: Math.min(ms(a.end), E.jdToMs(s.jd1)) }); }
+        const st = Math.max(ms(a.start), E.jdToMs(s.jd0)), en = Math.min(ms(a.end), E.jdToMs(s.jd1));
+        if (keys.includes(a.lord) && en - st >= 7 * 864e5) ads.push({ md: m.lord, ad: a.lord, start: st, end: en }); }
     }
-    out.push({ jd0: s.jd0, jd1: s.jd1, start: E.jdToMs(s.jd0), end: E.jdToMs(s.jd1), jSign: s.sign, rel: VENUS_REL[countR(v, s.sign)],
-      strong: ads.length > 0, ads, mdSupport: [...mds], periods: ads.map(x => `${x.md}-${x.ad}`) });
+    const months = spansIn(D, sub, subSigns, s.jd0, s.jd1, fem ? 2 : 1).map(x => {
+      const a = E.jdToMs(x.jd0), b = E.jdToMs(x.jd1), inAd = ads.find(d => d.start < b && d.end > a);
+      return { start: a, end: b, sign: x.sign, rel: `${TRI7[countR(ju, x.sign)]} from natal Jupiter`, best: !!inAd };
+    });
+    out.push({ jd0: s.jd0, jd1: s.jd1, start: E.jdToMs(s.jd0), end: E.jdToMs(s.jd1), jSign: s.sign, rel: relOf(s.sign),
+      strong: ads.length > 0, ads, mdSupport: [...mds], periods: ads.map(x => `${x.md}-${x.ad}`), months, sub });
   }
-  return { venus: v, s7, L7, in7, keys, windows: out };
+  return { sex: fem ? "F" : "M", base: baseName, venus: v, mars: ma, jupiter: ju, s7, L7, in7, keys, sub, subSigns, windows: out };
 }
 export function techSummary(D) {
   const g = govtJob(D).filter(x => x.yoga);
@@ -628,13 +652,13 @@ export const JUP_MEANING = {
   Venus: "marriage and spouse, comforts, vehicles and the arts", Saturn: "career and work, responsibility and stability", Rahu: "foreign links, sudden rise, unusual openings",
   Ketu: "a spiritual turn, detachment and research",
 };
-export function jupiterDiary(D, toAge = 90) {
+export function jupiterDiary(D, toAge = 90, sex = "M") {
   const b = D.meta.jd, segs = ingresses(D, "Jupiter", b, b + toAge * YD).segs, v = sgn(D, "Venus"), mo = sgn(D, "Moon"), lag = D.asc.sign;
   const at = s => [...(lag === s ? ["Lagna"] : []), ...PL.filter(p => sgn(D, p) === s)];
   return segs.map(s => {
     const over = at(s.sign), asp = [5, 7, 9].flatMap(k => at(mod(s.sign + k - 1, 12)).map(p => ({ p, k })));
     const md = lordsAt(D, E.jdToMs(s.jd0));
     return { jd0: s.jd0, jd1: s.jd1, start: E.jdToMs(s.jd0), end: E.jdToMs(s.jd1), sign: s.sign, house: countR(lag, s.sign), fromMoon: countR(mo, s.sign),
-      over, asp, marriage: VENUS_REL[countR(v, s.sign)] || null, dasha: md.filter(Boolean).slice(0, 2).join(" – "), age0: (s.jd0 - b) / YD, age1: (s.jd1 - b) / YD };
+      over, asp, marriage: sex === "F" ? (TRI7[countR(sgn(D, "Mars"), s.sign)] ? `${TRI7[countR(sgn(D, "Mars"), s.sign)]} from natal Mars` : null) : VENUS_REL[countR(v, s.sign)] || null, dasha: md.filter(Boolean).slice(0, 2).join(" – "), age0: (s.jd0 - b) / YD, age1: (s.jd1 - b) / YD };
   });
 }

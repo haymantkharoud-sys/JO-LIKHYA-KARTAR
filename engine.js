@@ -331,3 +331,47 @@ function vimshottari(moon, birthMs, zone) {
     balance_str: `${Math.trunc(bal)}y ${Math.trunc((bal % 1) * 12)}m ${Math.trunc((((bal % 1) * 12) % 1) * 30)}d`,
     year_days: YEAR_DAYS, mahadashas: mds };
 }
+
+// ---------------------------------------------------------------- primitives for advanced features
+export function zoneOf(tz, tzoffset = null) {
+  if (tzoffset !== null && tzoffset !== undefined && tzoffset !== "") return { kind: "fixed", off: parseFloat(tzoffset) * 3600000 };
+  return { kind: "iana", tz: tz || "UTC" };
+}
+export function localToJd(date, time, zone) {
+  const [y, mo, d] = date.split("-").map(Number), p = String(time || "0:0:0").split(":").map(x => Math.trunc(parseFloat(x)));
+  while (p.length < 3) p.push(0);
+  const ms = localToUtc(y, mo, d, p[0], p[1], p[2], zone);
+  return { jd: jdFromMs(ms), ms };
+}
+export const msToJd = jdFromMs, jdToMs = msFromJd;
+export function localParts(ms, zone) { return partsAt(ms, zone); }
+export function localDate(ms, zone) { return ymd(ms, zone); }
+export function localTime(ms, zone) { const p = partsAt(ms, zone); return `${pad(p.h)}:${pad(p.mi)}:${pad(p.s)}`; }
+export function setAyanamsa(key) { M.ccall("swe_set_sid_mode", "void", ["number", "number", "number"], [AYANAMSAS[key] ?? 1, 0, 0]); }
+export function ayanamsaAt(jd, key = "lahiri") { setAyanamsa(key); return M.ccall("swe_get_ayanamsa_ut", "number", ["number"], [jd]); }
+// sidereal longitudes and speeds of the nine grahas at jd
+export function bodies(jd, key = "lahiri", node = "mean") {
+  setAyanamsa(key);
+  const fl = FLG_MOSEPH | FLG_SIDEREAL | FLG_SPEED, out = {};
+  for (const [p, id] of Object.entries(SWE_ID)) { const x = calcUt(jd, id, fl); out[p] = { lon: x[0], speed: x[3], lat: x[1] }; }
+  const nx = calcUt(jd, node === "true" ? 11 : 10, fl);
+  out.Rahu = { lon: mod(nx[0], 360), speed: nx[3], lat: 0 };
+  out.Ketu = { lon: mod(nx[0] + 180, 360), speed: nx[3], lat: 0 };
+  return out;
+}
+// tropical declination of a body (for ayana bala)
+export function declination(jd, p) {
+  const x = M.ccall("swe_calc_ut", "number", ["number", "number", "number", "number", "number"], [jd, SWE_ID[p], FLG_MOSEPH | 2048 /*EQUATORIAL*/, buf.xx, buf.serr]);
+  return F64(buf.xx, 6)[1];
+}
+// ascendant, MC and the 12 cusps (sidereal) for a house system: 'W' whole sign, 'P' Placidus
+export function angles(jd, lat, lon, hsys = "W", key = "lahiri") {
+  setAyanamsa(key);
+  M.ccall("swe_houses_ex", "number", ["number", "number", "number", "number", "number", "number", "number"],
+    [jd, FLG_SIDEREAL, lat, lon, hsys.charCodeAt(0), buf.cusps, buf.ascmc]);
+  const c = Array.from(F64(buf.cusps, 13)).slice(1).map(v => mod(v, 360)), a = F64(buf.ascmc, 10);
+  return { asc: mod(a[0], 360), mc: mod(a[1], 360), cusps: c };
+}
+// next sunrise and sunset after jd0 at a place
+export function sunEvents(jd0, lat, lon) { return { rise: riseTrans(jd0, 1, lat, lon), set: riseTrans(jd0, 2, lat, lon) }; }
+export { nakInfo, SIGN_LORD, VIM_ORDER, VIM_YEARS, NAKSHATRAS, PLANETS, EXALT, OWN, FRIENDS, dignity as dignityOf };

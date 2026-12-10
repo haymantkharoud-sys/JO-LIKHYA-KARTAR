@@ -1,0 +1,479 @@
+// Jo Likhya Kartar — advanced calculations (shared by the Mac and iPhone apps).
+// Everything here takes a computed chart D (engine.compute output) and returns plain data.
+import * as E from "./engine.js";
+
+export const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+export const PL = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
+export const SEVEN = PL.slice(0, 7);
+const SL = E.SIGN_LORD, VO = E.VIM_ORDER, VY = E.VIM_YEARS, NAKS = E.NAKSHATRAS;
+const mod = (a, n) => ((a % n) + n) % n, DAY = 86400000, YD = 365.25, NSPAN = 360 / 27;
+const countR = (a, b) => mod(b - a, 12) + 1;
+export const ordn = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");                       // inclusive count from sign a to sign b
+export const zoneOfMeta = m => { const t = m.tz || "UTC"; const f = /^UTC([+-][\d.]+)$/.exec(t); return f ? E.zoneOf(null, f[1]) : E.zoneOf(t); };
+const birthMs = D => E.jdToMs(D.meta.jd);
+const row = (D, p) => D.planets.find(r => r.name === p);
+const houseOf = (D, s) => mod(s - D.asc.sign, 12) + 1;
+
+// ---------------------------------------------------------------- generic dasha helpers
+function stamp(t, zone) { return E.localDate(t, zone); }
+function mark(list, now = Date.now()) { for (const x of list) { x.current = x.t0 <= now && now < x.t1; if (x.sub) mark(x.sub, now); } return list; }
+
+// ---------------------------------------------------------------- Yogini dasha
+export const YOGINI = [["Mangala", "Moon", 1], ["Pingala", "Sun", 2], ["Dhanya", "Jupiter", 3], ["Bhramari", "Mars", 4],
+  ["Bhadrika", "Mercury", 5], ["Ulka", "Saturn", 6], ["Siddha", "Venus", 7], ["Sankata", "Rahu", 8]];
+export function yogini(D) {
+  const zone = zoneOfMeta(D.meta), [ni, , frac] = E.nakInfo(D.planets[1].lon);
+  const first = mod(ni + 1 + 3, 8) === 0 ? 7 : mod(ni + 1 + 3, 8) - 1;   // (nakshatra no. + 3) mod 8 -> 1 Mangala … 0 Sankata
+  let t = birthMs(D) - frac * YOGINI[first][2] * YD * DAY;
+  const out = [];
+  for (let k = 0; k < 24; k++) {                                           // three 36-year cycles
+    const i = (first + k) % 8, [name, lord, yrs] = YOGINI[i], t1 = t + yrs * YD * DAY, sub = [];
+    let s = t;
+    for (let j = 0; j < 8; j++) { const [n2, l2, y2] = YOGINI[(i + j) % 8], d = yrs * y2 / 36 * YD * DAY; sub.push({ name: n2, lord: l2, t0: s, t1: s + d, start: stamp(s, zone), end: stamp(s + d, zone) }); s += d; }
+    out.push({ name, lord, years: yrs, t0: t, t1, start: stamp(t, zone), end: stamp(t1, zone), sub });
+    t = t1;
+  }
+  const bal = YOGINI[first][2] * (1 - frac);
+  return { periods: mark(out), first: YOGINI[first][0], balance: bal };
+}
+
+// ---------------------------------------------------------------- Chara dasha (K.N. Rao)
+const EVEN_FOOTED = [3, 4, 5, 9, 10, 11];
+const NODE_EXALT = { Rahu: [1, 2], Ketu: [7, 8] }, NODE_DEBIL = { Rahu: [7, 8], Ketu: [1, 2] };
+function signOf(D, p) { return row(D, p).sign; }
+function dignityIn(p, s) {
+  if (p in NODE_EXALT) return NODE_EXALT[p].includes(s) ? "Exalted" : NODE_DEBIL[p].includes(s) ? "Debilitated" : "";
+  const ex = E.EXALT[p][0]; return s === ex ? "Exalted" : s === (ex + 6) % 12 ? "Debilitated" : "";
+}
+// stronger co-lord of Scorpio (Mars/Ketu) or Aquarius (Saturn/Rahu)
+export function strongerLord(D, a, b, s) {
+  const sa = signOf(D, a), sb = signOf(D, b);
+  if (sa === s && sb !== s) return b;
+  if (sb === s && sa !== s) return a;
+  const n = x => PL.filter(q => signOf(D, q) === signOf(D, x)).length;
+  if (n(a) !== n(b)) return n(a) > n(b) ? a : b;
+  const ex = x => dignityIn(x, signOf(D, x)) === "Exalted";
+  if (ex(a) !== ex(b)) return ex(a) ? a : b;
+  return row(D, a).deg >= row(D, b).deg ? a : b;
+}
+export function signLord(D, s) { return s === 7 ? strongerLord(D, "Mars", "Ketu", 7) : s === 10 ? strongerLord(D, "Saturn", "Rahu", 10) : SL[s]; }
+export function chara(D) {
+  const zone = zoneOfMeta(D.meta), lag = D.asc.sign, back = EVEN_FOOTED.includes((lag + 8) % 12);
+  const seq = Array.from({ length: 12 }, (_, h) => mod(lag + (back ? -h : h), 12));
+  const dur = s => {
+    const L = signLord(D, s), h = signOf(D, L);
+    let y = (EVEN_FOOTED.includes(s) ? countR(h, s) : countR(s, h)) - 1;
+    if (y <= 0) y = 12;
+    const dg = dignityIn(L, h); if (dg === "Exalted") y += 1; else if (dg === "Debilitated") y -= 1;
+    return { y, L };
+  };
+  let t = birthMs(D); const out = [];
+  for (const s of seq) {
+    const { y, L } = dur(s), t1 = t + y * YD * DAY, fwd = [0, 4, 5, 6, 10, 11].includes(s), sub = [];
+    for (let k = 0; k < 12; k++) { const ss = mod(s + (fwd ? 1 + k : -1 - k), 12), a = t + k * (t1 - t) / 12, b = t + (k + 1) * (t1 - t) / 12; sub.push({ sign: ss, t0: a, t1: b, start: stamp(a, zone), end: stamp(b, zone) }); }
+    out.push({ sign: s, lord: L, years: y, t0: t, t1, start: stamp(t, zone), end: stamp(t1, zone), sub });
+    t = t1;
+  }
+  return { periods: mark(out), direction: back ? "anti-zodiacal" : "zodiacal" };
+}
+
+// ---------------------------------------------------------------- Jaimini
+export function arudhas(D) {
+  const lag = D.asc.sign, out = [];
+  for (let h = 1; h <= 12; h++) {
+    const s = mod(lag + h - 1, 12), L = signLord(D, s), ls = signOf(D, L);
+    let p = mod(ls + countR(s, ls) - 1, 12);
+    if (p === s || p === mod(s + 6, 12)) p = mod(p + 9, 12);
+    out.push({ h, name: h === 1 ? "Arudha Lagna" : h === 12 ? "Upapada" : h === 7 ? "Darapada" : `A${h}`, short: h === 1 ? "AL" : h === 12 ? "UL" : `A${h}`, sign: p, house: houseOf(D, p), lord: L });
+  }
+  return out;
+}
+export function rashiAspects(s) {           // signs aspected by sign s (Jaimini rashi drishti)
+  const m = s % 3;
+  if (m === 0) return [1, 4, 7, 10].map(x => x % 12).filter(x => x !== mod(s + 1, 12));
+  if (m === 1) return [0, 3, 6, 9].filter(x => x !== mod(s - 1, 12));
+  return [2, 5, 8, 11].filter(x => x !== s);
+}
+export function jaimini(D) {
+  const A = arudhas(D), AK = D.karakas[0].planet, kk = D.charts.D9.planets[AK];
+  const aspectsOn = s => PL.filter(p => rashiAspects(signOf(D, p)).includes(s));
+  return { arudhas: A, AK, karakamsa: kk, karakamsaHouse: houseOf(D, kk),
+    inKarakamsaD1: PL.filter(p => signOf(D, p) === kk), inKarakamsaD9: PL.filter(p => D.charts.D9.planets[p] === kk),
+    twelfthD9: PL.filter(p => D.charts.D9.planets[p] === mod(kk + 11, 12)),
+    alAspected: aspectsOn(A[0].sign), ulAspected: aspectsOn(A[11].sign), aspectsOn };
+}
+
+// ---------------------------------------------------------------- KP (Krishnamurti) system
+export function starSub(lon) {
+  const ni = Math.floor(mod(lon, 360) / NSPAN), star = VO[ni % 9], within = mod(lon, 360) - ni * NSPAN, st = VO.indexOf(star);
+  let acc = 0, sub = star, subStart = 0, subSpan = NSPAN;
+  for (let i = 0; i < 9; i++) { const l = VO[(st + i) % 9], w = NSPAN * VY[l] / 120; if (within < acc + w) { sub = l; subStart = acc; subSpan = w; break; } acc += w; }
+  const si = VO.indexOf(sub), inSub = within - subStart; let ss = sub, a2 = 0;
+  for (let i = 0; i < 9; i++) { const l = VO[(si + i) % 9], w = subSpan * VY[l] / 120; if (inSub < a2 + w) { ss = l; break; } a2 += w; }
+  return { sign: Math.floor(mod(lon, 360) / 30), signLord: SL[Math.floor(mod(lon, 360) / 30)], star, sub, subsub: ss, nak: NAKS[ni] };
+}
+export function kp(D, now = null) {
+  const m = D.meta, A = E.angles(m.jd, m.lat, m.lon, "P", "krishnamurti"), B = E.bodies(m.jd, "krishnamurti", m.node);
+  const inHouse = lon => { for (let i = 0; i < 12; i++) { const a = A.cusps[i], b = A.cusps[(i + 1) % 12]; if (mod(lon - a, 360) < mod(b - a, 360)) return i + 1; } return 1; };
+  const planets = PL.map(p => ({ p, lon: B[p].lon, house: inHouse(B[p].lon), retro: B[p].speed < 0 && !["Sun", "Moon"].includes(p), ...starSub(B[p].lon) }));
+  const cusps = A.cusps.map((lon, i) => ({ h: i + 1, lon, ...starSub(lon) }));
+  const sig = cusps.map(c => {
+    const occ = planets.filter(x => x.house === c.h).map(x => x.p), owner = SL[c.sign];
+    const l1 = planets.filter(x => occ.includes(x.star)).map(x => x.p), l3 = planets.filter(x => x.star === owner).map(x => x.p);
+    return { h: c.h, l1, l2: occ, l3, l4: [owner] };
+  });
+  let ruling = null;
+  if (now) {
+    const N = E.angles(now.jd, now.lat, now.lon, "P", "krishnamurti"), NB = E.bodies(now.jd, "krishnamurti", m.node);
+    const L = starSub(N.asc), Mo = starSub(NB.Moon.lon);
+    ruling = { at: now, lagnaSign: L.signLord, lagnaStar: L.star, lagnaSub: L.sub, moonSign: Mo.signLord, moonStar: Mo.star, moonSub: Mo.sub, day: now.dayLord };
+  }
+  return { cusps, planets, sig, ruling, ayanamsa: E.ayanamsaAt(m.jd, "krishnamurti") };
+}
+
+// ---------------------------------------------------------------- Bhava Chalit (Sripati)
+export function chalit(D) {
+  const m = D.meta, A = E.angles(m.jd, m.lat, m.lon, "W", m.ayanamsa), asc = A.asc, mc = A.mc, ic = mod(mc + 180, 360), dsc = mod(asc + 180, 360);
+  const md = Array(13);
+  md[1] = asc; md[4] = ic; md[7] = dsc; md[10] = mc;
+  const tri = (a, b, i, j) => { const arc = mod(md[b] - md[a], 360); md[i] = mod(md[a] + arc / 3, 360); md[j] = mod(md[a] + 2 * arc / 3, 360); };
+  tri(1, 4, 2, 3); tri(4, 7, 5, 6); tri(7, 10, 8, 9); tri(10, 1, 11, 12);
+  const sandhi = h => { const a = md[h], b = md[h % 12 + 1]; return mod(a + mod(b - a, 360) / 2, 360); };   // between h and h+1
+  const bhavaOf = lon => { for (let h = 1; h <= 12; h++) { const a = sandhi(h === 1 ? 12 : h - 1), b = sandhi(h); if (mod(lon - a, 360) < mod(b - a, 360)) return h; } return 1; };
+  const planets = D.planets.map(r => ({ p: r.name, rasi: r.house, bhava: bhavaOf(r.lon) }));
+  return { madhya: md.slice(1), sandhi: Array.from({ length: 12 }, (_, i) => sandhi(i + 1)), planets, moved: planets.filter(x => x.rasi !== x.bhava) };
+}
+
+// ---------------------------------------------------------------- Gulika & Mandi
+export function dayFrame(jd, lat, lon, zone, date) {
+  const mid = E.localToJd(date, "00:00:00", zone).jd;
+  let { rise, set } = E.sunEvents(mid, lat, lon);
+  if (rise === null || set === null) return null;
+  let wdDate = date, day = true, start = rise, end = set;
+  if (jd < rise) { const prev = E.sunEvents(mid - 1, lat, lon); day = false; start = prev.set; end = rise; wdDate = E.localDate(E.jdToMs(mid - 0.5), zone); }
+  else if (jd >= set) { day = false; start = set; end = E.sunEvents(set + 1 / 1440, lat, lon).rise; }
+  const [y, mo, d] = wdDate.split("-").map(Number), w = new Date(Date.UTC(y, mo - 1, d)).getUTCDay();   // 0 Sunday
+  return { day, start, end, w };
+}
+export function gulika(D) {
+  const m = D.meta, zone = zoneOfMeta(m), f = dayFrame(m.jd, m.lat, m.lon, zone, m.date);
+  if (!f) return null;
+  const part = (f.end - f.start) / 8, first = f.day ? f.w : (f.w + 4) % 7, idx = mod(6 - first, 7);
+  const g = E.angles(f.start + idx * part, m.lat, m.lon, "W", m.ayanamsa).asc, md = E.angles(f.start + (idx + 0.5) * part, m.lat, m.lon, "W", m.ayanamsa).asc;
+  const pack = lon => { const s = Math.floor(lon / 30), [ni, pd] = E.nakInfo(lon); return { lon, sign: s, deg: lon - s * 30, house: houseOf(D, s), nakshatra: NAKS[ni], pada: pd }; };
+  return { gulika: pack(g), mandi: pack(md), day: f.day };
+}
+
+// ---------------------------------------------------------------- transits over time
+export function signAt(jd, p, D) { return Math.floor(E.bodies(jd, D.meta.ayanamsa, D.meta.node)[p].lon / 30); }
+export function ingresses(D, p, jd0, jd1) {
+  const step = p === "Jupiter" ? 2 : p === "Saturn" ? 4 : 4, out = [], key = D.meta.ayanamsa, node = D.meta.node;
+  const sg = jd => Math.floor(E.bodies(jd, key, node)[p].lon / 30);
+  let a = jd0, sa = sg(a);
+  const segs = [{ sign: sa, jd0, jd1: null }];
+  while (a < jd1) {
+    const b = Math.min(a + step, jd1), sb = sg(b);
+    if (sb !== sa) {
+      let lo = a, hi = b; for (let i = 0; i < 20; i++) { const mid = (lo + hi) / 2; if (sg(mid) === sa) lo = mid; else hi = mid; }
+      out.push({ jd: hi, from: sa, to: sb, retro: mod(sb - sa, 12) === 11 });
+      segs[segs.length - 1].jd1 = hi; segs.push({ sign: sb, jd0: hi, jd1: null });
+      sa = sb;
+    }
+    a = b;
+  }
+  segs[segs.length - 1].jd1 = jd1;
+  return { events: out, segs };
+}
+export function sadeSati(D, satSegs) {
+  const moon = D.planets[1].sign, out = [];
+  for (const s of satSegs) {
+    const rel = mod(s.sign - moon, 12) + 1;
+    const kind = rel === 12 ? "Sade Sati · rising" : rel === 1 ? "Sade Sati · peak" : rel === 2 ? "Sade Sati · setting" : rel === 4 ? "Kantaka Shani" : rel === 8 ? "Ashtama Shani" : null;
+    if (kind) out.push({ ...s, kind, rel });
+  }
+  // merge contiguous sade sati segments into full spells
+  const spells = []; let cur = null;
+  for (const s of out) if (s.kind.startsWith("Sade")) { if (cur && Math.abs(s.jd0 - cur.jd1) < 1) cur.jd1 = s.jd1; else { cur = { jd0: s.jd0, jd1: s.jd1 }; spells.push(cur); } }
+  return { phases: out, spells };
+}
+// months where Jupiter and Saturn both influence a house (occupy it or aspect it by graha drishti)
+export function doubleTransit(D, jd0, months = 60) {
+  const ASPJ = [1, 5, 7, 9], ASPS = [1, 3, 7, 10], lag = D.asc.sign, out = [];
+  for (let k = 0; k < months; k++) {
+    const jd = jd0 + k * 30.4375, B = E.bodies(jd, D.meta.ayanamsa, D.meta.node), js = Math.floor(B.Jupiter.lon / 30), ss = Math.floor(B.Saturn.lon / 30);
+    const jh = new Set(ASPJ.map(a => mod(js + a - 1, 12))), sh = new Set(ASPS.map(a => mod(ss + a - 1, 12)));
+    const houses = []; for (let s = 0; s < 12; s++) if (jh.has(s) && sh.has(s)) houses.push(mod(s - lag, 12) + 1);
+    out.push({ jd, ms: E.jdToMs(jd), js, ss, houses });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- Varshaphal (Tajika annual chart)
+const TRI_DAY = ["Sun", "Venus", "Saturn", "Venus", "Jupiter", "Moon", "Mercury", "Mars", "Saturn", "Mars", "Jupiter", "Moon"];
+const TRI_NIGHT = ["Jupiter", "Moon", "Mercury", "Mars", "Sun", "Venus", "Saturn", "Venus", "Saturn", "Mars", "Jupiter", "Moon"];
+export function solarReturnJd(D, age) {
+  const target = D.planets[0].lon, key = D.meta.ayanamsa;
+  let jd = D.meta.jd + age * 365.2564;
+  for (let i = 0; i < 12; i++) { const s = E.bodies(jd, key, D.meta.node).Sun; let d = mod(target - s.lon + 180, 360) - 180; jd += d / s.speed; if (Math.abs(d) < 1e-7) break; }
+  return jd;
+}
+export function tajikaAspect(fromSign, toSign) { const d = mod(toSign - fromSign, 12) + 1; return [3, 5, 9, 11].includes(d) ? "benefic" : [1, 4, 7, 10].includes(d) ? "malefic" : null; }
+export function varshaphal(D, age, place = null) {
+  const m = D.meta, zone = zoneOfMeta(m), jd = solarReturnJd(D, age), ms = E.jdToMs(jd);
+  const P = place || { lat: m.lat, lon: m.lon, zone, tz: m.tz };
+  const V = E.compute(E.localDate(ms, P.zone || zone), E.localTime(ms, P.zone || zone), P.lat, P.lon, P.zone?.kind === "fixed" ? null : (P.tz || m.tz),
+    m.ayanamsa, m.node, P.zone?.kind === "fixed" ? String(P.zone.off / 3600000) : null, (m.name || "") + " · Varsha " + age);
+  const vl = V.asc.sign, muntha = mod(D.asc.sign + age, 12), f = dayFrame(V.meta.jd, P.lat, P.lon, P.zone || zone, V.meta.date);
+  const day = f ? f.day : true;
+  const sgn = p => V.planets.find(r => r.name === p).sign;
+  const cand = [
+    { role: "Dina-Ratri pati", p: SL[sgn(day ? "Sun" : "Moon")] }, { role: "Janma Lagna lord", p: SL[D.asc.sign] },
+    { role: "Muntha lord", p: SL[muntha] }, { role: "Varsha Lagna lord", p: SL[vl] }, { role: "Tri-rashi pati", p: (day ? TRI_DAY : TRI_NIGHT)[vl] }];
+  cand.forEach(c => c.aspect = tajikaAspect(sgn(c.p), vl));
+  const uniq = [...new Map(cand.map(c => [c.p, c])).values()];
+  const ben = uniq.filter(c => c.aspect === "benefic"), mal = uniq.filter(c => c.aspect === "malefic");
+  const pick = ben.length ? ben[0] : mal.length ? mal[0] : uniq[0];
+  const yearLord = { p: pick.p, why: ben.length === 1 ? "the only office-bearer aspecting the Varsha Lagna with a friendly aspect" : ben.length > 1 ? "first in priority among those with a friendly aspect on the Varsha Lagna" : mal.length ? "aspects the Varsha Lagna (inimical aspect)" : "no office-bearer aspects the Varsha Lagna; first in priority" };
+  // Mudda dasha: Vimshottari compressed into one year, seeded from the natal Moon's nakshatra lord progressed by completed years
+  const [, , frac] = E.nakInfo(D.planets[1].lon), seed = VO[(VO.indexOf(D.vimshottari.birth_lord) + age) % 9];
+  const yearDays = YD, mudda = []; let t = ms, i0 = VO.indexOf(seed);
+  for (let k = 0; k < 9; k++) {
+    const l = VO[(i0 + k) % 9], full = VY[l] / 120 * yearDays * DAY, d = k === 0 ? full * (1 - frac) : full;
+    mudda.push({ lord: l, t0: t, t1: t + d, start: E.localDate(t, zone), end: E.localDate(t + d, zone) }); t += d;
+  }
+  // the first lord's elapsed share is carried over to close the year
+  const end = ms + yearDays * DAY;
+  if (t < end) mudda.push({ lord: seed, t0: t, t1: end, start: E.localDate(t, zone), end: E.localDate(end, zone) });
+  mark(mudda);
+  return { age, jd, ms, V, muntha, munthaHouse: mod(muntha - vl, 12) + 1, munthaLord: SL[muntha], day, candidates: uniq, yearLord, mudda };
+}
+
+// ---------------------------------------------------------------- birth-time sensitivity
+export function sensitivity(D, maxMin = 180, stepSec = 20) {
+  const m = D.meta, codes = [["D1", 1], ["D9", 9], ["D10", 10], ["D60", 60]];
+  const lagnaAt = jd => E.angles(jd, m.lat, m.lon, "W", m.ayanamsa).asc;
+  const base = Object.fromEntries(codes.map(([c, n]) => [c, E.vargaSign(lagnaAt(m.jd), n)]));
+  const res = Object.fromEntries(codes.map(([c]) => [c, { before: null, after: null }]));
+  for (const dir of [-1, 1]) {
+    const open = new Set(codes.map(x => x[0]));
+    for (let s = stepSec; s <= maxMin * 60 && open.size; s += stepSec) {
+      const a = lagnaAt(m.jd + dir * s / 86400);
+      for (const [c, n] of codes) if (open.has(c) && E.vargaSign(a, n) !== base[c]) { res[c][dir < 0 ? "before" : "after"] = s / 60; open.delete(c); }
+    }
+  }
+  // Moon's pada (moves the dasha balance and nakshatra-based readings)
+  const moonAt = jd => E.bodies(jd, m.ayanamsa, m.node).Moon.lon, [n0, p0] = E.nakInfo(moonAt(m.jd)), pd = { before: null, after: null };
+  for (const dir of [-1, 1]) for (let mnt = 5; mnt <= 24 * 60; mnt += 5) { const [n, p] = E.nakInfo(moonAt(m.jd + dir * mnt / 1440)); if (n !== n0 || p !== p0) { pd[dir < 0 ? "before" : "after"] = mnt; break; } }
+  return { lagna: res, moonPada: pd, maxMin };
+}
+
+// ---------------------------------------------------------------- Ashtakavarga (Parashara)
+const AVT = [
+  [[1, 2, 4, 7, 8, 9, 10, 11], [3, 6, 10, 11], [1, 2, 4, 7, 8, 9, 10, 11], [3, 5, 6, 9, 10, 11, 12], [5, 6, 9, 11], [6, 7, 12], [1, 2, 4, 7, 8, 9, 10, 11], [3, 4, 6, 10, 11, 12]],
+  [[3, 6, 7, 8, 10, 11], [1, 3, 6, 7, 9, 10, 11], [2, 3, 5, 6, 10, 11], [1, 3, 4, 5, 7, 8, 10, 11], [1, 2, 4, 7, 8, 10, 11], [3, 4, 5, 7, 9, 10, 11], [3, 5, 6, 11], [3, 6, 10, 11]],
+  [[3, 5, 6, 10, 11], [3, 6, 11], [1, 2, 4, 7, 8, 10, 11], [3, 5, 6, 11], [6, 10, 11, 12], [6, 8, 11, 12], [1, 4, 7, 8, 9, 10, 11], [1, 3, 6, 10, 11]],
+  [[5, 6, 9, 11, 12], [2, 4, 6, 8, 10, 11], [1, 2, 4, 7, 8, 9, 10, 11], [1, 3, 5, 6, 9, 10, 11, 12], [6, 8, 11, 12], [1, 2, 3, 4, 5, 8, 9, 11], [1, 2, 4, 7, 8, 9, 10, 11], [1, 2, 4, 6, 8, 10, 11]],
+  [[1, 2, 3, 4, 7, 8, 9, 10, 11], [2, 5, 7, 9, 11], [1, 2, 4, 7, 8, 10, 11], [1, 2, 4, 5, 6, 9, 10, 11], [1, 2, 3, 4, 7, 8, 10, 11], [2, 5, 6, 9, 10, 11], [3, 5, 6, 12], [1, 2, 4, 5, 6, 7, 9, 10, 11]],
+  [[8, 11, 12], [1, 2, 3, 4, 5, 8, 9, 11, 12], [3, 4, 6, 9, 11, 12], [3, 5, 6, 9, 11], [5, 8, 9, 10, 11], [1, 2, 3, 4, 5, 8, 9, 10, 11], [3, 4, 5, 8, 9, 10, 11], [1, 2, 3, 4, 5, 8, 9, 11]],
+  [[1, 2, 4, 7, 8, 10, 11], [3, 6, 11], [3, 5, 6, 10, 11, 12], [6, 8, 9, 10, 11, 12], [5, 6, 11, 12], [6, 11, 12], [3, 5, 6, 11], [1, 3, 4, 6, 10, 11]]];
+export function ashtakavarga(D) {
+  const c = D.charts.D1, src = [...SEVEN.map(p => c.planets[p]), c.lagna], bav = {};
+  SEVEN.forEach((t, ti) => { const a = Array(12).fill(0); AVT[ti].forEach((hs, si) => hs.forEach(h => a[(src[si] + h - 1) % 12]++)); bav[t] = a; });
+  return { bav, sav: Array.from({ length: 12 }, (_, s) => SEVEN.reduce((n, p) => n + bav[p][s], 0)) };
+}
+
+// ---------------------------------------------------------------- Panchang for a day & place
+const TITHI = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi", "Purnima",
+  "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi", "Amavasya"];
+export const YOGAS = ["Vishkambha", "Priti", "Ayushman", "Saubhagya", "Shobhana", "Atiganda", "Sukarma", "Dhriti", "Shula", "Ganda", "Vriddhi", "Dhruva", "Vyaghata", "Harshana", "Vajra", "Siddhi",
+  "Vyatipata", "Variyan", "Parigha", "Shiva", "Siddha", "Sadhya", "Shubha", "Shukla", "Brahma", "Indra", "Vaidhriti"];
+const KARANA_MOV = ["Bava", "Balava", "Kaulava", "Taitila", "Gara", "Vanija", "Vishti"];
+const karanaName = i => i === 0 ? "Kimstughna" : i >= 57 ? ["Shakuni", "Chatushpada", "Naga"][i - 57] : KARANA_MOV[(i - 1) % 7];
+export const VARA = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const VARA_LORD = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
+const CHOG_DAY = ["Udveg", "Chal", "Labh", "Amrit", "Kaal", "Shubh", "Rog"], CHOG_NIGHT = ["Shubh", "Amrit", "Chal", "Rog", "Kaal", "Labh", "Udveg"];
+const CHOG_DAY_START = [0, 3, 6, 2, 5, 1, 4], CHOG_NIGHT_START = [0, 2, 4, 6, 1, 3, 5];
+export const CHOG_GOOD = { Amrit: "best", Shubh: "good", Labh: "good", Chal: "neutral", Udveg: "avoid", Rog: "avoid", Kaal: "avoid" };
+function pAt(jd, key) { const B = E.bodies(jd, key, "mean"), el = mod(B.Moon.lon - B.Sun.lon, 360);
+  return { t: Math.floor(el / 12), n: Math.floor(B.Moon.lon / NSPAN), y: Math.floor(mod(B.Sun.lon + B.Moon.lon, 360) / NSPAN), k: Math.floor(el / 6), msign: Math.floor(B.Moon.lon / 30) }; }
+function endOf(jd, key, f) { const v = f(pAt(jd, key)); let a = jd, b = jd + 1 / 24, i = 0;
+  while (f(pAt(b, key)) === v && i++ < 80) { a = b; b += 1 / 24; }
+  for (let k = 0; k < 22; k++) { const m = (a + b) / 2; if (f(pAt(m, key)) === v) a = m; else b = m; } return b; }
+export function panchang(date, place, key = "lahiri", withEnds = true) {
+  const zone = place.zone, mid = E.localToJd(date, "00:00:00", zone).jd, ev = E.sunEvents(mid, place.lat, place.lon);
+  if (ev.rise === null) return null;
+  const rise = ev.rise, set = ev.set, next = E.sunEvents(set + 1 / 1440, place.lat, place.lon).rise;
+  const [y, mo, d] = date.split("-").map(Number), w = new Date(Date.UTC(y, mo - 1, d)).getUTCDay(), a = pAt(rise, key);
+  const T = j => E.localTime(E.jdToMs(j), zone).slice(0, 5), part = (set - rise) / 8, np = (next - set) / 8;
+  const slot = (i, p, s) => ({ start: s + (i - 1) * p, end: s + i * p, s: T(s + (i - 1) * p), e: T(s + i * p) });
+  const muh = (set - rise) / 15, midday = (rise + set) / 2;
+  const chog = [...Array(8)].map((_, i) => ({ name: CHOG_DAY[(CHOG_DAY_START[w] + i) % 7], ...slot(i + 1, part, rise), day: true }))
+    .concat([...Array(8)].map((_, i) => ({ name: CHOG_NIGHT[(CHOG_NIGHT_START[w] + i) % 7], ...slot(i + 1, np, set), day: false })));
+  const P = {
+    date, w, vara: VARA[w], varaLord: VARA_LORD[w], rise, set, next, sunrise: T(rise), sunset: T(set),
+    tithi: { i: a.t, name: `${a.t < 15 ? "Shukla" : "Krishna"} ${TITHI[a.t]}`, paksha: a.t < 15 ? "Shukla" : "Krishna", n: a.t % 15 + 1 },
+    nakshatra: { i: a.n, name: NAKS[a.n] }, yoga: { i: a.y, name: YOGAS[a.y] }, karana: { i: a.k, name: karanaName(a.k) }, moonSign: a.msign,
+    rahu: slot([8, 2, 7, 5, 6, 4, 3][w], part, rise), yama: slot([5, 4, 3, 2, 1, 7, 6][w], part, rise), gulika: slot([7, 6, 5, 4, 3, 2, 1][w], part, rise),
+    abhijit: w === 3 ? null : { start: midday - muh / 2, end: midday + muh / 2, s: T(midday - muh / 2), e: T(midday + muh / 2) }, chog, zone,
+  };
+  if (withEnds) {
+    P.tithi.ends = T(endOf(rise, key, x => x.t)); P.nakshatra.ends = T(endOf(rise, key, x => x.n));
+    P.yoga.ends = T(endOf(rise, key, x => x.y)); P.karana.ends = T(endOf(rise, key, x => x.k));
+    P.tithi.endsJd = endOf(rise, key, x => x.t); P.nakshatra.endsJd = endOf(rise, key, x => x.n);
+  }
+  return P;
+}
+
+// ---------------------------------------------------------------- Muhurta finder
+const N = n => NAKS.indexOf(n);
+export const MUHURTA = {
+  marriage: { label: "Marriage (Vivah)", nak: ["Rohini", "Mrigashira", "Magha", "Uttara Phalguni", "Hasta", "Swati", "Anuradha", "Mula", "Uttara Ashadha", "Uttara Bhadrapada", "Revati"].map(N), days: [1, 3, 4, 5] },
+  griha: { label: "Griha Pravesh", nak: ["Rohini", "Mrigashira", "Uttara Phalguni", "Chitra", "Anuradha", "Uttara Ashadha", "Uttara Bhadrapada", "Revati"].map(N), days: [1, 3, 4, 5] },
+  property: { label: "Property purchase or registration", nak: ["Rohini", "Mrigashira", "Punarvasu", "Pushya", "Uttara Phalguni", "Chitra", "Anuradha", "Uttara Ashadha", "Uttara Bhadrapada", "Revati"].map(N), days: [1, 3, 4, 5] },
+  vehicle: { label: "Vehicle purchase", nak: ["Ashwini", "Mrigashira", "Punarvasu", "Pushya", "Hasta", "Chitra", "Swati", "Anuradha", "Shravana", "Dhanishta", "Shatabhisha", "Revati"].map(N), days: [1, 3, 4, 5] },
+  business: { label: "Business or new venture", nak: ["Ashwini", "Rohini", "Mrigashira", "Pushya", "Uttara Phalguni", "Hasta", "Chitra", "Anuradha", "Uttara Ashadha", "Shravana", "Uttara Bhadrapada", "Revati"].map(N), days: [3, 4, 5] },
+  general: { label: "Any auspicious work", nak: ["Ashwini", "Rohini", "Mrigashira", "Punarvasu", "Pushya", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Anuradha", "Uttara Ashadha", "Shravana", "Dhanishta", "Uttara Bhadrapada", "Revati"].map(N), days: [1, 3, 4, 5] },
+};
+const BAD_YOGA = [0, 5, 8, 9, 12, 14, 16, 18, 26];   // Vishkambha, Atiganda, Shula, Ganda, Vyaghata, Vajra, Vyatipata, Parigha, Vaidhriti
+export function muhurta(event, place, fromDate, days = 60, person = null, key = "lahiri") {
+  const ev = MUHURTA[event], out = [], [y, m, d] = fromDate.split("-").map(Number);
+  for (let i = 0; i < days; i++) {
+    const dt = new Date(Date.UTC(y, m - 1, d + i)), date = dt.toISOString().slice(0, 10), P = panchang(date, place, key, false);
+    if (!P) continue;
+    const why = [], warn = []; let score = 0;
+    const tn = P.tithi.n, rikta = [4, 9, 14].includes(tn), amavasya = P.tithi.i === 29;
+    if (ev.nak.includes(P.nakshatra.i)) { score += 3; why.push(`${P.nakshatra.name} nakshatra`); } else warn.push(`${P.nakshatra.name} is not a preferred nakshatra`);
+    if (rikta || amavasya) { score -= 3; warn.push(`${P.tithi.name} (${amavasya ? "Amavasya" : "Rikta tithi"})`); } else { score += 1; why.push(P.tithi.name); }
+    if (ev.days.includes(P.w)) { score += 1; why.push(P.vara); } else warn.push(`${P.vara} is not preferred`);
+    if (P.karana.name === "Vishti") { score -= 2; warn.push("Bhadra (Vishti karana) at sunrise"); }
+    if (BAD_YOGA.includes(P.yoga.i)) { score -= 2; warn.push(`${P.yoga.name} yoga`); }
+    if (event === "marriage" && P.tithi.paksha === "Krishna" && tn >= 11) { score -= 1; warn.push("late Krishna paksha"); }
+    if (person) {
+      const tara = (mod(P.nakshatra.i - person.nak, 27) + 1) % 9 || 9, cb = mod(P.moonSign - person.moonSign, 12) + 1;
+      if ([3, 5, 7].includes(tara)) { score -= 2; warn.push(`Tara bala weak (${["", "Janma", "Sampat", "Vipat", "Kshema", "Pratyari", "Sadhaka", "Vadha", "Mitra", "Ati-mitra"][tara]})`); } else { score += 1; why.push("good Tara bala"); }
+      if ([1, 3, 6, 7, 10, 11].includes(cb)) { score += 1; why.push("good Chandra bala"); } else { score -= 1; warn.push(`Moon ${ordn(cb)} from natal Moon`); }
+    }
+    const goodChog = P.chog.filter(c => c.day && (c.name === "Amrit" || c.name === "Shubh" || c.name === "Labh") && !(c.start < P.rahu.end && c.end > P.rahu.start));
+    out.push({ date, P, score, why, warn, window: P.abhijit ? `Abhijit ${P.abhijit.s}–${P.abhijit.e}` : goodChog[0] ? `${goodChog[0].name} ${goodChog[0].s}–${goodChog[0].e}` : null,
+      ok: ev.nak.includes(P.nakshatra.i) && !rikta && !amavasya && P.karana.name !== "Vishti" && ![16, 26].includes(P.yoga.i) });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- Shadbala & Bhava Bala (B.V. Raman's method)
+const DEEP_EX = { Sun: 10, Moon: 33, Mars: 298, Mercury: 165, Jupiter: 95, Venus: 357, Saturn: 200 };
+const MT_SIGN = { Sun: 4, Moon: 1, Mars: 0, Mercury: 5, Jupiter: 8, Venus: 6, Saturn: 10 };
+const NAISARGIKA = { Sun: 60, Moon: 51.43, Venus: 42.86, Jupiter: 34.29, Mercury: 25.71, Mars: 17.14, Saturn: 8.57 };
+export const REQUIRED_RUPAS = { Sun: 5, Moon: 6, Mars: 5, Mercury: 7, Jupiter: 6.5, Venus: 5.5, Saturn: 5 };
+const DISC = { Mars: 9.4, Mercury: 6.6, Jupiter: 190.4, Venus: 16.6, Saturn: 158.0 };
+const CHALDEAN = ["Sun", "Venus", "Mercury", "Moon", "Saturn", "Jupiter", "Mars"];
+const WEEKDAY_LORD = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
+const fold = d => { d = mod(d, 360); return d > 180 ? 360 - d : d; };
+function natRel(a, b) { const [f, e] = E.FRIENDS[a]; return f.split(" ").includes(b) ? 1 : e && e.split(" ").includes(b) ? -1 : 0; }
+function compoundRel(D, a, b) {        // 2 great friend … -2 great enemy
+  const sa = signOf(D, a), sb = signOf(D, b), d = mod(sb - sa, 12) + 1, temp = [2, 3, 4, 10, 11, 12].includes(d) ? 1 : -1;
+  return natRel(a, b) + temp;
+}
+// Parashara drishti value (virupas) of a planet at lon a on a point at lon b, with Raman's special-aspect additions
+export function drishti(p, a, b) {
+  const d = mod(b - a, 360); let v = 0;
+  if (d >= 30 && d < 60) v = (d - 30) / 2; else if (d >= 60 && d < 90) v = d - 60 + 15; else if (d >= 90 && d < 120) v = (120 - d) / 2 + 30;
+  else if (d >= 120 && d < 150) v = 150 - d; else if (d >= 150 && d < 180) v = (d - 150) * 2; else if (d >= 180 && d < 300) v = (300 - d) / 2;
+  if (p === "Saturn" && ((d >= 60 && d < 90) || (d >= 270 && d < 300))) v += 45;
+  if (p === "Jupiter" && ((d >= 120 && d < 150) || (d >= 240 && d < 270))) v += 30;
+  if (p === "Mars" && ((d >= 90 && d < 120) || (d >= 210 && d < 240))) v += 15;
+  return v;
+}
+function meanTropical(jd) {             // mean longitudes (Meeus), tropical
+  const T = (jd - 2451545.0) / 36525;
+  return { Sun: mod(280.466457 + 36000.7698278 * T, 360), Mercury: mod(252.250906 + 149474.0722491 * T, 360), Venus: mod(181.979801 + 58519.2130302 * T, 360),
+    Mars: mod(355.433 + 19141.6964471 * T, 360), Jupiter: mod(34.351519 + 3036.3027748 * T, 360), Saturn: mod(50.077444 + 1223.5110686 * T, 360) };
+}
+export function shadbala(D) {
+  const m = D.meta, zone = zoneOfMeta(m), R = Object.fromEntries(D.planets.map(r => [r.name, r])), c = D.charts, lag = D.asc.sign;
+  const comp = {}; SEVEN.forEach(p => comp[p] = {});
+  // ---- Sthana
+  SEVEN.forEach(p => {
+    const L = R[p].lon;
+    comp[p].uchcha = fold(L - DEEP_EX[p] - 180) / 3;
+    let sv = 0;
+    for (const code of ["D1", "D2", "D3", "D7", "D9", "D12", "D30"]) {
+      const s = c[code].planets[p], lord = SL[s];
+      if (code === "D1" && s === MT_SIGN[p]) sv += 45;
+      else if (E.OWN[p].includes(s)) sv += 30;
+      else { const r = lord === p ? 2 : compoundRel(D, p, lord); sv += { 2: 22.5, 1: 15, 0: 7.5, "-1": 3.75, "-2": 1.875 }[r]; }
+    }
+    comp[p].saptavargaja = sv;
+    const odd = s => s % 2 === 0, d1 = R[p].sign, d9 = c.D9.planets[p], fem = p === "Moon" || p === "Venus";
+    comp[p].ojayugma = ((fem ? !odd(d1) : odd(d1)) ? 15 : 0) + ((fem ? !odd(d9) : odd(d9)) ? 15 : 0);
+    const h = R[p].house; comp[p].kendra = [1, 4, 7, 10].includes(h) ? 60 : [2, 5, 8, 11].includes(h) ? 30 : 15;
+    const dk = Math.floor(R[p].deg / 10); comp[p].drekkana = (dk === 0 && ["Sun", "Mars", "Jupiter"].includes(p)) || (dk === 1 && ["Mercury", "Saturn"].includes(p)) || (dk === 2 && ["Moon", "Venus"].includes(p)) ? 15 : 0;
+    comp[p].sthana = comp[p].uchcha + comp[p].saptavargaja + comp[p].ojayugma + comp[p].kendra + comp[p].drekkana;
+  });
+  // ---- Dig (from the powerless point; bhava madhya of Sripati houses)
+  const A = E.angles(m.jd, m.lat, m.lon, "W", m.ayanamsa), asc = A.asc, mc = A.mc, ic = mod(mc + 180, 360), dsc = mod(asc + 180, 360);
+  const powerless = { Sun: ic, Mars: ic, Jupiter: dsc, Mercury: dsc, Moon: mc, Venus: mc, Saturn: asc };
+  SEVEN.forEach(p => comp[p].dig = fold(R[p].lon - powerless[p]) / 3);
+  // ---- Kala
+  const lmtH = mod((E.jdToMs(m.jd) / 3600000 + m.lon / 15), 24), fromMid = lmtH < 12 ? lmtH : 24 - lmtH, dayStr = fromMid * 5;
+  const el = mod(R.Moon.lon - R.Sun.lon, 360), pk = fold(el) / 3, f = dayFrame(m.jd, m.lat, m.lon, zone, m.date);
+  const ayana = {}, dec = p => E.declination(m.jd, p);
+  SEVEN.forEach(p => { const dl = dec(p); let v;
+    if (p === "Mercury") v = (24 + Math.abs(dl)) * 1.25;
+    else if (p === "Moon" || p === "Saturn") v = (24 - dl) * 1.25; else v = (24 + dl) * 1.25;
+    ayana[p] = Math.max(0, p === "Sun" ? v * 2 : v); });
+  // ahargana from the Kali epoch (JD 588465.5, a Friday) for year and month lords
+  const A0 = Math.floor(E.localToJd(m.date, "12:00:00", zone).jd - 588465.5), wd = n => mod(5 + n, 7);
+  const abda = WEEKDAY_LORD[wd(Math.floor(A0 / 360) * 360)], masa = WEEKDAY_LORD[wd(Math.floor(A0 / 30) * 30)];
+  const vara = f ? WEEKDAY_LORD[f.w] : null;
+  let hora = null; if (f) { const rise = f.day ? f.start : E.sunEvents(f.start - 1, m.lat, m.lon).rise, hrs = Math.floor((m.jd - rise) * 24); hora = CHALDEAN[mod(CHALDEAN.indexOf(vara) + hrs, 7)]; }
+  SEVEN.forEach(p => {
+    const nat = ["Sun", "Jupiter", "Venus"].includes(p) ? dayStr : ["Moon", "Mars", "Saturn"].includes(p) ? 60 - dayStr : 60;
+    let paksha = D.nature[p] === "benefic" ? pk : 60 - pk; if (p === "Moon") paksha *= 2;
+    let tri = p === "Jupiter" ? 60 : 0;
+    if (f) { const part = Math.min(2, Math.floor((m.jd - f.start) / ((f.end - f.start) / 3))), lords = f.day ? ["Mercury", "Sun", "Saturn"] : ["Moon", "Venus", "Mars"]; if (lords[part] === p) tri = 60; }
+    comp[p].natonnata = nat; comp[p].paksha = paksha; comp[p].tribhaga = tri;
+    comp[p].abda = abda === p ? 15 : 0; comp[p].masa = masa === p ? 30 : 0; comp[p].vara = vara === p ? 45 : 0; comp[p].hora = hora === p ? 60 : 0;
+    comp[p].ayana = ayana[p]; comp[p].yuddha = 0;
+  });
+  // planetary war (Mars–Saturn within 1°)
+  const war = ["Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
+  for (let i = 0; i < war.length; i++) for (let j = i + 1; j < war.length; j++) {
+    const a = war[i], b = war[j]; if (fold(R[a].lon - R[b].lon) >= 1) continue;
+    const tot = p => comp[p].sthana + comp[p].dig + comp[p].natonnata + comp[p].paksha + comp[p].tribhaga + comp[p].abda + comp[p].masa + comp[p].vara + comp[p].hora + comp[p].ayana;
+    const diff = Math.abs(tot(a) - tot(b)) / Math.abs(DISC[a] - DISC[b]), win = tot(a) >= tot(b) ? a : b, lose = win === a ? b : a;
+    comp[win].yuddha += diff; comp[lose].yuddha -= diff;
+  }
+  SEVEN.forEach(p => { const k = comp[p]; k.kala = k.natonnata + k.paksha + k.tribhaga + k.abda + k.masa + k.vara + k.hora + k.ayana + k.yuddha; });
+  // ---- Cheshta (Sun: ayana bala; Moon: paksha bala; others from the cheshta kendra)
+  const ay = E.ayanamsaAt(m.jd, m.ayanamsa), MT = meanTropical(m.jd), sid = x => mod(x - ay, 360);
+  SEVEN.forEach(p => {
+    if (p === "Sun") comp[p].cheshta = comp[p].ayana / 2;
+    else if (p === "Moon") comp[p].cheshta = comp[p].paksha / 2;
+    else { const inner = p === "Mercury" || p === "Venus", mean = inner ? sid(MT.Sun) : sid(MT[p]), sigh = inner ? sid(MT[p]) : sid(MT.Sun);
+      comp[p].cheshta = fold(sigh - (mean + R[p].lon) / 2) / 3; }
+  });
+  // ---- Naisargika & Drik
+  const isBen = p => D.nature[p] === "benefic";
+  SEVEN.forEach(p => {
+    comp[p].naisargika = NAISARGIKA[p];
+    let s = 0; SEVEN.forEach(q => { if (q === p) return; const v = drishti(q, R[q].lon, R[p].lon); s += isBen(q) ? v : -v; });
+    comp[p].drik = s / 4;
+  });
+  const planets = SEVEN.map(p => { const k = comp[p], total = k.sthana + k.dig + k.kala + k.cheshta + k.naisargika + k.drik, rupas = total / 60;
+    return { p, ...k, total, rupas, required: REQUIRED_RUPAS[p], ratio: rupas / REQUIRED_RUPAS[p],
+      ishta: Math.sqrt(Math.max(0, k.uchcha) * Math.max(0, Math.min(60, k.cheshta))), kashta: Math.sqrt(Math.max(0, 60 - k.uchcha) * Math.max(0, 60 - Math.min(60, k.cheshta))) }; });
+  // ---- Bhava Bala: lord's shadbala + bhava dig bala + bhava drishti bala
+  const C = chalit(D), byP = Object.fromEntries(planets.map(x => [x.p, x]));
+  const houses = C.madhya.map((md, i) => {
+    const s = Math.floor(md / 30), d = md - s * 30, lord = SL[s], adhipati = byP[lord] ? byP[lord].total : 0;
+    // reference point by sign type: human -> 7th madhya, quadruped -> 10th, water -> 4th, insect -> 1st
+    const human = [2, 5, 6, 10].includes(s) || (s === 8 && d < 15), quad = [0, 1, 4].includes(s) || (s === 8 && d >= 15) || (s === 9 && d < 15), water = [3, 11].includes(s) || (s === 9 && d >= 15);
+    const ref = human ? C.madhya[6] : quad ? C.madhya[9] : water ? C.madhya[3] : C.madhya[0];
+    const dig = fold(md - mod(ref + 180, 360)) / 3;
+    let dr = 0; SEVEN.forEach(q => { const v = drishti(q, R[q].lon, md); dr += (q === "Jupiter" || q === "Mercury") ? v : (isBen(q) ? v / 4 : -v / 4); });
+    const total = adhipati + dig + dr;
+    return { h: i + 1, sign: s, lord, adhipati, dig, drishti: dr, total, rupas: total / 60 };
+  });
+  return { planets, houses, lords: { abda, masa, vara, hora } };
+}

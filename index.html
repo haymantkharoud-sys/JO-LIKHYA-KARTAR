@@ -218,6 +218,7 @@ a.nk{cursor:pointer;border-bottom:1px dotted var(--muted)}a.nk:hover{color:var(-
 .drawer.left{left:var(--rail);transform:translateX(calc(-100% - var(--rail) - 20px));visibility:hidden}.drawer.right{right:0;transform:translateX(105%);width:min(470px,96vw);visibility:hidden}.drawer.on{transform:none;visibility:visible}
 .drawer h2,.sheet h2{margin:0 0 16px;font:600 22px var(--serif);letter-spacing:-.015em;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;background:rgba(10,10,8,.28);overflow:auto;padding:9vh 16px 40px;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+#askm{z-index:70}
 .modal.on{opacity:1;visibility:visible}
 .sheet{background:var(--raise);border:1px solid var(--hair);border-radius:18px;padding:24px 26px;width:min(520px,100%);box-shadow:var(--shadow);transform:translateY(8px) scale(.985);transition:transform .25s var(--ease)}
 .modal.on .sheet{transform:none}.sheet.wide{width:min(760px,100%)}
@@ -345,6 +346,70 @@ tr.sav td{border-top:1px solid var(--hair2)}
 .mbar{display:flex;gap:3px;height:7px;margin-bottom:22px;max-width:660px}.mbar i{background:var(--fill2);border-radius:3px;overflow:hidden;display:block}.mbar em{display:block;height:100%;background:var(--accent)}
 @media (max-width:760px){.trr{grid-template-columns:60px 1fr}.trr .fl{grid-column:1/-1}.yg{grid-template-columns:1fr;gap:4px}.avgrid{grid-template-columns:1fr;gap:20px}
   .lvls{grid-template-columns:1fr!important;gap:18px}.band>div{min-width:0}.lrs{margin-left:0;margin-right:0}.mpick{grid-template-columns:1fr}.mpick .ib{justify-self:center;transform:rotate(90deg)}.mscore{gap:18px}.mscore .big{font-size:54px}.rail .rx{display:none}.nadd{flex-direction:column}.nadd .btn{align-self:flex-end}}
+/* rooms & new tools */
+.rtabs{margin:0 0 18px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rtabs::-webkit-scrollbar{display:none}.rtabs .seg{flex-wrap:nowrap;white-space:nowrap}.cols2>*{min-width:0}.rtabs .seg{flex-wrap:wrap}
+.small{font-size:12px;margin-top:18px;line-height:1.55}.small2{font-size:12px}
+.cl{font:400 15px var(--sans);color:var(--muted);margin-left:-4px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.evr{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:9px 0;border-bottom:1px solid var(--hair);font-size:13.5px;align-items:baseline}
+.evr.curr{background:color-mix(in srgb,var(--accent) 7%,transparent);margin:0 -8px;padding:9px 8px;border-radius:8px}
+.facts2{display:flex;flex-direction:column}.facts2>div{padding:12px 0;border-bottom:1px solid var(--hair)}.facts2 b{display:block;font:600 17px var(--serif);margin:3px 0 2px}.facts2 .mut{font-size:12.5px}
+.agesel{display:flex;align-items:center;gap:12px;margin:0 0 22px;font-size:14px}.agesel .ib{font-size:20px;color:var(--ink)}
+/* gochar timeline */
+.tlwrap{overflow-x:auto;margin:4px 0 6px}.tl{width:100%;min-width:720px;height:auto;display:block}
+.tl .tlgrid{stroke:var(--hair);stroke-width:1}.tl .tlyr{fill:var(--muted);font:500 10.5px var(--sans)}
+.tl .tlrow{fill:var(--muted);font:600 11px var(--sans);dominant-baseline:central}
+.tl .tlseg{fill:var(--fill2);stroke:var(--bg);stroke-width:1.5}.tl .tlseg.d{fill:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+.tl .tlseg.ss{fill:color-mix(in srgb,var(--mal) 22%,var(--bg))}.tl .tlseg.ka{fill:color-mix(in srgb,var(--accent) 22%,var(--bg))}
+.tl .tllab{fill:var(--ink2);font:500 10.5px var(--sans);text-anchor:middle;dominant-baseline:central;pointer-events:none}.tl .tllab.ss{fill:var(--mal)}
+.tl .tlnow{stroke:var(--accent);stroke-width:1.5}.tl .tlnowt{fill:var(--accent);font:600 10.5px var(--sans)}
+/* double transit */
+.dtt{font-size:11.5px}.dtt th{padding:4px 0;text-align:center;font-size:10px;letter-spacing:0;min-width:16px}.dtt th b{display:block;color:var(--ink);font-weight:600}
+.dtt td{padding:5px 0;text-align:center;border-bottom:1px solid var(--hair)}.dtt td:first-child{text-align:left;white-space:nowrap;padding-right:12px;font-size:12.5px}
+.dtt tbody tr:hover td{background:none}.dtd{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--hair2)}.dtd.k{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+/* KP */
+.kpr{display:grid;grid-template-columns:repeat(3,auto);gap:10px 26px;justify-content:start}.kpr small{display:block;margin-bottom:4px}.kpl{font-weight:600;margin-right:6px}
+/* panchang */
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 8px}
+.slot{padding:12px 14px;border-radius:12px;background:var(--fill)}.slot b{display:block;font-size:15px;margin-top:3px}
+.slot.bad b{color:var(--mal)}.slot.good b{color:var(--ben)}.slot.isnow{box-shadow:inset 0 0 0 2px var(--accent)}
+.chog{display:grid;grid-template-columns:110px 80px 1fr;gap:10px;padding:8px 6px;border-bottom:1px solid var(--hair);font-size:13px;border-radius:6px}
+.chog.good b{color:var(--ben)}.chog.bad b{color:var(--mal)}.chog.isnow{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.mform{display:grid;grid-template-columns:minmax(0,260px) minmax(0,160px) auto;gap:14px;align-items:end;margin-bottom:12px}
+.mrow{display:grid;grid-template-columns:76px 1fr auto;gap:18px;padding:14px 0;border-bottom:1px solid var(--hair);font-size:13.5px;align-items:start}
+.mrow .md b{display:block;font:600 18px var(--serif)}.mw{text-align:right;display:flex;flex-direction:column;gap:3px}
+.stars{color:var(--accent);letter-spacing:2px;font-size:9px;margin-bottom:3px}.stars span{color:var(--hair2)}
+/* family */
+.frow{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(170px,1.2fr) 2fr;gap:18px;padding:13px 8px;border-bottom:1px solid var(--hair);align-items:center;cursor:pointer;border-radius:8px}
+.frow:hover{background:var(--fill)}.fn b{display:block;font:600 16px var(--serif)}.fn span,.fd .mut{font-size:12px}
+.fchain{display:block;font-weight:600}.fchain i{font-style:normal;color:var(--muted);margin:0 5px;font-weight:300}.fa{display:flex;flex-wrap:wrap;gap:2px}
+/* scrubber */
+.scrub{display:flex;align-items:center;gap:14px;margin-top:20px;padding:12px 0 0;flex-wrap:wrap}
+.scrub input[type=range]{flex:1;min-width:180px;height:24px;padding:0;background:none;border:0;box-shadow:none;accent-color:var(--accent)}
+.scrub input[type=range]:focus{box-shadow:none;background:none}.scl{font-size:13px;min-width:150px}#scplay{color:var(--ink);font-size:12px}
+.sens{margin-top:14px;max-width:760px}.sb{display:grid;grid-template-columns:90px 1fr 140px;gap:14px;align-items:center;font-size:12.5px;padding:4px 0}
+.sbt{position:relative;height:8px;background:var(--fill2);border-radius:4px}.sbt i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--ben)}
+.sbt i.a{background:#C9932B}.sbt i.m{background:var(--mal)}.sbt em{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}.sbv{color:var(--muted);text-align:right}
+/* settings, find, lock */
+.sets h3{margin:24px 0 2px}.sets h3:first-child{margin-top:0}.sets .seg{margin-top:2px}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.switch{position:relative;width:44px;height:26px;margin:0;flex:none}.switch input{opacity:0;width:0;height:0}.switch i{position:absolute;inset:0;background:var(--fill2);border-radius:13px;transition:.2s;cursor:pointer}
+.switch i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:var(--shadow-s);transition:.2s}
+.switch input:checked+i{background:var(--ben)}.switch input:checked+i::after{transform:translateX(18px)}
+.mlang{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;font-size:12.5px}.mlang .seg button{height:24px;padding:0 9px;font-size:12px}
+.frw{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}.frw select,.frw input{height:34px}
+#fres{margin-top:12px;max-height:40vh;overflow:auto}
+.lock{position:fixed;inset:0;z-index:200;background:var(--bg);display:none;align-items:center;justify-content:center;padding:24px}.lock.on{display:flex}
+.lockbox{width:min(300px,100%);text-align:center}.lockbox h1{font:600 28px var(--serif);margin:14px 0 2px}.lockbox input{height:50px;text-align:center;font-size:22px;letter-spacing:.3em;margin-top:18px}
+.lockbox.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.lfoot .sp{flex:1}
+@media (max-width:1100px){.cols2{grid-template-columns:1fr;gap:10px}.slots{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.evr{grid-template-columns:110px 1fr}.frow{grid-template-columns:1fr;gap:6px}.mform{grid-template-columns:1fr}.mrow{grid-template-columns:60px 1fr}.mrow .mw{grid-column:2;text-align:left}
+  .sb{grid-template-columns:76px 1fr;}.sbv{grid-column:2;text-align:left;margin-top:-2px}.frw{grid-template-columns:1fr 1fr}.chog{grid-template-columns:100px 70px 1fr}.kpr{grid-template-columns:1fr}.scl{min-width:0}}
+.srow{display:grid;grid-template-columns:150px 1fr 110px;gap:16px;align-items:center;padding:6px 0;font-size:13.5px}
+.sbar{position:relative;height:8px;background:var(--fill2);border-radius:4px}.sbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent)}.sbar i.lo{background:var(--mal)}
+.sbar em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+@media (max-width:760px){.srow{grid-template-columns:100px 1fr 80px;gap:10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.rail,.tb,.legend,.detail{display:none}.main{margin:0}}
 </style>
@@ -352,17 +417,11 @@ tr.sav td{border-top:1px solid var(--hair2)}
 <body>
 <nav class="rail" id="rail">
   <svg class="mark i" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="3"/><path d="M16 3L29 16L16 29L3 16Z"/><path d="M3 3L29 29M29 3L3 29" opacity=".45"/></svg>
-  <button class="ri" data-v="overview" title="Chart (1)"></button>
-  <button class="ri" data-v="dasha" title="Dasha (2)"></button>
-  <button class="ri" data-v="yogas" title="Yogas & doshas (3)"></button>
-  <button class="ri" data-v="milan" title="Kundali Milan (4)"></button>
-  <button class="ri rx" data-v="vargas" title="Vargas (5)"></button>
-  <button class="ri rx" data-v="grahas" title="Grahas & houses (6)"></button>
-  <button class="ri rx" data-v="ashtaka" title="Ashtakavarga (7)"></button>
-  <button class="ri rx" data-v="naks" title="Nakshatras (8)"></button>
+  <div id="rooms" style="display:contents"></div>
   <button class="ri" id="libbtn" title="Library ( / )"></button>
   <div class="grow"></div>
-  <button class="ri dk" id="themebtn" title="Appearance"></button>
+  <button class="ri dk" id="setbtn" title="Settings"></button>
+  <button class="ri dk hidden" id="themebtn" title="Appearance"></button>
   <button class="ri dk" id="newbtn" title="New chart (N)"></button>
 </nav>
 
@@ -379,7 +438,8 @@ tr.sav td{border-top:1px solid var(--hair2)}
       <div class="menu" id="expmenu">
         <button data-x="pdf"><span>Download PDF report</span><kbd>P</kbd></button>
         <button data-x="wa"><span>Send to WhatsApp</span><small id="wanum"></small></button>
-        <hr><button data-x="num"><span>Change WhatsApp number…</span></button>
+        <button data-x="card"><span>Share chart image</span><small>PNG</small></button>
+        <hr><div class="mlang" id="mlang"></div><button data-x="set"><span>Report branding and settings…</span></button>
         <div class="note">The full kundali in five pages: D1, D9, D10, grahas, bhavas, drishti, karakas, panchanga, Vimshottari to pratyantar and all twenty vargas.</div>
       </div></div>
     <button class="ib mob" id="mcmd" title="Search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
@@ -417,6 +477,11 @@ tr.sav td{border-top:1px solid var(--hair2)}
 <div class="modal" id="askm"><div class="sheet" id="askbox" style="width:min(420px,100%)"></div></div>
 <div class="modal" id="palm"><div class="sheet pal"><div class="pin"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="palq" placeholder="Search charts and actions" autocomplete="off"></div><div class="list" id="pallist"></div><div class="foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div></div></div>
 <div class="modal" id="phonem"><div class="sheet" id="phonebox"></div></div>
+<div class="modal" id="setm"><div class="sheet" id="setbox" style="width:min(560px,100%)"></div></div>
+<div class="modal" id="findm"><div class="sheet" id="findbox" style="width:min(640px,100%)"></div></div>
+<div class="lock" id="lock"><div class="lockbox" id="lockbox"><svg class="i" viewBox="0 0 32 32" style="width:54px;height:54px;color:var(--accent);stroke-width:1.1"><rect x="3" y="3" width="26" height="26" rx="3"/><path d="M16 3L29 16L16 29L3 16Z"/><path d="M3 3L29 29M29 3L3 29" opacity=".45"/></svg>
+  <h1>Jo Likhya Kartar</h1><p class="mut">Locked</p><form id="lockform"><input id="lockin" type="password" inputmode="numeric" autocomplete="off" placeholder="Passcode"><button class="btn primary" style="height:44px;width:100%;margin-top:10px">Unlock</button></form>
+  <button class="link" id="lockbio" style="margin-top:14px">Use Face ID</button><div class="err" id="lockerr"></div></div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="impf" accept=".json,application/json" class="hidden">
 
@@ -464,13 +529,19 @@ const I={
  tr:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".5"/>',
  deg:'<path d="M4 17h16M7 17V9M12 17V6M17 17v-5"/>',
  grid:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/>',
+ gochar:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><circle cx="19.2" cy="7.5" r="1.6" fill="currentColor" stroke="none"/>',
+ family:'<circle cx="8.5" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M3.5 19a5 5 0 0 1 10 0M13.5 19a4 4 0 0 1 7 -2.6"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/>',
+ img:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 8.5"/>',
+ prashna:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.8-.9 1.5v.6M12 16.8v.2"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
  yogas:'<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6.2 6.2l2.6 2.6M15.2 15.2l2.6 2.6M6.2 17.8l2.6-2.6M15.2 8.8l2.6-2.6"/>',
  milan:'<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>',
  ashtaka:'<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 16v-3M12 16V8M16 16v-5"/>'};
 const ico=(k,cls="i")=>`<svg class="${cls}" viewBox="0 0 24 24">${I[k]}</svg>`;
-const RAIL={overview:"Chart",dasha:"Dasha",yogas:"Yogas",milan:"Milan",vargas:"Vargas",grahas:"Grahas",ashtaka:"Ashtaka",naks:"Nakshatra"};
-$$(".ri[data-v]").forEach(b=>b.innerHTML=ico(b.dataset.v)+`<span>${RAIL[b.dataset.v]}</span>`);
-$("#libbtn").innerHTML=ico("lib")+"<span>Library</span>";$("#newbtn").innerHTML=ico("plus")+"<span>New</span>";$("#themebtn").innerHTML=ico("theme")+"<span>Theme</span>";
+const RAIL_KEYS=["overview","dasha","gochar","analysis","charts","milan","family","panchang"];
+$("#rooms").innerHTML=RAIL_KEYS.map((k,i)=>`<button class="ri ${["overview","dasha","gochar","analysis"].includes(k)?"":"rx"}" data-v="${k}" title="${{overview:"Chart",dasha:"Dasha",gochar:"Gochar · transits",analysis:"Analysis",charts:"Charts",milan:"Kundali Milan",family:"Family",panchang:"Panchang & Muhurta"}[k]} (${i+1})">${ico({overview:"overview",dasha:"dasha",gochar:"gochar",analysis:"yogas",charts:"vargas",milan:"milan",family:"family",panchang:"sun"}[k])}<span>${{overview:"Chart",dasha:"Dasha",gochar:"Gochar",analysis:"Analysis",charts:"Charts",milan:"Milan",family:"Family",panchang:"Panchang"}[k]}</span></button>`).join("");
+$("#libbtn").innerHTML=ico("lib")+"<span>Library</span>";$("#setbtn").innerHTML=ico("gear")+"<span>Settings</span>";$("#newbtn").innerHTML=ico("plus")+"<span>New</span>";$("#themebtn").innerHTML=ico("theme")+"<span>Theme</span>";
 
 /* ---------- aspect helpers (sign based) ---------- */
 function aspectsOn(c,sign){const o=[];PL.forEach(p=>{const s=c.planets[p];ASP[p].forEach(k=>{if((s+k-1)%12===sign)o.push({p,k})})});return o}
@@ -484,10 +555,11 @@ function signGeom(c,sign){
   if(style==="north"){const i=(sign-c.lagna+12)%12,h=NH[i];return{pts:h.p.map(([x,y])=>`${x*S},${y*S}`).join(" "),cx:h.c[0]*S,cy:h.c[1]*S,h}}
   const [x,y]=SOUTH[sign];return{rect:[x*100,y*100,100,100],cx:x*100+50,cy:y*100+50}}
 function shape(g,cls,extra=""){return g.pts?`<polygon class="${cls}" points="${g.pts}" ${extra}/>`:`<rect class="${cls}" x="${g.rect[0]}" y="${g.rect[1]}" width="100" height="100" ${extra}/>`}
-function tokens(code,detail,withTr){
-  const c=D.charts[code],t=Array.from({length:12},()=>[]);
-  t[c.lagna].push({s:"As"+(detail?` ${Math.floor(D.asc.deg)}°`:""),c:"asc"});
-  PL.forEach(p=>{const row=D.planets.find(r=>r.name===p);const dg=detail?` ${Math.floor(row.deg)}°`:"";const r=detail&&row.retro&&p!=="Rahu"&&p!=="Ketu"?"ᴿ":"";t[c.planets[p]].push({s:AB[p]+r+dg,c:ncls(p),p})});
+function tokens(code,detail,withTr,X=D){
+  const c=X.charts[code],t=Array.from({length:12},()=>[]);
+  t[c.lagna].push({s:"As"+(detail?` ${Math.floor(X.asc.deg)}°`:""),c:"asc"});
+  if(!c.noPlanets)PL.forEach(p=>{const row=X.planets.find(r=>r.name===p);const dg=detail?` ${Math.floor(row.deg)}°`:"";const r=detail&&row.retro&&p!=="Rahu"&&p!=="Ketu"?"ᴿ":"";t[c.planets[p]].push({s:AB[p]+r+dg,c:X.nature[p]==="benefic"?"ben":"mal",p:X===D?p:null})});
+  if(c.extra)c.extra.forEach(k=>t[k.sign].push({s:k.s,c:"tr"}));
   if(withTr&&transit)PL.forEach(p=>t[transit[p]].push({s:AB[p],c:"tr"}));
   return t}
 function textBlock(toks,cx,cy,per,detail){
@@ -505,8 +577,8 @@ function highlights(code){
     label=[ls_,ls_===sel.sign?"Lord in own house":`${lord} · lord of ${hseOf(c,sel.sign)}`];
   }else{aspectsBy(c,sel.p).forEach(a=>l.push([a.sign,"asp"]));l.push([c.planets[sel.p],"sel"])}
   return{list:l,arrow,label,keep:new Set(l.map(x=>x[0]))}}
-function chartSVG(code,detail,withTr){
-  const c=D.charts[code],T=tokens(code,detail,withTr),hl=highlights(code);
+function chartSVG(code,detail,withTr,X=D){
+  const c=X.charts[code],T=tokens(code,detail,withTr,X),hl=X===D?highlights(code):{list:[],arrow:null,label:null,keep:null};
   let o=`<svg class="chart ${style}" data-code="${code}" viewBox="-2 -2 404 404" role="img" aria-label="${c.code} ${c.name} chart">`;
   hl.list.forEach(([s,k])=>o+=shape(signGeom(c,s),"hl "+k));
   if(style==="north")o+=`<rect class="ln" x="0" y="0" width="${S}" height="${S}"/><path class="ln" d="M0 0L${S} ${S}M${S} 0L0 ${S}M${S/2} 0L${S} ${S/2}L${S/2} ${S}L0 ${S/2}Z"/>`;
@@ -584,14 +656,15 @@ function karBand(){
   const K=D.karakas,pick=[[K[0],"Atmakaraka"],[K[1],"Amatyakaraka"],[K[6],"Darakaraka"]];
   return`<div><div class="bh"><span class="sc">Chara karakas</span><span class="mut" style="font-size:12px">7-planet</span></div><div class="kar">`+
   pick.map(([k,t])=>{const r=D.planets.find(x=>x.name===k.planet);return`<div><small class="sc">${t}</small><b class="${kc(nat(k.planet))}">${k.planet}</b><span class="num">${r.sign_name} ${k.deg.slice(0,6)}</span></div>`}).join("")+`</div></div>`}
+function glanceHTML(){const M=D.meta,P=D.panchanga,moon=D.planets[1],sun=D.planets[0],g=(k,v)=>`<div><small class="sc">${k}</small><b>${v}</b></div>`;
+  return`<div class="glance">${g("Lagna",`${D.asc.sign_name} <span class="num">${D.asc.deg_str.slice(0,6)}</span>`)}${g("Moon",`${moon.sign_name} <span>· ${nk(moon.nakshatra,moon.pada)}</span>`)}${g("Sun",sun.sign_name)}${g("Tithi",P.tithi)}${g("Vara",P.vara)}${g("Ayanamsa",`<span class="num" style="color:inherit">${M.ayanamsa_str}</span>`)}</div>`}
 const VIEWS={
-overview(){const M=D.meta,P=D.panchanga,moon=D.planets[1],sun=D.planets[0];
-  const g=(k,v)=>`<div><small class="sc">${k}</small><b>${v}</b></div>`;
-  return`<div class="glance">${g("Lagna",`${D.asc.sign_name} <span class="num">${D.asc.deg_str.slice(0,6)}</span>`)}${g("Moon",`${moon.sign_name} <span>· ${nk(moon.nakshatra,moon.pada)}</span>`)}${g("Sun",sun.sign_name)}${g("Tithi",P.tithi)}${g("Vara",P.vara)}${g("Ayanamsa",`<span class="num" style="color:inherit">${M.ayanamsa_str}</span>`)}</div>
+overview(){return`<div id="glancewrap">${glanceHTML()}</div>
   <div class="trio" id="trio"></div>
   <div class="legend"><span><i style="background:var(--ben)"></i>benefic</span><span><i style="background:var(--mal)"></i>malefic</span>${showTr?'<span style="color:var(--accent);font-style:italic">italic · today\'s transits</span>':""}<span>Tap a house for its lord and aspects, a planet for its details</span></div>
   <div class="detail" id="detail"></div>
-  <div class="band">${dashBand()}${karBand()}</div>
+  <div id="scrubwrap">${scrubHTML()}</div>
+  <div class="band" id="bandwrap">${dashBand()}${karBand()}</div>
   <div id="trnwrap">${transitBlock()}</div><div id="notewrap">${notesBlock()}</div>`},
 dasha(){const V=D.vimshottari,md=nowIn(V.mahadashas),ad=md&&nowIn(md.sub),pd=ad&&nowIn(ad.sub);
   const t0=new Date(V.mahadashas[0].start+"T00:00:00"),t1=new Date(V.mahadashas.at(-1).end+"T00:00:00"),span=t1-t0,nowp=(Date.now()-t0)/span*100;
@@ -652,9 +725,14 @@ milan(){if(!milanPick.g&&libId)milanPick.g=libId;
 naks(){const mo=NAKN.indexOf(D.planets[1].nakshatra);
   return`<div class="vh"><h1>Nakshatras</h1><p>Highlighted: your Moon's nakshatra. Tap any to open its card.</p></div><div class="nkgrid">`+NAKN.map((n,i)=>{const here=D.planets.filter(r=>NAKN.indexOf(r.nakshatra)===i).map(r=>AB[r.name]);if(NAKN.indexOf(D.asc.nakshatra)===i)here.unshift("As");
     return`<button class="nkt ${i===mo?"me":""}" data-nak="${i}"><small>${i+1} · ${VIM[i%9]}</small><b>${n}</b><small>${here.join(" ")||"&nbsp;"}</small></button>`}).join("")+`</div>`}};
-function setView(v,scroll=true){if(!VIEWS[v])v="overview";view=v;ls.set("view",v);$$(".ri[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  $$(".chartonly").forEach(x=>x.style.visibility=["overview","vargas","ashtaka"].includes(v)?"":"hidden");lordHL=null;if(!D)return;sel=null;renderView();if(scroll)scrollTo({top:0})}
-function renderView(){const w=$("#wrap");w.classList.remove("enter");void w.offsetWidth;w.classList.add("enter");w.innerHTML=VIEWS[view]();if(view==="overview")renderCharts();if(view==="milan")runMilan()}
+function setView(v,scroll=true){if(LEGACY[v]){subs[LEGACY[v]]=v;ls.set("subs",JSON.stringify(subs));v=LEGACY[v]}if(v==="dasha"&&!ROOMS.dasha)v="dasha";if(!ROOMS[v])v="overview";
+  if(view==="overview"&&v!=="overview"&&(scrub.val||scrub.base))resetScrub();view=v;ls.set("view",v);$$(".ri[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  const pn=panelOf(v);$$(".chartonly").forEach(x=>x.style.visibility=["overview","vargas","ashtaka","chalit","jaimini"].includes(pn)?"":"hidden");lordHL=null;
+  if(!D&&!ROOMS[v].free)return;sel=null;renderView();if(scroll)scrollTo({top:0})}
+function renderView(){const w=$("#wrap");w.classList.remove("enter");void w.offsetWidth;w.classList.add("enter");const pn=panelOf(view);
+  if(!D&&!ROOMS[view].free){emptyState();return}
+  if(!AST&&!["overview","vim","vargas","grahas","naks","yogas","ashtaka","milan"].includes(pn)){w.innerHTML=roomTabs(view)+needAst();engineFull.then(()=>{if(panelOf(view)===pn)renderView()});return}
+  w.innerHTML=roomTabs(view)+VIEWS[pn]();if(pn==="overview")renderCharts();if(pn==="milan")runMilan();if(pn==="muhurta")runMuhurta();if(pn==="family")runFamily()}
 function render(){
   const M=D.meta;$("#who").classList.remove("hidden");$("#expwrap").classList.remove("hidden");
   const when=new Date(M.local.slice(0,19)).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
@@ -690,7 +768,7 @@ function renderDegrees(){
 
 /* ---------- in-app sheets (replace browser prompts) ---------- */
 function ask(o){return new Promise(res=>{const m=$("#askm"),isIn=!o.confirm;
-  $("#askbox").innerHTML=`<h2 style="margin-bottom:8px">${esc(o.title)}</h2>${o.msg?`<p>${esc(o.msg)}</p>`:""}${isIn?`<input id="askin" value="${esc(o.value||"")}" placeholder="${esc(o.placeholder||"")}" autocomplete="off" ${o.list?'list="asklist"':""} style="margin-top:8px">${o.list?`<datalist id="asklist">${o.list.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`:""}`:""}
+  $("#askbox").innerHTML=`<h2 style="margin-bottom:8px">${esc(o.title)}</h2>${o.msg?`<p>${esc(o.msg)}</p>`:""}${isIn?`<input id="askin" type="${o.type||"text"}" ${o.type==="password"?'inputmode="numeric"':""} value="${esc(o.value||"")}" placeholder="${esc(o.placeholder||"")}" autocomplete="off" ${o.list?'list="asklist"':""} style="margin-top:8px">${o.list?`<datalist id="asklist">${o.list.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`:""}`:""}
   <div class="acts2"><button class="btn" data-a="c">Cancel</button><button class="btn ${o.danger?"danger":"primary"}" data-a="o">${esc(o.ok||"Save")}</button></div>`;
   openModal("#askm",false);const inp=$("#askin");setTimeout(()=>inp?inp.select():m.querySelector("[data-a=o]").focus(),40);
   const done=v=>{m.classList.remove("on");m.onclick=null;m.onkeydown=null;res(v)};
@@ -705,8 +783,9 @@ function mergeLib(d){let add=0,upd=0;const by=new Map(lib.map(x=>[x.id,x]));
 async function shareOrDownload(blob,name,title){const file=new File([blob],name,{type:blob.type});
   if((OFFLINE||!LOCAL)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title});return"shared"}catch(e){if(e.name==="AbortError")return"cancelled";if(e.name==="NotAllowedError")return"retry"}}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);return"downloaded"}
-async function exportBackup(){const d=new Date(),z=n=>String(n).padStart(2,"0");
-  const r=await shareOrDownload(new Blob([JSON.stringify(lib,null,1)],{type:"application/json"}),`Jo Likhya Kartar backup ${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.json`,"Jo Likhya Kartar backup");
+async function exportBackup(){const d=new Date(),z=n=>String(n).padStart(2,"0");let json=JSON.stringify(lib,null,1),enc=false;
+  if(ls.get("encbk","0")==="1"){const p=await ask({title:"Backup password",msg:"The backup will be encrypted. You'll need this password to restore it.",placeholder:"Password",ok:"Encrypt",type:"password"});if(!p)return;json=await encryptBackup(json,p);enc=true}
+  const r=await shareOrDownload(new Blob([json],{type:"application/json"}),`Jo Likhya Kartar backup ${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}${enc?" (encrypted)":""}.json`,"Jo Likhya Kartar backup");
   if(r==="shared"||r==="downloaded"){ls.set("lastbackup",String(Date.now()));toast(r==="shared"?"Backup shared":"Backup saved to Downloads")}else if(r==="retry")toast("Tap again to share the backup")}
 const allTags=()=>[...new Set([...BASE_TAGS,...lib.flatMap(x=>x.tags||[])])];
 const allProfs=()=>{const m=new Map();lib.forEach(x=>{const p=(x.prof||"").trim();if(p&&!m.has(p.toLowerCase()))m.set(p.toLowerCase(),p)});return[...m.values()].sort((a,b)=>a.localeCompare(b))};
@@ -744,7 +823,7 @@ function renderLib(){
   <div class="lsel" style="grid-template-columns:1fr 1fr 1fr"><div><label style="margin-top:4px">Lagna</label><select id="lfl">${opts(libf.lagna)}</select></div><div><label style="margin-top:4px">Moon sign</label><select id="lfm">${opts(libf.moon)}</select></div>
   <div><label style="margin-top:4px">Profession</label><select id="lfp"><option value="">Any</option>${allProfs().map(p=>`<option ${libf.prof.toLowerCase()===p.toLowerCase()?"selected":""}>${esc(p)}</option>`).join("")}</select></div></div></details>
   <div style="margin-top:12px">${body}</div>
-  <div class="lfoot"><button class="btn" id="exp">Back up</button><button class="btn" id="imp">Restore / merge</button></div>`}
+  <div class="lfoot"><button class="btn" id="exp">Back up</button><button class="btn" id="imp">Restore / merge</button><span class="sp"></span><button class="btn" id="lfind">Find by chart…</button></div>`}
 $("#libdr").addEventListener("input",e=>{if(e.target.id==="lq"){libf.q=e.target.value;const p=e.target.selectionStart;renderLib();const q=$("#lq");q.focus();q.setSelectionRange(p,p)}});
 $("#libdr").addEventListener("change",e=>{const id=e.target.id;if(!/^lf/.test(id))return;if(id==="lfl")libf.lagna=e.target.value;if(id==="lfm")libf.moon=e.target.value;if(id==="lfp")libf.prof=e.target.value;if(id==="lfs")libf.sort=e.target.value;if(id==="lfg"){libf.group=e.target.value;ls.set("libgroup",libf.group)}renderLib()});
 $("#libdr").addEventListener("click",async e=>{
@@ -752,6 +831,7 @@ $("#libdr").addEventListener("click",async e=>{
   const g=e.target.closest("[data-grp]");if(g){const id=g.dataset.grp;libOpen.has(id)?libOpen.delete(id):libOpen.add(id);ls.set("libopen",JSON.stringify([...libOpen]));g.parentElement.classList.toggle("open");return}
   if(e.target.id==="exp"){exportBackup();return}
   if(e.target.id==="imp"){$("#impf").click();return}
+  if(e.target.id==="lfind"){closeAll();openFind();return}
   const act=e.target.closest("[data-act]"),row=e.target.closest(".lrow");if(!act||!row)return;
   const i=lib.findIndex(x=>x.id===row.dataset.id),x=lib[i];if(!x)return;const a=act.dataset.act;e.stopPropagation();
   if(a==="open"){closeAll();openItem(x)}
@@ -762,7 +842,9 @@ $("#libdr").addEventListener("click",async e=>{
   else if(a==="tags"){const n=await ask({title:"Tags",msg:"Separate tags with commas.",value:(x.tags||[]).join(", "),placeholder:"Family, Clients"});if(n!==null){x.tags=n.split(",").map(s=>s.trim()).filter(Boolean);x.updated=Date.now();await saveLib();renderLib()}}
   else if(a==="dup"){lib.unshift({...x,id:uid(),name:(x.name||"Untitled")+" (copy)",created:Date.now(),updated:Date.now()});await saveLib();renderLib()}
   else if(a==="del"){if(await ask({title:"Delete this chart?",msg:`“${x.name||"Untitled"}” will be removed from the library.`,confirm:true,ok:"Delete",danger:true})){lib.splice(i,1);if(libId===x.id)libId=null;await saveLib();renderLib()}}});
-$("#impf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw 0;const[a,u]=mergeLib(d);await saveLib();if($("#libdr").classList.contains("on"))renderLib();if($("#phonem").classList.contains("on"))openPhone();
+$("#impf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());
+  if(d&&d.jlk==="encrypted"){const p=await ask({title:"This backup is encrypted",placeholder:"Password",ok:"Restore",type:"password"});if(!p){e.target.value="";return}try{d=JSON.parse(await decryptBackup(d,p))}catch{toast("Wrong password");e.target.value="";return}}
+  if(!Array.isArray(d))throw 0;const[a,u]=mergeLib(d);await saveLib();if($("#libdr").classList.contains("on"))renderLib();if($("#phonem").classList.contains("on"))openPhone();
   toast(a||u?`Added ${a} chart${a===1?"":"s"}${u?`, updated ${u}`:""}`:"Everything in that file is already here");backfill();if(!D&&lib.length)openItem(lib[0])}catch{toast("That file isn't a Jo Likhya Kartar backup.")}e.target.value=""};
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 async function backfill(){const todo=lib.filter(x=>x.date&&(x.nak==null||x.lagna==null||x.moon==null));if(!todo.length)return;
@@ -786,14 +868,15 @@ function openForm(edit){
 function chartParams(f,extra={}){
   const p=new URLSearchParams({name:f.name||"",date:f.date,time:f.time.length===5?f.time+":00":f.time,lat:f.lat,lon:f.lon,tz:f.tz||"UTC",ayanamsa:f.ayan||"lahiri",node:f.node||"mean",...extra});
   if(f.off!==""&&f.off!=null&&!extra.tzoffset)p.set("tzoffset",f.off);return p}
-function localChart(p){if(p.lat===""||p.lon===""||isNaN(parseFloat(p.lat))||isNaN(parseFloat(p.lon)))throw new Error("Latitude and longitude are required.");
-  return E.compute(p.date,p.time,parseFloat(p.lat),parseFloat(p.lon),p.tz||"UTC",p.ayanamsa||"lahiri",p.node||"mean",p.tzoffset??null,p.name||"")}
+function localChart(p){const EN=OFFLINE?E:ENG;if(p.lat===""||p.lon===""||isNaN(parseFloat(p.lat))||isNaN(parseFloat(p.lon)))throw new Error("Latitude and longitude are required.");
+  return EN.compute(p.date,p.time,parseFloat(p.lat),parseFloat(p.lon),p.tz||"UTC",p.ayanamsa||"lahiri",p.node||"mean",p.tzoffset??null,p.name||"")}
 async function fetchChart(f,extra={}){if(OFFLINE){await engineReady;return localChart(Object.fromEntries(chartParams(f,extra)))}
+  await engineFull;if(ENG)return localChart(Object.fromEntries(chartParams(f,extra)));
   const r=await fetch("/api/chart?"+chartParams(f,extra));if(r.status===401){location.reload();throw new Error("Locked")}const j=await r.json();if(j.error)throw new Error(j.error);return j}
 async function loadTransit(){if(!form)return;const n=new Date(),z=x=>String(x).padStart(2,"0");
   try{const j=await fetchChart({...form,off:""},{date:`${n.getUTCFullYear()}-${z(n.getUTCMonth()+1)}-${z(n.getUTCDate())}`,time:`${z(n.getUTCHours())}:${z(n.getUTCMinutes())}:00`,tzoffset:"0",tz:"UTC"});
     transit={};j.planets.forEach(r=>transit[r.name]=r.sign)}catch{transit=null}}
-async function show(f){D=await fetchChart(f);form=f;sel=null;transit=null;lordHL=null;avCache=null;if(showTr)await loadTransit();render();
+async function show(f){D=await fetchChart(f);form=f;sel=null;transit=null;lordHL=null;avCache=null;gocharCache=null;scrub={...scrub,val:0,base:null,sens:null};varshaAge=null;if(showTr)await loadTransit();render();
   if(!transit)loadTransit().then(refreshTransit);
   $("#trbtn").classList.toggle("on",showTr);ls.set("last",libId||"");ls.set("lastform",JSON.stringify(f))}
 $("#go").onclick=async()=>{
@@ -877,12 +960,15 @@ const WA_DEFAULT="919888889153";
 const waNum=()=>ls.get("wa",WA_DEFAULT).replace(/\D/g,"");
 const fmtNum=n=>"+"+(n.length===12&&n.startsWith("91")?n.replace(/^(\d{2})(\d{5})(\d{5})$/,"$1 $2 $3"):n);
 let toastT;function toast(m,ms=3200){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),ms)}
-const repParams=()=>chartParams(form,{place:form.q||"",style});
+const repParams=()=>chartParams(form,{place:form.q||"",style,lang:brand().lang,b:JSON.stringify(brand())});
+let REP=null;
+function reportExtras(C){const was=D,wasAv=avCache;D=C;avCache=null;let y=[],av=null;try{y=findYogas();av=ashtakavarga()}catch{}D=was;avCache=wasAv;return{yogas:y,ashtaka:av}}
 const pdfName=()=>((form.name||"").replace(/[^\p{L}\p{N} ._-]/gu,"").trim()||"Kundali")+" - Kundali.pdf";
 let pdfC={k:"",b:null,p:null};
 function getPdf(){const k=repParams().toString();if(pdfC.k===k&&pdfC.p)return pdfC.p;
   const c={k,b:null,p:null};
-  if(OFFLINE){c.p=engineReady.then(()=>{const p=Object.fromEntries(repParams());return new Blob([R.buildReport(localChart(p),p.place,p.style)],{type:"application/pdf"})}).then(b=>(c.b=b,b));
+  if(OFFLINE||REP){c.p=(OFFLINE?engineReady:engineFull).then(async()=>{const p=Object.fromEntries(repParams()),RP=OFFLINE?R:REP;await RP.ready?.(brand().lang);
+      return new Blob([RP.buildReport(localChart(p),p.place,p.style,{brand:brand(),lang:brand().lang,extras:reportExtras(localChart(p))})],{type:"application/pdf"})}).then(b=>(c.b=b,b));
     c.p.catch(()=>{if(pdfC===c)pdfC={k:"",b:null,p:null}});pdfC=c;return c.p}
   c.p=fetch("/api/report.pdf?"+k).then(async r=>{if(!r.ok){let m="report failed";try{m=(await r.json()).error}catch{}throw new Error(m)}return r.blob()}).then(b=>(c.b=b,b));
   c.p.catch(()=>{if(pdfC===c)pdfC={k:"",b:null,p:null}});pdfC=c;return c.p}
@@ -906,27 +992,34 @@ async function sendWa(){menu(false);if(!D)return;
     toast("Choose WhatsApp, then your chat ("+fmtNum(waNum())+")",6000);
     try{await navigator.share({files:[file],title:pdfName().replace(/\.pdf$/,""),text:"Kundali report"+(form.name?" · "+form.name:"")});return}
     catch(e){if(e.name==="AbortError"){toast("Sharing cancelled");return}}}
-  if(!LOCAL){location.href="/api/report.pdf?"+repParams();return}
-  try{const r=await fetch("/api/whatsapp",{method:"POST",body:JSON.stringify({...Object.fromEntries(repParams()),phone:waNum()})}),j=await r.json();if(j.error)throw new Error(j.error);
+  if(!LOCAL){const u=URL.createObjectURL(b);location.href=u;return}
+  try{const buf=new Uint8Array(await b.arrayBuffer());let bin="";for(let i=0;i<buf.length;i+=32768)bin+=String.fromCharCode(...buf.subarray(i,i+32768));
+    const r=await fetch("/api/whatsapp",{method:"POST",body:JSON.stringify({pdf:btoa(bin),filename:pdfName().replace(/\.pdf$/,""),phone:waNum()})}),j=await r.json();if(j.error)throw new Error(j.error);
     if(!j.whatsapp_opened)window.open("https://wa.me/"+waNum(),"_blank");
     toast(j.mac?"Saved in Downloads › Jo Likhya Kartar and shown in Finder. WhatsApp is open on your chat: drag the PDF in.":"Saved to "+j.path+". WhatsApp is open: attach the PDF.",9000)}
   catch(e){toast("Couldn't send: "+e.message,5000)}}
 async function changeNum(){const n=await ask({title:"WhatsApp number",msg:"Include the country code.",value:fmtNum(waNum()),placeholder:"+91 98888 89153"});
   if(n!==null&&n.replace(/\D/g,"").length>=8){ls.set("wa",n.replace(/\D/g,""));toast("Reports will go to "+fmtNum(waNum()))}}
 function menu(force){const m=$("#expmenu"),on=force??!m.classList.contains("on");m.classList.toggle("on",on);$("#expbtn").classList.toggle("on",on);
-  if(on){$("#wanum").textContent=fmtNum(waNum());if(LOCAL||OFFLINE)getPdf().catch(()=>{})}}
+  if(on){$("#wanum").textContent=fmtNum(waNum());drawMlang();getPdf().catch(()=>{})}}
 $("#expbtn").onclick=e=>{e.stopPropagation();$("#mmenu").classList.remove("on");menu()};
 $("#expmenu").onclick=e=>{e.stopPropagation();const x=e.target.closest("[data-x]");if(!x)return;const a=x.dataset.x;
-  if(a==="pdf")downloadPdf();else if(a==="wa")sendWa();else if(a==="num"){menu(false);changeNum()}};
+  if(a==="pdf")downloadPdf();else if(a==="wa")sendWa();else if(a==="card")shareCard();else if(a==="num"){menu(false);changeNum()}else if(a==="set"){menu(false);openSettings()}};
+$("#expmenu").addEventListener("click",e=>{const l=e.target.closest("[data-ml]");if(!l)return;e.stopPropagation();const b=brand();b.lang=l.dataset.ml;ls.set("brand",JSON.stringify(b));pdfC={k:"",b:null,p:null};drawMlang();if(D)getPdf().catch(()=>{})});
+function drawMlang(){$("#mlang").innerHTML=`<span class="mut">Report in</span><span class="seg">${Object.entries(LANGS).map(([k,v])=>`<button data-ml="${k}" class="${brand().lang===k?"on":""}">${v}</button>`).join("")}</span>`}
 document.addEventListener("click",e=>{if(!e.target.closest("#expwrap"))menu(false);if(!e.target.closest("#mmore"))$("#mmenu").classList.remove("on")});
 
 /* ---------- command palette ---------- */
 let palItems=[],palI=0;
 function actions(){const a=[
-  {t:"Chart",i:"overview",k:()=>setView("overview"),s:"1",need:1},{t:"Dasha timeline",i:"dasha",k:()=>setView("dasha"),s:"2",need:1},
-  {t:"Divisional charts",i:"vargas",k:()=>setView("vargas"),s:"5",need:1},{t:"Grahas & houses",i:"grahas",k:()=>setView("grahas"),s:"6",need:1},
-  {t:"Nakshatras",i:"naks",k:()=>setView("naks"),s:"8",need:1},{t:"Yogas & doshas",i:"yogas",k:()=>setView("yogas"),s:"3",need:1},
-  {t:"Kundali Milan · match two charts",i:"milan",k:()=>setView("milan"),s:"4",need:1},{t:"Ashtakavarga",i:"ashtaka",k:()=>setView("ashtaka"),s:"7",need:1},
+  ...[["overview","Chart","overview"],["dasha:vim","Vimshottari dasha","dasha"],["dasha:yogini","Yogini dasha","dasha"],["dasha:chara","Chara dasha (Jaimini)","dasha"],
+    ["gochar:timeline","Gochar timeline · Sade Sati","gochar"],["gochar:double","Double transit","gochar"],["gochar:varsha","Varshaphal · annual chart","gochar"],
+    ["analysis:yogas","Yogas & doshas","yogas"],["analysis:strength","Shadbala & Bhava Bala","yogas"],["analysis:ashtaka","Ashtakavarga","ashtaka"],["analysis:jaimini","Jaimini · Arudhas, Karakamsa","yogas"],["analysis:kp","KP · cusps, sub lords, significators","yogas"],
+    ["charts:vargas","Divisional charts","vargas"],["charts:chalit","Bhava Chalit","vargas"],["charts:grahas","Grahas, houses, Gulika","grahas"],["charts:naks","Nakshatras","naks"],
+    ["milan","Kundali Milan · match two charts","milan"]].map(([k,t,i],n)=>({t,i,need:1,k:()=>{const[r,s2]=k.split(":");if(s2){subs[r]=s2;ls.set("subs",JSON.stringify(subs))}setView(r)}})),
+  {t:"Panchang · today",i:"sun",k:()=>{subs.panchang="today";setView("panchang")}},{t:"Muhurta finder",i:"sun",k:()=>{subs.panchang="muhurta";setView("panchang")}},
+  {t:"Family board",i:"family",k:()=>setView("family")},{t:"Prashna · chart for this moment",i:"prashna",k:newPrashna},{t:"Find charts by placement, dasha or yoga",i:"search",k:openFind},
+  {t:"Share chart image",i:"img",k:shareCard,need:1},{t:"Settings · branding, home place, app lock",i:"gear",k:()=>openSettings()},
   {t:"New chart",i:"plus",k:()=>openForm(),s:"N"},{t:"Edit birth details",i:"user",k:()=>openForm(true),need:1},
   {t:"Library",i:"lib",k:openLib,s:"/"},
   {t:"Download PDF report",i:"pdf",k:downloadPdf,s:"P",need:1},{t:"Send to WhatsApp",i:"wa",k:sendWa,need:1},{t:"Change WhatsApp number",i:"wa",k:changeNum},
@@ -1189,6 +1282,433 @@ $("#wrap").addEventListener("click",async e=>{const a=e.target.closest("[data-ac
 $("#wrap").addEventListener("keydown",e=>{if(e.target.id==="ntext"&&e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('[data-act2="nadd"]')?.click()}});
 $("#wrap").addEventListener("change",e=>{if(e.target.id==="mg"||e.target.id==="mb"){milanPick[e.target.id==="mg"?"g":"b"]=e.target.value;ls.set("milanG",milanPick.g);ls.set("milanB",milanPick.b);runMilan()}});
 
+/* =====================================================================
+   Rooms: calm navigation with quiet sub-tabs
+   ===================================================================== */
+const ROOMS={
+ overview:{label:"Chart",icon:"overview"},
+ dasha:{label:"Dasha",icon:"dasha",subs:[["vim","Vimshottari"],["yogini","Yogini"],["chara","Chara"]]},
+ gochar:{label:"Gochar",icon:"gochar",subs:[["timeline","Timeline"],["double","Double transit"],["varsha","Varshaphal"]]},
+ analysis:{label:"Analysis",icon:"yogas",subs:[["yogas","Yogas"],["strength","Strength"],["ashtaka","Ashtakavarga"],["jaimini","Jaimini"],["kp","KP"]]},
+ charts:{label:"Charts",icon:"vargas",subs:[["vargas","Vargas"],["chalit","Chalit"],["grahas","Grahas"],["naks","Nakshatras"]]},
+ milan:{label:"Milan",icon:"milan"},
+ family:{label:"Family",icon:"family",free:1},
+ panchang:{label:"Panchang",icon:"sun",free:1,subs:[["today","Today"],["muhurta","Muhurta"]]},
+};
+const MOBILE_ROOMS=["overview","dasha","gochar","analysis"];
+const LEGACY={vargas:"charts",grahas:"charts",naks:"charts",yogas:"analysis",ashtaka:"analysis"};
+let subs=JSON.parse(ls.get("subs","{}")||"{}");
+function panelOf(room){const R=ROOMS[room];if(!R.subs)return room;const s=subs[room];return R.subs.some(x=>x[0]===s)?s:R.subs[0][0]}
+function roomTabs(room){const R=ROOMS[room];if(!R.subs)return"";const cur=panelOf(room);
+  return`<div class="rtabs"><div class="seg">${R.subs.map(([k,l])=>`<button data-sub="${k}" class="${k===cur?"on":""}">${l}</button>`).join("")}</div></div>`}
+$("#wrap").addEventListener("click",e=>{const b=e.target.closest("[data-sub]");if(!b)return;subs[view]=b.dataset.sub;ls.set("subs",JSON.stringify(subs));renderView();scrollTo({top:0})});
+let AST=null,ENG=null;
+const engineFull=OFFLINE?engineReady.then(()=>import("./astro.js")).then(m=>{AST=m;ENG=E}):Promise.all([import("./engine.js"),import("./astro.js")]).then(async([e,a])=>{await e.init();ENG=e;AST=a}).catch(err=>{console.warn("on-device engine unavailable",err)});
+const needAst=()=>AST?null:`<div class="mut" style="padding:40px 0">Preparing the calculation engine…</div>`;
+const fmtYrs=y=>{const Y=Math.floor(y),m=Math.floor((y-Y)*12),d=Math.floor(((y-Y)*12-m)*30.44);return`${Y}y ${m}m ${d}d`};
+const zoneD=()=>AST.zoneOfMeta(D.meta);
+const dms3=x=>{const d=Math.floor(x),m=Math.floor((x-d)*60),s=Math.round(((x-d)*60-m)*60);return`${d}°${String(m).padStart(2,"0")}′${String(s%60).padStart(2,"0")}″`};
+const lonStr=l=>`${SS[Math.floor(l/30)]} ${dms3(l%30)}`;
+
+/* ---- home place (for Panchang, Prashna, KP ruling planets) ---- */
+const HOME_DEFAULT={label:"Patiala, Punjab, India",lat:30.3398,lon:76.3869,tz:"Asia/Kolkata"};
+const home=()=>{try{return{...HOME_DEFAULT,...JSON.parse(ls.get("home","null")||"null")}}catch{return HOME_DEFAULT}};
+const homePlace=()=>{const h=home();return{lat:+h.lat,lon:+h.lon,zone:ENG.zoneOf(h.tz),tz:h.tz,label:h.label}};
+const todayIn=tz=>new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+
+/* ---- period lists shared by dasha systems ---- */
+function periodTimeline(items){const t0=items[0].t0,t1=items.at(-1).t1,span=t1-t0,np=(Date.now()-t0)/span*100;
+  return`<div class="timeline">${items.map(x=>{const w=(x.t1-x.t0)/span*100;return`<div class="${x.cur?"cur":""}" style="flex:${w}" title="${esc(x.title||x.label)}">${w>4.5?esc(x.label):""}</div>`}).join("")}</div>
+  <div class="tlx num"><span>${new Date(t0).getFullYear()}</span>${np>0&&np<100?`<span style="color:var(--accent);position:absolute;left:${np}%;transform:translateX(-50%)">Today</span>`:""}<span>${new Date(t1).getFullYear()}</span></div>`}
+function periodTree(list,name,subName){return list.map(m=>`<details class="${m.current?"cur":""}" ${m.current?"open":""}><summary><span class="lord">${name(m)}</span><span class="dt">${fdate(m.start)} → ${fdate(m.end)}</span>${m.current?'<span class="nowtag">Running</span>':""}</summary>
+  <div class="pd">${m.sub.map(a=>`<div class="${a.current?"cur":""}"><span>${subName(a)}</span><span class="dt">${fdate(a.start)}</span></div>`).join("")}</div></details>`).join("")}
+
+/* ---- panels ---- */
+Object.assign(VIEWS,{
+vim(){return VIEWS.dasha()},
+yogini(){if(!AST)return needAst();const Y=AST.yogini(D),cur=Y.periods.find(x=>x.current),ca=cur&&cur.sub.find(x=>x.current),end=E_life();
+  return`<div class="vh"><h1>Yogini dasha</h1><p>Eight yoginis in a 36-year cycle · starts in ${Y.first} with ${fmtYrs(Y.balance)} remaining</p></div>
+  ${cur?`<div class="chain" style="margin-bottom:18px"><span class="live"></span><span data-lord="${cur.lord}">${cur.name}</span><span class="cl">${cur.lord}</span><i>›</i>${ca?`<span data-lord="${ca.lord}">${ca.name}</span><span class="cl">${ca.lord}</span>`:""}</div>`:""}
+  ${periodTimeline(Y.periods.filter(p=>p.t0<end).map(p=>({label:p.name.slice(0,3),title:`${p.name} (${p.lord}) ${fdate(p.start)} – ${fdate(p.end)}`,t0:p.t0,t1:p.t1,cur:p.current})))}
+  <h3 class="sc">Yogini · sub-periods</h3>${periodTree(Y.periods.filter(p=>p.t0<end),m=>`${m.name} <span class="mut" style="font-weight:400">${m.lord} · ${m.years}y</span>`,a=>`${a.name} · ${a.lord}`)}`},
+chara(){if(!AST)return needAst();const C=AST.chara(D),cur=C.periods.find(x=>x.current),ca=cur&&cur.sub.find(x=>x.current);
+  return`<div class="vh"><h1>Chara dasha</h1><p>Jaimini sign dasha · K.N. Rao method · runs ${C.direction} from the lagna</p></div>
+  ${cur?`<div class="chain" style="margin-bottom:18px"><span class="live"></span>${SIGNS[cur.sign]}<i>›</i>${ca?SIGNS[ca.sign]:""}</div>`:""}
+  ${periodTimeline(C.periods.map(p=>({label:SS[p.sign],title:`${SIGNS[p.sign]} ${p.years}y`,t0:p.t0,t1:p.t1,cur:p.current})))}
+  <h3 class="sc">Sign dashas · antardashas</h3>${periodTree(C.periods,m=>`${SIGNS[m.sign]} <span class="mut" style="font-weight:400">lord ${m.lord} · ${m.years}y</span>`,a=>SIGNS[a.sign])}
+  <p class="mut small">Years are counted from each sign to its lord; a lord in its own sign gives 12 years, exaltation adds one and debilitation removes one. Scorpio and Aquarius use the stronger of their two lords.</p>`},
+timeline(){if(!AST)return needAst();return gocharTimeline()},
+double(){if(!AST)return needAst();return doubleTransitView()},
+varsha(){if(!AST)return needAst();return varshaView()},
+strength(){if(!AST)return needAst();return strengthView()},
+jaimini(){if(!AST)return needAst();return jaiminiView()},
+kp(){if(!AST)return needAst();return kpView()},
+chalit(){if(!AST)return needAst();return chalitView()},
+today(){if(!AST)return needAst();return panchangView()},
+muhurta(){if(!AST)return needAst();return muhurtaView()},
+family(){if(!AST)return needAst();return familyView()},
+});
+const E_life=()=>birthMsD()+100*365.25*864e5, birthMsD=()=>ENG.jdToMs(D.meta.jd);
+const _grahas=VIEWS.grahas;
+VIEWS.grahas=function(){let h=_grahas();if(!AST)return h;const G=AST.gulika(D);if(!G)return h;
+  const r=(n,x)=>`<tr><td><span class="dot"></span><b>${n}</b></td><td>${SIGNS[x.sign]}</td><td>${dms3(x.deg)}</td><td>${nk(x.nakshatra,x.pada)}</td><td></td><td>${x.house}</td><td colspan="3" class="mut">upagraha</td></tr>`;
+  return h.replace("</tbody></table></div><div class=\"legend\"><span>R retrograde</span>",r("Gulika",G.gulika)+r("Mandi",G.mandi)+"</tbody></table></div><div class=\"legend\"><span>Gulika and Mandi: rising sign at the start and middle of Saturn's portion of the "+(G.day?"day":"night")+"</span><span>R retrograde</span>")};
+
+
+/* ---- Strength: Shadbala & Bhava Bala ---- */
+function strengthView(){const S=AST.shadbala(D),top=[...S.planets].sort((a,b)=>b.ratio-a.ratio),mx=Math.max(...S.planets.map(p=>p.rupas),9),hb=Math.max(...S.houses.map(h=>h.rupas),10);
+  const bar=(v,max,req)=>`<span class="sbar"><i style="width:${Math.min(100,v/max*100)}%" class="${req&&v<req?"lo":""}"></i>${req?`<em style="left:${req/max*100}%"></em>`:""}</span>`;
+  return`<div class="vh"><h1>Strength</h1><p>Shadbala, the six-fold strength of the grahas, and Bhava Bala of the houses</p></div>
+  <div class="facts2" style="flex-direction:row;gap:36px;flex-wrap:wrap"><div><small class="sc">Strongest</small><b>${top[0].p}</b><span class="mut">${top[0].rupas.toFixed(2)} rupas · ${(top[0].ratio*100).toFixed(0)}% of required</span></div>
+  <div><small class="sc">Weakest</small><b>${top.at(-1).p}</b><span class="mut">${top.at(-1).rupas.toFixed(2)} rupas · ${(top.at(-1).ratio*100).toFixed(0)}% of required</span></div>
+  <div><small class="sc">Below minimum</small><b>${S.planets.filter(p=>p.ratio<1).map(p=>p.p).join(", ")||"None"}</b><span class="mut">against the classical minimums</span></div></div>
+  <h3 class="sc">Shadbala · rupas</h3>${S.planets.map(p=>`<div class="srow"><b class="${kc(nat(p.p))}">${p.p}</b>${bar(p.rupas,mx,p.required)}<span class="num">${p.rupas.toFixed(2)} <span class="mut">/ ${p.required}</span></span></div>`).join("")}
+  <div class="legend"><span>bar: total strength · tick: required minimum</span></div>
+  <h3 class="sc">Components · virupas</h3><div class="tw"><table class="mx"><thead><tr><th>Graha</th><th>Sthana</th><th>Dig</th><th>Kala</th><th>Cheshta</th><th>Naisargika</th><th>Drik</th><th>Total</th><th>Ishta</th><th>Kashta</th></tr></thead><tbody>
+  ${S.planets.map(p=>`<tr><td><b>${p.p}</b></td>${["sthana","dig","kala","cheshta","naisargika","drik"].map(k=>`<td class="${p[k]<0?"m":""}">${p[k].toFixed(1)}</td>`).join("")}<td><b>${p.total.toFixed(1)}</b></td><td class="b">${p.ishta.toFixed(1)}</td><td class="m">${p.kashta.toFixed(1)}</td></tr>`).join("")}</tbody></table></div>
+  <details class="morefil" style="margin-top:10px"><summary>Sthana and Kala in detail</summary><div class="tw"><table class="mx"><thead><tr><th>Graha</th><th>Uchcha</th><th>Saptavargaja</th><th>Ojayugma</th><th>Kendra</th><th>Drekkana</th><th>Natonnata</th><th>Paksha</th><th>Tribhaga</th><th>Abda</th><th>Masa</th><th>Vara</th><th>Hora</th><th>Ayana</th><th>Yuddha</th></tr></thead><tbody>
+  ${S.planets.map(p=>`<tr><td><b>${p.p}</b></td>${["uchcha","saptavargaja","ojayugma","kendra","drekkana","natonnata","paksha","tribhaga","abda","masa","vara","hora","ayana","yuddha"].map(k=>`<td>${p[k]?p[k].toFixed(1):'<span class="mut">0</span>'}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <p class="mut small">Year lord ${S.lords.abda}, month lord ${S.lords.masa}, weekday lord ${S.lords.vara}, hora lord ${S.lords.hora}.</p></details>
+  <h3 class="sc">Bhava Bala · rupas</h3>${S.houses.map(h=>`<div class="srow"><b>House ${h.h} <span class="mut" style="font-weight:400">${SS[h.sign]}</span></b>${bar(h.rupas,hb,7)}<span class="num">${h.rupas.toFixed(2)}</span></div>`).join("")}
+  <p class="mut small">Method of B.V. Raman (Graha and Bhava Balas): Sthana, Dig, Kala, Cheshta, Naisargika and Drik bala in virupas (60 = 1 rupa). Cheshta uses mean planetary longitudes; Bhava Bala adds the lord's strength, the house's directional strength and aspects on its bhava madhya. Different software can differ by a few virupas.</p>`}
+/* ---- Gochar timeline ---- */
+let gocharCache=null;
+function gocharData(){if(gocharCache&&gocharCache.D===D)return gocharCache;const now=ENG.msToJd(Date.now()),j0=now-365.25,j1=now+365.25*10;
+  const rows=["Saturn","Jupiter","Rahu"].map(p=>({p,...AST.ingresses(D,p,j0,j1)}));
+  const life=AST.ingresses(D,"Saturn",D.meta.jd,D.meta.jd+365.25*95),ss=AST.sadeSati(D,life.segs);
+  return gocharCache={D,now,j0,j1,rows,ss}}
+function gocharTimeline(){const G=gocharData(),z=zoneD(),W=1000,x=j=>(j-G.j0)/(G.j1-G.j0)*W,lag=D.asc.sign,moon=D.planets[1].sign;
+  const V=D.vimshottari.mahadashas,mdSegs=[];V.forEach(m=>m.sub.forEach(a=>{const t0=ENG.msToJd(new Date(a.start+"T00:00:00").getTime()),t1=ENG.msToJd(new Date(a.end+"T00:00:00").getTime());if(t1>G.j0&&t0<G.j1)mdSegs.push({md:m.lord,ad:a.lord,t0:Math.max(t0,G.j0),t1:Math.min(t1,G.j1)})}));
+  const H=34,gap=10,top=26;let y=top,svg="";
+  // years axis
+  for(let yr=new Date(ENG.jdToMs(G.j0)).getFullYear()+1;yr<=new Date(ENG.jdToMs(G.j1)).getFullYear();yr++){const jx=x(ENG.msToJd(Date.UTC(yr,0,1)));svg+=`<line x1="${jx}" y1="18" x2="${jx}" y2="${top+4*(H+gap)}" class="tlgrid"/><text x="${jx+3}" y="12" class="tlyr">${yr}</text>`}
+  const band=(label,segs,cls)=>{let s=`<text x="-8" y="${y+H/2}" class="tlrow" text-anchor="end">${label}</text>`;segs.forEach(g=>{const a=x(g.t0),b=x(g.t1),w=Math.max(0,b-a);s+=`<rect x="${a}" y="${y}" width="${w}" height="${H}" rx="4" class="tlseg ${g.cls||""}"><title>${esc(g.title)}</title></rect>`;if(w>38)s+=`<text x="${a+w/2}" y="${y+H/2}" class="tllab ${g.cls||""}">${esc(w>70?g.label:g.short||g.label)}</text>`});y+=H+gap;return s};
+  svg+=band("Dasha",mdSegs.map(g=>({t0:g.t0,t1:g.t1,label:`${AB[g.md]}–${AB[g.ad]}`,title:`${g.md} mahadasha · ${g.ad} antardasha`,cls:"d"})));
+  G.rows.forEach(r=>{svg+=band(r.p,r.segs.map(g=>{const h=(g.sign-lag+12)%12+1,rm=(g.sign-moon+12)%12+1,ssk=r.p==="Saturn"&&[12,1,2].includes(rm)?"ss":r.p==="Saturn"&&[4,8].includes(rm)?"ka":"";
+    return{t0:g.jd0,t1:g.jd1,label:`${SS[g.sign]} · H${h}`,short:`H${h}`,title:`${r.p} in ${SIGNS[g.sign]} · house ${h} from Lagna, ${ord(rm)} from Moon · ${fdate(ENG.localDate(ENG.jdToMs(g.jd0),z))} – ${fdate(ENG.localDate(ENG.jdToMs(g.jd1),z))}`,cls:ssk}}))});
+  const nx=x(G.now);svg+=`<line x1="${nx}" y1="18" x2="${nx}" y2="${y-gap+4}" class="tlnow"/><text x="${nx}" y="${y+8}" class="tlnowt" text-anchor="middle">Today</text>`;
+  const ev=G.rows.flatMap(r=>r.events.filter(e=>e.jd>G.now).map(e=>({...e,p:r.p}))).sort((a,b)=>a.jd-b.jd).slice(0,10);
+  const spells=G.ss.spells.map(s=>({...s,a:ENG.localDate(ENG.jdToMs(s.jd0),z),b:ENG.localDate(ENG.jdToMs(s.jd1),z)}));
+  const other=G.ss.phases.filter(p=>!p.kind.startsWith("Sade")&&p.jd1>G.now).slice(0,4);
+  return`<div class="vh"><h1>Gochar</h1><p>Slow planets over the next ten years, against your dashas · houses from the Lagna</p></div>
+  <div class="tlwrap"><svg viewBox="-70 0 ${W+80} ${y+14}" class="tl">${svg}</svg></div>
+  <div class="legend"><span><i style="background:color-mix(in srgb,var(--mal) 40%,transparent)"></i>Sade Sati</span><span><i style="background:color-mix(in srgb,var(--accent) 30%,transparent)"></i>Kantaka / Ashtama Shani</span><span>H = house from Lagna</span></div>
+  <div class="cols2"><div><h3 class="sc">Coming up</h3>${ev.map(e=>{const h=(e.to-lag+12)%12+1;return`<div class="evr"><span class="num mut">${fdate(ENG.localDate(ENG.jdToMs(e.jd),z))}</span><span><b>${e.p}</b> ${e.retro?"moves back into":"enters"} ${SIGNS[e.to]} <span class="mut">· house ${h}, ${ord((e.to-moon+12)%12+1)} from Moon</span></span></div>`}).join("")||'<span class="mut">Nothing in range.</span>'}</div>
+  <div><h3 class="sc">Sade Sati in this life</h3>${spells.map(s=>{const nowIn=G.now>=s.jd0&&G.now<s.jd1;return`<div class="evr ${nowIn?"curr":""}"><span class="num mut">${s.a.slice(0,4)}–${s.b.slice(0,4)}</span><span>${fdate(s.a)} → ${fdate(s.b)}${nowIn?' <span class="nowtag">Now</span>':""}</span></div>`}).join("")||'<span class="mut">None in the first 95 years.</span>'}
+  ${other.length?`<h3 class="sc">Other Saturn phases ahead</h3>${other.map(p=>`<div class="evr"><span class="num mut">${ENG.localDate(ENG.jdToMs(p.jd0),z).slice(0,4)}</span><span>${p.kind} <span class="mut">· ${fdate(ENG.localDate(ENG.jdToMs(p.jd0),z))} → ${fdate(ENG.localDate(ENG.jdToMs(p.jd1),z))}</span></span></div>`).join("")}`:""}</div></div>`}
+
+/* ---- double transit ---- */
+const KEYH=[[1,"Self"],[2,"Wealth"],[4,"Home"],[5,"Children"],[7,"Marriage"],[9,"Fortune"],[10,"Career"],[11,"Gains"]];
+function dashaAt(ms){const md=D.vimshottari.mahadashas.find(m=>new Date(m.start)<=ms&&ms<new Date(m.end));const ad=md&&md.sub.find(a=>new Date(a.start)<=ms&&ms<new Date(a.end));return{md:md?.lord,ad:ad?.lord}}
+function doubleTransitView(){const now=ENG.msToJd(Date.now()),M=AST.doubleTransit(D,now,36),lag=D.asc.sign,occ=p=>D.planets.find(r=>r.name===p).house;
+  const linked=(L,h)=>L&&!["Rahu","Ketu"].includes(L)&&(ownHouses("D1",L).includes(h)||occ(L)===h);
+  const head=M.map((m,i)=>{const d=new Date(m.ms);return`<th class="${d.getMonth()===0||i===0?"yr":""}">${d.toLocaleDateString("en-GB",{month:"short"}).slice(0,1)}${d.getMonth()===0||i===0?`<b>${String(d.getFullYear()).slice(2)}</b>`:""}</th>`}).join("");
+  const rows=KEYH.map(([h,l])=>`<tr><td><b>${h}</b> <span class="mut">${l}</span></td>${M.map(m=>{if(!m.houses.includes(h))return"<td></td>";const d=dashaAt(m.ms),k=linked(d.md,h)||linked(d.ad,h);
+    return`<td><i class="dtd ${k?"k":""}" title="${new Date(m.ms).toLocaleDateString("en-GB",{month:"long",year:"numeric"})}: Jupiter in ${SIGNS[m.js]}, Saturn in ${SIGNS[m.ss]}${k?` · dasha lord ${linked(d.md,h)?d.md:d.ad} connects to house ${h}`:""}"></i></td>`}).join("")}</tr>`).join("");
+  const strong=[];KEYH.forEach(([h,l])=>{let run=null;M.forEach(m=>{const d=dashaAt(m.ms),k=m.houses.includes(h)&&(linked(d.md,h)||linked(d.ad,h));if(k){if(!run){run={h,l,a:m.ms,b:m.ms,d};strong.push(run)}else run.b=m.ms}else run=null})});
+  return`<div class="vh"><h1>Double transit</h1><p>Months when Jupiter and Saturn both reach a house, by placement or aspect · next three years</p></div>
+  <div class="tw"><table class="dtt"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="legend"><span><i style="background:var(--hair2)"></i>double transit</span><span><i style="background:var(--accent)"></i>and the running dasha lord rules or occupies the house</span></div>
+  <h3 class="sc">Strongest windows</h3>${strong.length?strong.map(r=>`<div class="evr"><span class="num mut">${new Date(r.a).toLocaleDateString("en-GB",{month:"short",year:"numeric"})}${r.b!==r.a?" – "+new Date(r.b).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):""}</span><span><b>House ${r.h} · ${r.l}</b> <span class="mut">· ${r.d.md} mahadasha, ${r.d.ad} antardasha</span></span></div>`).join(""):'<span class="mut">No window where the dasha also connects in the next three years.</span>'}
+  <p class="mut small">K.N. Rao's double-transit principle: an event promised by the dasha tends to happen when Jupiter and Saturn together activate its house. Aspects are sign-based (Jupiter 5, 7, 9; Saturn 3, 7, 10).</p>`}
+
+/* ---- Varshaphal ---- */
+let varshaAge=null;
+function varshaView(){const now=Date.now(),age0=Math.max(0,Math.floor((now-birthMsD())/(365.2564*864e5)));if(varshaAge===null)varshaAge=age0;
+  const R=AST.varshaphal(D,varshaAge),z=zoneD(),V=R.V,when=`${fdate(ENG.localDate(R.ms,z))} · ${ENG.localTime(R.ms,z).slice(0,5)}`,cm=R.mudda.find(x=>x.current);
+  return`<div class="vh"><h1>Varshaphal</h1><p>Tajika annual chart for the solar year that begins at the Sun's return</p></div>
+  <div class="agesel"><button class="ib" data-act2="vy-">‹</button><span><b>Year ${varshaAge+1}</b> <span class="mut">· age ${varshaAge} · ${when}${varshaAge===age0?" · current year":""}</span></span><button class="ib" data-act2="vy+">›</button>${varshaAge!==age0?`<button class="link" data-act2="vy0">This year</button>`:""}</div>
+  <div class="avgrid"><div class="fig"><div class="cap"><span class="t1">Varsha chart</span><span class="t2">${V.asc.sign_name} Varsha Lagna</span></div>${chartSVG("D1",true,false,V)}</div>
+  <div><div class="facts2">
+   <div><small class="sc">Year lord</small><b>${R.yearLord.p}</b><span class="mut">${R.yearLord.why}</span></div>
+   <div><small class="sc">Muntha</small><b>${SIGNS[R.muntha]} · house ${R.munthaHouse}</b><span class="mut">lord ${R.munthaLord}, in house ${V.planets.find(r=>r.name===R.munthaLord).house}${[6,8,12].includes(R.munthaHouse)?" · a difficult house for Muntha":[9,10,11].includes(R.munthaHouse)?" · a favourable house for Muntha":""}</span></div>
+   <div><small class="sc">Varsha Pravesh</small><b>${when}</b><span class="mut">${R.day?"by day":"by night"} · ${esc(form.q||"birthplace")}</span></div></div>
+   <h3 class="sc">Office-bearers (Panchadhikaris)</h3>${R.candidates.map(c=>`<div class="evr"><span class="mut">${c.role}</span><span><b>${c.p}</b> ${c.aspect?`<span class="chip ${c.aspect==="benefic"?"b":"m"}">${c.aspect} aspect on Lagna</span>`:`<span class="mut">no aspect on Lagna</span>`}</span></div>`).join("")}
+  </div></div>
+  <h3 class="sc">Mudda dasha · this year</h3>${periodTimeline(R.mudda.map(x=>({label:AB[x.lord],title:`${x.lord} ${fdate(x.start)} – ${fdate(x.end)}`,t0:x.t0,t1:x.t1,cur:x.current})))}
+  <div class="pd" style="margin-left:0">${R.mudda.map(x=>`<div class="${x.current?"cur":""}"><span>${x.lord}</span><span class="dt">${fdate(x.start)}</span></div>`).join("")}</div>
+  <p class="mut small">Varsha chart cast for the birthplace. The year lord is chosen by the classical aspect rule among the five office-bearers${cm?`; Mudda dasha now: ${cm.lord}`:""}.</p>`}
+$("#wrap").addEventListener("click",e=>{const a=e.target.closest("[data-act2^='vy']");if(!a)return;const k=a.dataset.act2;varshaAge=k==="vy0"?null:Math.max(0,varshaAge+(k==="vy+"?1:-1));renderView()});
+
+/* ---- Jaimini ---- */
+function jaiminiView(){const J=AST.jaimini(D),c=D.charts.D1;
+  const X={...D,charts:{...D.charts,AR:{...c,code:"AR",name:"Arudhas",noPlanets:true,extra:J.arudhas.map(a=>({sign:a.sign,s:a.short}))}}};
+  const pl=l=>l.length?l.map(p=>`<span class="chip ${kc(nat(p))}">${p}</span>`).join(""):'<span class="mut">—</span>';
+  return`<div class="vh"><h1>Jaimini</h1><p>Arudha padas, Karakamsa and sign aspects (rashi drishti)</p></div>
+  <div class="avgrid"><div class="fig"><div class="cap"><span class="t1">Arudha padas</span><span class="t2">AL Arudha Lagna · UL Upapada</span></div>${chartSVG("AR",false,false,X)}</div>
+  <div><div class="facts2"><div><small class="sc">Arudha Lagna</small><b>${SIGNS[J.arudhas[0].sign]} · house ${J.arudhas[0].house}</b><span class="mut">how the world sees the native · aspected by ${J.alAspected.join(", ")||"no planet"}</span></div>
+  <div><small class="sc">Upapada</small><b>${SIGNS[J.arudhas[11].sign]} · house ${J.arudhas[11].house}</b><span class="mut">marriage and spouse · aspected by ${J.ulAspected.join(", ")||"no planet"}</span></div>
+  <div><small class="sc">Karakamsa</small><b>${SIGNS[J.karakamsa]}</b><span class="mut">navamsa of Atmakaraka ${J.AK} · house ${J.karakamsaHouse} from the Lagna</span></div></div>
+  <h3 class="sc">In the Karakamsa</h3><div class="evr"><span class="mut">D1 (Swamsa)</span><span>${pl(J.inKarakamsaD1)}</span></div><div class="evr"><span class="mut">D9</span><span>${pl(J.inKarakamsaD9)}</span></div><div class="evr"><span class="mut">12th from it, D9</span><span>${pl(J.twelfthD9)}</span></div></div></div>
+  <h3 class="sc">All arudha padas</h3><div class="tw"><table><thead><tr><th>Pada</th><th>Of house</th><th>Sign</th><th>House</th><th>Lord used</th><th>Rashi drishti from</th></tr></thead><tbody>${J.arudhas.map(a=>`<tr><td><b>${a.short}</b> <span class="mut">${a.name.startsWith("A")&&a.short!=="AL"?"":a.name}</span></td><td>${a.h}</td><td>${SIGNS[a.sign]}</td><td>${a.house}</td><td>${a.lord}</td><td>${J.aspectsOn(a.sign).join(", ")||'<span class="mut">—</span>'}</td></tr>`).join("")}</tbody></table></div>
+  <p class="mut small">Rashi drishti: movable signs aspect fixed signs (except the adjacent one), fixed aspect movable (except the adjacent one), dual signs aspect each other. Scorpio and Aquarius use the stronger of their two lords.</p>`}
+
+/* ---- KP ---- */
+function kpNow(){const h=homePlace(),ms=Date.now(),jd=ENG.msToJd(ms),f=AST.dayFrame(jd,h.lat,h.lon,h.zone,ENG.localDate(ms,h.zone));return{jd,lat:h.lat,lon:h.lon,dayLord:f?["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"][f.w]:"",label:h.label}}
+function kpView(){const K=AST.kp(D,kpNow()),R=K.ruling,ab=p=>`<span class="kpl ${kc(nat(p))}">${p}</span>`;
+  return`<div class="vh"><h1>KP system</h1><p>Placidus cusps · KP ayanamsa ${dms3(K.ayanamsa)} · star and sub lords</p></div>
+  <div class="cols2"><div><h3 class="sc" style="margin-top:0">Cusps</h3><div class="tw"><table><thead><tr><th>Cusp</th><th>Position</th><th>Sign lord</th><th>Star lord</th><th>Sub lord</th></tr></thead><tbody>${K.cusps.map(c=>`<tr><td><b>${c.h}</b></td><td class="num">${lonStr(c.lon)}</td><td>${c.signLord}</td><td>${c.star}</td><td><b>${c.sub}</b></td></tr>`).join("")}</tbody></table></div></div>
+  <div><h3 class="sc" style="margin-top:0">Planets</h3><div class="tw"><table><thead><tr><th>Planet</th><th>Position</th><th>Star lord</th><th>Sub lord</th><th>House</th></tr></thead><tbody>${K.planets.map(p=>`<tr><td><b>${p.p}</b>${p.retro?' <span class="chip m">R</span>':""}</td><td class="num">${lonStr(p.lon)}</td><td>${p.star}</td><td><b>${p.sub}</b></td><td>${p.house}</td></tr>`).join("")}</tbody></table></div>
+  ${R?`<h3 class="sc">Ruling planets now</h3><div class="kpr"><div><small class="sc">Day</small>${ab(R.day)}</div><div><small class="sc">Lagna</small>${ab(R.lagnaSign)} ${ab(R.lagnaStar)} ${ab(R.lagnaSub)}</div><div><small class="sc">Moon</small>${ab(R.moonSign)} ${ab(R.moonStar)} ${ab(R.moonSub)}</div></div><p class="mut small">Sign · star · sub lords at ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} in ${esc(R.at.label)}.</p>`:""}</div></div>
+  <h3 class="sc">House significators</h3><div class="tw"><table class="mx"><thead><tr><th>House</th><th>1 · in star of occupants</th><th>2 · occupants</th><th>3 · in star of owner</th><th>4 · owner</th></tr></thead><tbody>${K.sig.map(s=>`<tr><td><b>${s.h}</b></td>${[s.l1,s.l2,s.l3,s.l4].map(l=>`<td>${l.map(p=>AB[p]).join(" ")||'<span class="mut">–</span>'}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <p class="mut small">Levels in order of strength. In KP, Rahu and Ketu also give the results of their sign lords and of planets conjoined with them.</p>`}
+
+/* ---- Bhava Chalit ---- */
+function chalitView(){const C=AST.chalit(D),c=D.charts.D1,X={...D,charts:{...D.charts,CH:{...c,code:"CH",name:"Bhava Chalit",planets:Object.fromEntries(C.planets.map(x=>[x.p,(c.lagna+x.bhava-1)%12])),dig:{}}}};
+  return`<div class="vh"><h1>Bhava Chalit</h1><p>Sripati houses: each house spans from one sandhi to the next, centred on its bhava madhya</p></div>
+  <div class="trio" style="grid-template-columns:repeat(2,minmax(0,1fr))">${fig("D1")}<div class="fig"><div class="cap"><span class="t1">Bhava Chalit</span><span class="t2">planets by bhava</span></div>${chartSVG("CH",false,false,X)}</div></div>
+  <h3 class="sc">Planets that change house</h3>${C.moved.length?C.moved.map(m=>`<div class="evr"><span><b>${m.p}</b></span><span>house ${m.rasi} in the Rasi chart <span class="mut">→</span> bhava ${m.bhava}</span></div>`).join(""):'<div class="mut">None. Every planet stays in its Rasi house.</div>'}
+  <h3 class="sc">Bhava madhya and sandhi</h3><div class="tw"><table><thead><tr><th>Bhava</th><th>Madhya (middle)</th><th>Ends at sandhi</th></tr></thead><tbody>${C.madhya.map((m,i)=>`<tr><td><b>${i+1}</b></td><td class="num">${lonStr(m)}</td><td class="num mut">${lonStr(C.sandhi[i])}</td></tr>`).join("")}</tbody></table></div>`}
+
+/* ---- Panchang ---- */
+let panDate=null;
+function panchangView(){const h=homePlace(),date=panDate||todayIn(h.tz),P=AST.panchang(date,h);
+  if(!P)return`<div class="vh"><h1>Panchang</h1></div><p class="mut">The Sun does not rise or set on this date here.</p>`;
+  const nowJd=ENG.msToJd(Date.now()),live=x=>nowJd>=x.start&&nowJd<x.end,isToday=date===todayIn(h.tz);
+  let personal="";if(D){const tara=((P.nakshatra.i-NAKN.indexOf(D.planets[1].nakshatra)+27)%27+1)%9||9,cb=(P.moonSign-D.planets[1].sign+12)%12+1,TN=["","Janma","Sampat","Vipat","Kshema","Pratyari","Sadhaka","Vadha","Mitra","Ati-mitra"];
+    personal=`<h3 class="sc">For ${esc(D.meta.name||"this chart")}</h3><div class="evr"><span class="mut">Tara bala</span><span><b class="${[3,5,7].includes(tara)?"m":"b"}">${TN[tara]}</b> <span class="mut">· ${[3,5,7].includes(tara)?"a weak star for new beginnings":"supportive"}</span></span></div>
+    <div class="evr"><span class="mut">Chandra bala</span><span><b class="${[1,3,6,7,10,11].includes(cb)?"b":"m"}">Moon ${ord(cb)} from natal Moon</b> <span class="mut">· ${[1,3,6,7,10,11].includes(cb)?"favourable":"not favourable"}</span></span></div>`}
+  const slot=(n,x,bad)=>x?`<div class="slot ${bad?"bad":"good"} ${isToday&&live(x)?"isnow":""}"><small class="sc">${n}</small><b class="num">${x.s} – ${x.e}</b></div>`:`<div class="slot"><small class="sc">${n}</small><b class="mut">not on Wednesdays</b></div>`;
+  return`<div class="vh"><h1>Panchang</h1><p>${esc(h.label)} · <button class="link" data-act3="home">change place</button></p></div>
+  <div class="agesel"><button class="ib" data-act3="d-">‹</button><span><b>${new Date(date+"T00:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</b>${isToday?' <span class="nowtag">Today</span>':""}</span><button class="ib" data-act3="d+">›</button>${!isToday?`<button class="link" data-act3="d0">Today</button>`:""}</div>
+  <div class="facts">${[["Tithi",P.tithi.name,P.tithi.ends],["Nakshatra",P.nakshatra.name,P.nakshatra.ends],["Yoga",P.yoga.name,P.yoga.ends],["Karana",P.karana.name,P.karana.ends],["Vara",P.vara,null],["Sunrise · sunset",`${P.sunrise} · ${P.sunset}`,null]].map(([k,v,e])=>`<div><small class="sc">${k}</small><b>${v}</b>${e?`<span class="mut small2">until ${e}</span>`:""}</div>`).join("")}</div>
+  <div class="slots">${slot("Rahu Kaal",P.rahu,1)}${slot("Yamaganda",P.yama,1)}${slot("Gulika Kaal",P.gulika,1)}${slot("Abhijit Muhurta",P.abhijit,0)}</div>
+  <div class="cols2"><div><h3 class="sc">Choghadiya · day</h3>${P.chog.filter(c=>c.day).map(c=>`<div class="chog ${CHOGK(c.name)} ${isToday&&live(c)?"isnow":""}"><span class="num">${c.s} – ${c.e}</span><b>${c.name}</b><span class="mut">${CHOGT[c.name]}</span></div>`).join("")}</div>
+  <div><h3 class="sc">Choghadiya · night</h3>${P.chog.filter(c=>!c.day).map(c=>`<div class="chog ${CHOGK(c.name)} ${isToday&&live(c)?"isnow":""}"><span class="num">${c.s} – ${c.e}</span><b>${c.name}</b><span class="mut">${CHOGT[c.name]}</span></div>`).join("")}</div></div>
+  ${personal}<p class="mut small">Tithi, nakshatra, yoga and karana are those at sunrise (udaya), with the time each ends. Lahiri ayanamsa.</p>`}
+const CHOGT={Amrit:"best",Shubh:"auspicious",Labh:"gains",Chal:"neutral, travel",Udveg:"avoid",Rog:"avoid",Kaal:"avoid"},CHOGK=n=>["Amrit","Shubh","Labh"].includes(n)?"good":n==="Chal"?"":"bad";
+function shiftDate(d,n){const t=new Date(d+"T00:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
+$("#wrap").addEventListener("click",async e=>{const a=e.target.closest("[data-act3]");if(!a)return;const k=a.dataset.act3,h=homePlace(),cur=panDate||todayIn(h.tz);
+  if(k==="d+"||k==="d-"){panDate=shiftDate(cur,k==="d+"?1:-1);renderView()}else if(k==="d0"){panDate=null;renderView()}else if(k==="home")openSettings("home");
+  else if(k==="mrun")runMuhurta()});
+
+/* ---- Muhurta ---- */
+let muState={ev:ls.get("muev","marriage"),days:60,person:true};
+function muhurtaView(){return`<div class="vh"><h1>Muhurta</h1><p>Find good days for an event · ${esc(homePlace().label)}</p></div>
+  <div class="mform"><div><label style="margin-top:0">Event</label><select id="muev">${Object.entries(AST.MUHURTA).map(([k,v])=>`<option value="${k}" ${k===muState.ev?"selected":""}>${v.label}</option>`).join("")}</select></div>
+  <div><label style="margin-top:0">Look ahead</label><select id="mudays">${[30,60,90,180].map(n=>`<option value="${n}" ${n===muState.days?"selected":""}>${n} days</option>`).join("")}</select></div>
+  ${D?`<label class="check" style="margin:0 0 9px"><input type="checkbox" id="muper" ${muState.person?"checked":""}> For ${esc(D.meta.name||"this chart")} (Tara and Chandra bala)</label>`:""}</div>
+  <div id="mures"></div><p class="mut small">Days are judged by the panchang at sunrise: nakshatra suited to the event, tithi (no Rikta or Amavasya), weekday, karana (no Bhadra) and yoga${D?", plus the person's Tara and Chandra bala":""}. An astrologer still fixes the exact time with a suitable lagna.</p>`}
+function runMuhurta(){const box=$("#mures");if(!box)return;box.innerHTML=`<div class="mut" style="padding:20px 0">Searching…</div>`;
+  setTimeout(()=>{const h=homePlace(),per=D&&muState.person?{nak:NAKN.indexOf(D.planets[1].nakshatra),moonSign:D.planets[1].sign}:null;
+    const R=AST.muhurta(muState.ev,h,todayIn(h.tz),muState.days,per,D?.meta.ayanamsa||"lahiri"),good=R.filter(r=>r.ok&&r.score>=2).sort((a,b)=>b.score-a.score||a.date.localeCompare(b.date)).slice(0,12).sort((a,b)=>a.date.localeCompare(b.date));
+    box.innerHTML=good.length?good.map(r=>`<div class="mrow"><div class="md"><b>${new Date(r.date+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</b><span class="mut">${r.P.vara.slice(0,3)}</span></div>
+      <div><div class="stars">${"●".repeat(Math.min(5,Math.max(1,Math.round(r.score/1.6))))}<span>${"●".repeat(5-Math.min(5,Math.max(1,Math.round(r.score/1.6))))}</span></div><div>${r.why.join(" · ")}</div>${r.warn.length?`<div class="mut small2">${r.warn.join(" · ")}</div>`:""}</div>
+      <div class="mw"><span class="mut small2">Rahu Kaal ${r.P.rahu.s}–${r.P.rahu.e}</span>${r.window?`<b class="small2">${r.window}</b>`:""}</div></div>`).join(""):`<div class="mut" style="padding:20px 0">No clearly good days in this range. Try a longer look-ahead.</div>`},30)}
+$("#wrap").addEventListener("change",e=>{if(e.target.id==="muev"){muState.ev=e.target.value;ls.set("muev",muState.ev);runMuhurta()}if(e.target.id==="mudays"){muState.days=+e.target.value;runMuhurta()}if(e.target.id==="muper"){muState.person=e.target.checked;runMuhurta()}});
+
+/* ---- Family board ---- */
+let famTag=ls.get("famtag","Family"),famCache=new Map();
+async function chartOf(x){const k=x.id+":"+(x.updated||0);if(famCache.has(k))return famCache.get(k);const c=await fetchChart(x);famCache.set(k,c);return c}
+function familyView(){const tags=allTags();return`<div class="vh"><h1>Family</h1><p>Everyone's running periods and what is coming, at a glance</p></div>
+  <div class="rtabs"><div class="seg">${["All",...tags].map(t=>`<button data-fam="${esc(t)}" class="${t===famTag?"on":""}">${esc(t)}</button>`).join("")}</div></div><div id="famres"><div class="mut" style="padding:20px 0">Reading charts…</div></div>`}
+async function runFamily(){const box=$("#famres");if(!box)return;const L=lib.filter(x=>famTag==="All"||(x.tags||[]).includes(famTag));
+  if(!L.length){box.innerHTML=`<div class="mut" style="padding:24px 0">No charts tagged ${esc(famTag)} yet. Add the tag from the Library.</div>`;return}
+  const now=ENG?ENG.msToJd(Date.now()):null,out=[];
+  for(const x of L){try{const C=await chartOf(x),V=C.vimshottari.mahadashas,md=V.find(m=>m.current),ad=md&&md.sub.find(a=>a.current),pd=ad&&ad.sub.find(p=>p.current),alerts=[];
+    let next=null;if(ad){const ai=md.sub.indexOf(ad),pi=pd?ad.sub.indexOf(pd):-1,nP=pd&&pi<ad.sub.length-1?ad.sub[pi+1]:null,nA=ai<md.sub.length-1?md.sub[ai+1]:V[V.indexOf(md)+1]?.sub[0];
+      next=[nP&&{k:"pratyantar",x:nP},nA&&{k:"antardasha",x:nA}].filter(Boolean).sort((a,b)=>a.x.start.localeCompare(b.x.start))[0]}
+    if(AST&&now){const B=ENG.bodies(now,C.meta.ayanamsa,C.meta.node),sat=Math.floor(B.Saturn.lon/30),jup=Math.floor(B.Jupiter.lon/30),rm=(sat-C.planets[1].sign+12)%12+1,jm=(jup-C.planets[1].sign+12)%12+1;
+      if([12,1,2].includes(rm))alerts.push({t:`Sade Sati · ${rm===12?"rising":rm===1?"peak":"setting"}`,k:"m"});if(rm===8)alerts.push({t:"Ashtama Shani",k:"m"});if(rm===4)alerts.push({t:"Kantaka Shani",k:"m"});
+      if([2,5,7,9,11].includes(jm))alerts.push({t:`Jupiter ${ord(jm)} from Moon`,k:"b"})}
+    if(next){const d=daysTo(next.x.start);if(d<=45)alerts.push({t:`${next.x.lord} ${next.k} ${inDays(d)}`,k:"a"})}
+    const age=Math.floor((Date.now()-new Date(x.date+"T00:00:00"))/(365.25*864e5));
+    out.push({x,md,ad,pd,next,alerts,age,soon:next?daysTo(next.x.start):1e9})}catch{}}
+  out.sort((a,b)=>a.soon-b.soon);
+  box.innerHTML=out.map(r=>`<div class="frow" data-open="${r.x.id}"><div class="fn"><b>${esc(r.x.name||"Untitled")}</b><span class="mut">${r.age} yrs${r.x.prof?" · "+esc(r.x.prof):""}</span></div>
+    <div class="fd"><span class="fchain">${r.md?r.md.lord:"–"}<i>›</i>${r.ad?r.ad.lord:""}<i>›</i>${r.pd?r.pd.lord:""}</span>${r.next?`<span class="mut small2">next: ${r.next.x.lord} ${r.next.k} ${inDays(daysTo(r.next.x.start))}</span>`:""}</div>
+    <div class="fa">${r.alerts.map(a=>`<span class="chip ${a.k}">${a.t}</span>`).join("")}</div></div>`).join("")}
+$("#wrap").addEventListener("click",e=>{const f=e.target.closest("[data-fam]");if(f){famTag=f.dataset.fam;ls.set("famtag",famTag);renderView();return}
+  const o=e.target.closest(".frow[data-open]");if(o){const x=lib.find(y=>y.id===o.dataset.open);if(x){openItem(x);setView("overview")}}});
+
+/* =====================================================================
+   Time scrubber & birth-time sensitivity (Chart room)
+   ===================================================================== */
+let scrub={mode:"tr",val:0,base:null,playing:null,sens:null};
+function scrubHTML(){const tr=scrub.mode==="tr";
+  return`<div class="scrub"><div class="seg" id="scm"><button data-sm="tr" class="${tr?"on":""}">Transits</button><button data-sm="birth" class="${tr?"":"on"}">Birth time</button></div>
+  <input type="range" id="scr" min="${tr?-730:-60}" max="${tr?3650:60}" step="1" value="${scrub.val}">
+  ${tr?`<button class="ib" id="scplay" title="Play">${scrub.playing?"❚❚":"▶"}</button>`:""}
+  <span class="scl num" id="scl">${scrubLabel()}</span>
+  ${scrub.val?`<button class="link" id="screset">Reset</button>`:""}${!tr&&scrub.val?`<button class="btn primary" id="scapply" style="height:28px">Use this time</button>`:""}</div>
+  ${tr?"":`<div id="sens">${sensHTML()}</div>`}`}
+function scrubLabel(){if(scrub.mode==="tr"){const d=new Date(Date.now()+scrub.val*864e5);return scrub.val?`${d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} <span class="mut">· ${scrub.val>0?"+":""}${Math.abs(scrub.val)>=60?(scrub.val/30.44).toFixed(0)+" mo":scrub.val+" d"}</span>`:"Today"}
+  const t=(scrub.base||D).meta.time.slice(0,5);if(!scrub.val)return`Born ${t}`;const ms=ENG.localToJd(form.date,form.time.length===5?form.time+":00":form.time,AST.zoneOfMeta((scrub.base||D).meta)).ms+scrub.val*6e4;
+  return`${ENG.localTime(ms,AST.zoneOfMeta((scrub.base||D).meta)).slice(0,5)} <span class="mut">· ${scrub.val>0?"+":""}${scrub.val} min</span>`}
+function sensHTML(){if(!AST)return"";const B=scrub.base||D;if(!scrub.sens||scrub.sens.D!==B)scrub.sens={D:B,r:AST.sensitivity(B)};const S=scrub.sens.r,lim=60;
+  const bar=(lab,b,a,unit="min")=>{const L=b??S.maxMin,R=a??S.maxMin,l=Math.min(L,lim)/lim*50,r=Math.min(R,lim)/lim*50,tone=Math.min(L,R)<2?"m":Math.min(L,R)<10?"a":"b";
+    const f=v=>v==null?`>${S.maxMin}`:v<1?`${Math.round(v*60)}s`:v>=90?`${(v/60).toFixed(1)}h`:`${+v.toFixed(1)}`;
+    return`<div class="sb"><span class="sbl">${lab}</span><span class="sbt"><i class="${tone}" style="left:${50-l}%;width:${l+r}%"></i><em></em></span><span class="sbv num">−${f(L)} / +${f(R)} ${unit}</span></div>`};
+  return`<div class="sens"><div class="sc" style="margin-bottom:8px">How far the birth time can move before…</div>
+  ${bar("D1 lagna",S.lagna.D1.before,S.lagna.D1.after)}${bar("D9 lagna",S.lagna.D9.before,S.lagna.D9.after)}${bar("D10 lagna",S.lagna.D10.before,S.lagna.D10.after)}${bar("D60 lagna",S.lagna.D60.before,S.lagna.D60.after)}${bar("Moon pada",S.moonPada.before,S.moonPada.after)}
+  <p class="mut small" style="margin:8px 0 0">The bar shows ±1 hour. Short spans (red) mean that chart needs an accurate birth time; drag the slider to see what changes.</p></div>`}
+function scrubRefresh(full){const box=$("#scrubwrap");if(box&&full)box.innerHTML=scrubHTML();else{const l=$("#scl");if(l)l.innerHTML=scrubLabel()}}
+let scrubRAF=0;
+function applyScrub(){if(!ENG)return;if(scrub.mode==="tr"){const jd=ENG.msToJd(Date.now()+scrub.val*864e5),B=ENG.bodies(jd,D.meta.ayanamsa,D.meta.node);transit=Object.fromEntries(PL.map(p=>[p,Math.floor(B[p].lon/30)]));
+    if(scrub.val&&!showTr){showTr=true;$("#trbtn").classList.add("on")}renderCharts();refreshTransit();const t=$(".trn .sc");if(t&&scrub.val)t.textContent="Transits on "+new Date(Date.now()+scrub.val*864e5).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+  else{const B=scrub.base||D;if(!scrub.base)scrub.base=D;const z=AST.zoneOfMeta(B.meta),ms=ENG.localToJd(B.meta.date,B.meta.time,z).ms+scrub.val*6e4,m=B.meta;
+    D=ENG.compute(ENG.localDate(ms,z),ENG.localTime(ms,z),m.lat,m.lon,z.kind==="fixed"?null:m.tz,m.ayanamsa,m.node,z.kind==="fixed"?String(z.off/36e5):null,m.name);avCache=null;
+    renderCharts();const g=$("#glancewrap");if(g)g.innerHTML=glanceHTML();const b=$("#bandwrap");if(b)b.innerHTML=`${dashBand()}${karBand()}`}
+  scrubRefresh(false)}
+$("#wrap").addEventListener("input",e=>{if(e.target.id!=="scr")return;scrub.val=+e.target.value;cancelAnimationFrame(scrubRAF);scrubRAF=requestAnimationFrame(()=>{applyScrub();const r=$("#screset"),a=$("#scapply");if(!!scrub.val!==!!r||(scrub.mode==="birth"&&!!scrub.val!==!!a))scrubRefresh(true)})});
+$("#wrap").addEventListener("click",async e=>{const m=e.target.closest("[data-sm]");
+  if(m){resetScrub();scrub.mode=m.dataset.sm;scrubRefresh(true);return}
+  if(e.target.closest("#screset")){resetScrub();scrubRefresh(true);return}
+  if(e.target.closest("#scplay")){if(scrub.playing){clearInterval(scrub.playing);scrub.playing=null}else scrub.playing=setInterval(()=>{scrub.val=Math.min(3650,scrub.val+7);const r=$("#scr");if(r)r.value=scrub.val;applyScrub();if(scrub.val>=3650){clearInterval(scrub.playing);scrub.playing=null;scrubRefresh(true)}},90);scrubRefresh(true);return}
+  if(e.target.closest("#scapply")){const t=D.meta.time,d=D.meta.date;const rec=lib.find(x=>x.id===libId);form={...form,date:d,time:t};scrub.base=null;scrub.val=0;
+    if(rec){Object.assign(rec,{date:d,time:t,updated:Date.now()});await saveLib()}toast(`Birth time set to ${t.slice(0,5)}${rec?" and saved":""}`);show(form)}});
+function resetScrub(){if(scrub.playing){clearInterval(scrub.playing);scrub.playing=null}if(scrub.mode==="birth"&&scrub.base){D=scrub.base;avCache=null;scrub.base=null;renderView()}
+  else if(scrub.mode==="tr"&&scrub.val){scrub.val=0;transit=null;loadTransit().then(()=>{renderCharts();refreshTransit()})}scrub.val=0}
+
+/* =====================================================================
+   Settings: report branding & language, home place, WhatsApp, privacy
+   ===================================================================== */
+const BRAND_DEFAULT={name:"Tejveer Singh Kharoud",title:"",phone:"+91 98888 89153",web:"www.advocatetejveer.com",lang:"en"};
+const brand=()=>{try{return{...BRAND_DEFAULT,...JSON.parse(ls.get("brand","null")||"null")}}catch{return BRAND_DEFAULT}};
+const LANGS={en:"English",hi:"हिंदी",pa:"ਪੰਜਾਬੀ"};
+function openSettings(focus){const b=brand(),h=home(),lk=lockCfg();
+  $("#setbox").innerHTML=`<h2>Settings<button class="ib" data-close>✕</button></h2>
+  <div class="sets"><h3 class="sc">Reports & sharing</h3>
+  <label>Prepared by</label><input id="s_name" value="${esc(b.name)}" placeholder="Your name">
+  <div class="row"><div><label>Title <span class="mut" style="font-weight:400">· optional</span></label><input id="s_title" value="${esc(b.title)}" placeholder="e.g. Jyotish consultant"></div><div><label>Phone</label><input id="s_phone" value="${esc(b.phone)}"></div></div>
+  <label>Website</label><input id="s_web" value="${esc(b.web)}">
+  <label>Report language</label><div class="seg" id="s_lang">${Object.entries(LANGS).map(([k,v])=>`<button data-lang="${k}" class="${b.lang===k?"on":""}">${v}</button>`).join("")}</div>
+  <label>WhatsApp number</label><input id="s_wa" value="${esc(fmtNum(waNum()))}">
+  <h3 class="sc">Home place <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:400">· for Panchang, Muhurta, Prashna and KP</span></h3>
+  <div class="row"><input id="s_hq" value="${esc(h.label)}" placeholder="City, country"><button class="btn" id="s_hfind" style="flex:0 0 auto;height:38px">Find</button></div><div class="hits" id="s_hits"></div>
+  <h3 class="sc">Privacy</h3>
+  <div class="setrow"><span><b>App lock</b><br><span class="mut small2">${lk.on?"On · asks for your passcode"+(lk.cred?" or "+bioName():"")+" when you open the app":"Off"}</span></span><button class="btn ${lk.on?"":"primary"}" id="s_lock">${lk.on?"Turn off":"Turn on"}</button></div>
+  ${lk.on&&!lk.cred&&window.PublicKeyCredential?`<div class="setrow"><span><b>${bioName()}</b><br><span class="mut small2">Unlock without typing the passcode</span></span><button class="btn" id="s_bio">Set up</button></div>`:""}
+  <div class="setrow"><span><b>Password-protect backups</b><br><span class="mut small2">Backups are encrypted (AES-256) with a password you choose each time</span></span><label class="switch"><input type="checkbox" id="s_enc" ${ls.get("encbk","0")==="1"?"checked":""}><i></i></label></div>
+  <h3 class="sc">Appearance</h3><div class="seg" id="s_theme">${Object.entries(THEMES).map(([k,v])=>`<button data-th="${k}" class="${theme===k?"on":""}">${v}</button>`).join("")}</div>
+  </div><div class="acts2"><button class="btn primary" data-close>Done</button></div>`;
+  openModal("#setm");if(focus==="home")setTimeout(()=>$("#s_hq").select(),60)}
+const bioName=()=>/Mac/.test(navigator.platform)&&!/iPhone|iPad/.test(navigator.userAgent)?"Touch ID":"Face ID";
+$("#setbox").addEventListener("input",e=>{const b=brand(),k={s_name:"name",s_title:"title",s_phone:"phone",s_web:"web"}[e.target.id];if(k){b[k]=e.target.value;ls.set("brand",JSON.stringify(b));pdfC={k:"",b:null,p:null}}
+  if(e.target.id==="s_wa"&&e.target.value.replace(/\D/g,"").length>=8)ls.set("wa",e.target.value.replace(/\D/g,""))});
+$("#setbox").addEventListener("change",e=>{if(e.target.id==="s_enc")ls.set("encbk",e.target.checked?"1":"0")});
+$("#setbox").addEventListener("click",async e=>{const l=e.target.closest("[data-lang]");if(l){const b=brand();b.lang=l.dataset.lang;ls.set("brand",JSON.stringify(b));pdfC={k:"",b:null,p:null};$$("#s_lang button").forEach(x=>x.classList.toggle("on",x===l));return}
+  const t=e.target.closest("[data-th]");if(t){setTheme(t.dataset.th);$$("#s_theme button").forEach(x=>x.classList.toggle("on",x===t));return}
+  if(e.target.id==="s_hfind"){const q=$("#s_hq").value.trim();if(!q)return;const hits=$("#s_hits");hits.style.display="block";hits.innerHTML="<div class='mut'>Searching…</div>";
+    try{const j=[...savedPlaces(q),...(await geocode(q))];hits.innerHTML=j.length?"":"<div class='mut'>No results</div>";j.slice(0,8).forEach(x=>{const d=document.createElement("div");d.textContent=x.label;d.onclick=()=>{ls.set("home",JSON.stringify({label:x.label,lat:+x.lat,lon:+x.lon,tz:x.tz}));$("#s_hq").value=x.label;hits.style.display="none";toast("Home place set to "+x.label);if(["panchang"].includes(view))renderView()};hits.appendChild(d)})}
+    catch{hits.innerHTML="<div class='mut'>Place search needs internet.</div>"}return}
+  if(e.target.id==="s_lock"){const c=lockCfg();if(c.on){if(!await unlockPrompt("Turn off app lock"))return;ls.set("lock","{}");toast("App lock is off")}else{await setupLock()}openSettings();return}
+  if(e.target.id==="s_bio"){await setupBio();openSettings()}});
+
+/* =====================================================================
+   Privacy: app lock (passcode + Face ID / Touch ID) and encrypted backups
+   ===================================================================== */
+const lockCfg=()=>{try{return JSON.parse(ls.get("lock","{}")||"{}")}catch{return{}}};
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function pbkdf(pass,salt,iter=210000){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveBits","deriveKey"]);return{k,bits:await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},k,256)}}
+async function setupLock(){const a=await ask({title:"Choose a passcode",msg:"At least 4 digits. You'll need it to open the app.",placeholder:"Passcode",ok:"Next",type:"password"});if(!a)return;
+  if(!/^\d{4,12}$/.test(a)){toast("Use 4 to 12 digits");return}const b=await ask({title:"Enter it again",placeholder:"Passcode",ok:"Turn on",type:"password"});if(b!==a){if(b!==null)toast("The passcodes didn't match");return}
+  const salt=crypto.getRandomValues(new Uint8Array(16)),{bits}=await pbkdf(a,salt);ls.set("lock",JSON.stringify({on:1,salt:b64(salt),hash:b64(bits)}));toast("App lock is on");
+  if(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.().catch(()=>false))await setupBio()}
+async function setupBio(){try{const c=lockCfg(),cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Jo Likhya Kartar"},
+    user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"owner",displayName:"Jo Likhya Kartar"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},timeout:60000}});
+  c.cred=b64(cred.rawId);ls.set("lock",JSON.stringify(c));toast(bioName()+" is set up")}catch(e){if(e.name!=="NotAllowedError")toast(bioName()+" isn't available here")}}
+async function bioUnlock(){const c=lockCfg();if(!c.cred)return false;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:unb64(c.cred)}],userVerification:"required",timeout:60000}});return true}catch{return false}}
+async function checkPass(p){const c=lockCfg();if(!c.salt)return true;const{bits}=await pbkdf(p,unb64(c.salt));return b64(bits)===c.hash}
+async function unlockPrompt(title){if(await bioUnlock())return true;const p=await ask({title,placeholder:"Passcode",ok:"Unlock",type:"password"});if(p===null)return false;if(await checkPass(p))return true;toast("Wrong passcode");return false}
+let locked=false,hiddenAt=0;
+function showLock(){const c=lockCfg();if(!c.on||locked)return;locked=true;const L=$("#lock");L.classList.add("on");$("#lockin").value="";$("#lockerr").textContent="";
+  $("#lockbio").classList.toggle("hidden",!c.cred);if(c.cred)setTimeout(tryBio,350);else setTimeout(()=>$("#lockin").focus(),100)}
+async function tryBio(){if(await bioUnlock())unlockNow()}
+function unlockNow(){locked=false;$("#lock").classList.remove("on")}
+$("#lockform").onsubmit=async e=>{e.preventDefault();if(await checkPass($("#lockin").value))unlockNow();else{$("#lockerr").textContent="That passcode didn't match.";$("#lockin").value="";$("#lockbox").classList.remove("shake");void $("#lockbox").offsetWidth;$("#lockbox").classList.add("shake")}};
+$("#lockbio").onclick=tryBio;
+document.addEventListener("visibilitychange",()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>60000)showLock()});
+async function encryptBackup(json,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),{k}=await pbkdf(pass,salt);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:210000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt"]);
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(json));return JSON.stringify({jlk:"encrypted",v:1,salt:b64(salt),iv:b64(iv),data:b64(ct)})}
+async function decryptBackup(obj,pass){const salt=unb64(obj.salt),iv=unb64(obj.iv),{k}=await pbkdf(pass,salt);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:210000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["decrypt"]);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},key,unb64(obj.data)))}
+
+/* =====================================================================
+   WhatsApp chart card (PNG)
+   ===================================================================== */
+const ABH={hi:{Sun:"सू",Moon:"चं",Mars:"मं",Mercury:"बु",Jupiter:"गु",Venus:"शु",Saturn:"श",Rahu:"रा",Ketu:"के",As:"ल"},pa:{Sun:"ਸੂ",Moon:"ਚੰ",Mars:"ਮੰ",Mercury:"ਬੁ",Jupiter:"ਗੁ",Venus:"ਸ਼ੁ",Saturn:"ਸ਼",Rahu:"ਰਾ",Ketu:"ਕੇ",As:"ਲ"}};
+function drawChartCanvas(ctx,X,code,x,y,size,detail,lang,col){const c=X.charts[code],lag=c.lagna,ab=p=>ABH[lang]?.[p]||(p==="As"?"As":AB[p]);
+  ctx.save();ctx.strokeStyle=col.line;ctx.lineWidth=Math.max(1,size/300);ctx.strokeRect(x,y,size,size);
+  const toks=Array.from({length:12},()=>[]);toks[lag].push({s:ab("As")+(detail?` ${Math.floor(X.asc.deg)}°`:""),c:col.ink});
+  PL.forEach(p=>{const r=X.planets.find(q=>q.name===p);toks[c.planets[p]].push({s:ab(p)+(detail&&r.retro&&!["Rahu","Ketu"].includes(p)?"ᴿ":"")+(detail?` ${Math.floor(r.deg)}°`:""),c:X.nature[p]==="benefic"?col.ben:col.mal})});
+  const fs=size*(detail?.037:.045),lh=fs*1.25;ctx.textAlign="center";ctx.textBaseline="middle";
+  const block=(tk,cx,cy,per)=>{const lines=[];for(let i=0;i<tk.length;i+=per)lines.push(tk.slice(i,i+per));lines.forEach((ln,i)=>{ctx.font=`600 ${fs}px -apple-system,"Segoe UI",sans-serif`;
+    const ws=ln.map(t=>ctx.measureText(t.s).width),gap=fs*.5,tot=ws.reduce((a,b)=>a+b,0)+gap*(ln.length-1);let px=cx-tot/2;const py=cy-(lines.length-1)*lh/2+i*lh;
+    ln.forEach((t,j)=>{ctx.fillStyle=t.c;ctx.textAlign="left";ctx.fillText(t.s,px,py);px+=ws[j]+gap})})};
+  if(style==="south"){const cell=size/4;for(let s=0;s<12;s++){const[gx,gy]=SOUTH[s];ctx.strokeRect(x+gx*cell,y+gy*cell,cell,cell)}
+    for(let s=0;s<12;s++){const[gx,gy]=SOUTH[s];block(toks[s],x+gx*cell+cell/2,y+gy*cell+cell/2,detail?2:3)}}
+  else{ctx.beginPath();[[[0,0],[1,1]],[[1,0],[0,1]],[[.5,0],[1,.5]],[[1,.5],[.5,1]],[[.5,1],[0,.5]],[[0,.5],[.5,0]]].forEach(([a,b])=>{ctx.moveTo(x+a[0]*size,y+a[1]*size);ctx.lineTo(x+b[0]*size,y+b[1]*size)});ctx.stroke();
+    for(let s=0;s<12;s++){const h=NH[(s-lag+12)%12];ctx.fillStyle=col.mut;ctx.font=`500 ${fs*.6}px -apple-system,sans-serif`;ctx.textAlign="center";ctx.fillText(String(s+1),x+h.a[0]*size,y+h.a[1]*size);
+      block(toks[s],x+h.c[0]*size,y+h.c[1]*size-(h.d?size*.015:0),detail?(h.d?2:1):(h.d?3:2))}}
+  ctx.restore()}
+async function shareCard(){menu(false);if(!D)return;const b=brand(),lang=b.lang,W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
+  const col={bg:"#F7F6F2",ink:"#1D1C1A",mut:"#8A857C",line:"rgba(29,28,26,.26)",ben:"#3E7A55",mal:"#B0482F",acc:"#2F5D8A"},serif='"New York","Iowan Old Style",Georgia,serif',sans='-apple-system,"Segoe UI",sans-serif';
+  let I=null;if(lang!=="en")try{I=await import("./i18n.js")}catch{}const t=x=>I?I.T(x,lang):x,up=x=>I?t(x):x.toUpperCase();
+  ctx.fillStyle=col.bg;ctx.fillRect(0,0,W,H);const M=D.meta,md=nowIn(D.vimshottari.mahadashas),ad=md&&nowIn(md.sub),moon=D.planets[1];
+  ctx.fillStyle=col.mut;ctx.font=`600 22px ${sans}`;ctx.textAlign="left";ctx.textBaseline="alphabetic";ctx.fillText(up("Janam Kundali"),64,92);
+  ctx.fillStyle=col.ink;ctx.font=`600 62px ${serif}`;ctx.fillText(M.name||"Untitled chart",64,164,W-128);
+  ctx.fillStyle=col.mut;ctx.font=`400 27px ${sans}`;ctx.fillText(`${new Date(M.local.slice(0,19)).toLocaleString({hi:"hi-IN",pa:"pa-IN"}[lang]||"en-GB",{dateStyle:"long",timeStyle:"short"})} · ${form.q||""}`,64,210,W-128);
+  drawChartCanvas(ctx,D,"D1",64,262,620,true,lang,col);
+  ctx.fillStyle=col.ink;ctx.font=`600 24px ${serif}`;ctx.fillText("D9 · "+t("Navamsa"),724,286);drawChartCanvas(ctx,D,"D9",724,302,292,false,lang,col);
+  ctx.fillText("D10 · "+t("Dasamsa"),724,626);drawChartCanvas(ctx,D,"D10",724,642,292,false,lang,col);
+  const facts=[[up("Lagna"),`${t(D.asc.sign_name)} ${Math.floor(D.asc.deg)}°`],[up("Moon"),`${t(moon.sign_name)} · ${t(moon.nakshatra)} ${moon.pada}`],[up(I?"Mahadasha":"Dasha"),md?`${t(md.lord)}${ad?" › "+t(ad.lord):""}`:"–"],[up("Atmakaraka"),t(D.karakas[0].planet)]];
+  ctx.strokeStyle=col.line;ctx.beginPath();ctx.moveTo(64,962);ctx.lineTo(W-64,962);ctx.moveTo(64,1082);ctx.lineTo(W-64,1082);ctx.stroke();
+  facts.forEach(([k,v],i)=>{const fx=64+i*((W-128)/4);ctx.fillStyle=col.mut;ctx.font=`600 18px ${sans}`;ctx.fillText(k,fx,1004);ctx.fillStyle=col.ink;ctx.font=`600 26px ${sans}`;ctx.fillText(v,fx,1046,(W-128)/4-16)});
+  const ys=findYogas().filter(y=>y.cat!=="Doshas").slice(0,3).map(y=>t(y.name)).join(" · ");if(ys){ctx.fillStyle=col.mut;ctx.font=`600 18px ${sans}`;ctx.fillText(up("Yogas"),64,1132);ctx.fillStyle=col.ink;ctx.font=`500 26px ${sans}`;ctx.fillText(ys,64,1172,W-128)}
+  ctx.fillStyle=col.acc;ctx.fillRect(64,1236,48,4);ctx.fillStyle=col.ink;ctx.font=`600 26px ${serif}`;ctx.fillText(b.name||"Jo Likhya Kartar",64,1282,W-128);
+  ctx.fillStyle=col.mut;ctx.font=`400 22px ${sans}`;ctx.fillText([b.title,b.phone,b.web].filter(Boolean).join("  ·  "),64,1316,W-128);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png")),name=((form.name||"").replace(/[^\p{L}\p{N} ._-]/gu,"").trim()||"Kundali")+" - Chart.png";
+  const r=await shareOrDownload(blob,name,(form.name||"Kundali")+" chart",true);if(r==="downloaded")toast("Chart image saved");else if(r==="retry")toast("Image ready. Tap again to share it.")}
+
+/* =====================================================================
+   Prashna: a chart for this moment
+   ===================================================================== */
+async function newPrashna(){const q=await ask({title:"Prashna",msg:"A chart for this moment at "+home().label+". What is the question?",placeholder:"The question asked",ok:"Cast chart"});if(q===null)return;
+  const h=home(),now=new Date(),parts=new Intl.DateTimeFormat("en-CA",{timeZone:h.tz,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(now),P=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+  const f={name:"Prashna · "+now.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}),prof:"",date:`${P.year}-${P.month}-${P.day}`,time:`${P.hour}:${P.minute}:${P.second}`,q:h.label,lat:String(h.lat),lon:String(h.lon),tz:h.tz,off:"",ayan:"lahiri",node:"mean"};
+  try{await show(f)}catch(e){toast(e.message);return}const t=Date.now();libId=uid();lib.unshift({id:libId,fav:false,created:t,updated:t,...f,tags:["Prashna"],lagna:D.asc.sign,moon:D.planets[1].sign,nak:D.planets[1].nakshatra,notes:q.trim()?[{id:uid(),t,text:"Question: "+q.trim()}]:[]});
+  await saveLib();ls.set("last",libId);setView("overview");toast("Prashna chart saved")}
+
+/* =====================================================================
+   Find by chart: search the library by astrological conditions
+   ===================================================================== */
+const FIND_KINDS={place:"Planet placement",lagna:"Lagna",moon:"Moon sign",nak:"Moon nakshatra",md:"Mahadasha lord",ad:"Antardasha lord",yoga:"Yoga or dosha",sade:"In Sade Sati now"};
+let findRows=[{k:"place",p:"Mars",how:"house",v:"7"}];
+function findRowHTML(r,i){const sel=(id,opts,val)=>`<select data-fi="${i}" data-f="${id}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(val)?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+  const P=PL.map(p=>[p,p]),SG=SIGNS.map((s,i)=>[i,s]);let rest="";
+  if(r.k==="place"){rest=sel("p",P,r.p)+sel("how",[["house","in house"],["sign","in sign"],["nak","in nakshatra"],["dig","is"]],r.how);
+    rest+=r.how==="house"?sel("v",[...Array(12)].map((_,i)=>[i+1,String(i+1)]),r.v):r.how==="sign"?sel("v",SG,r.v):r.how==="nak"?sel("v",NAKN.map(n=>[n,n]),r.v):sel("v",[["Exalted","exalted"],["Debilitated","debilitated"],["Own sign","in own sign"],["retro","retrograde"],["combust","combust"],["vargottama","vargottama"]],r.v)}
+  else if(r.k==="lagna"||r.k==="moon")rest=sel("v",SG,r.v);else if(r.k==="nak")rest=sel("v",NAKN.map(n=>[n,n]),r.v);
+  else if(r.k==="md"||r.k==="ad")rest=sel("v",P,r.v);else if(r.k==="yoga")rest=`<input data-fi="${i}" data-f="v" value="${esc(r.v||"")}" placeholder="e.g. Gajakesari, Manglik">`;
+  return`<div class="frw">${sel("k",Object.entries(FIND_KINDS),r.k)}${rest}<button class="ib" data-frm="${i}" title="Remove">✕</button></div>`}
+function openFind(){$("#findbox").innerHTML=`<h2>Find by chart<button class="ib" data-close>✕</button></h2><p>Search your library by placements, dashas and yogas. All conditions must match.</p>
+  <div id="frows">${findRows.map(findRowHTML).join("")}</div><button class="link" id="fadd">＋ Add condition</button>
+  <div class="acts2" style="justify-content:space-between"><span class="mut small2" id="fcount"></span><button class="btn primary" id="fgo">Search ${lib.length} charts</button></div><div id="fres"></div>`;openModal("#findm")}
+$("#findbox").addEventListener("change",e=>{const i=e.target.dataset.fi;if(i==null)return;const f=e.target.dataset.f,r=findRows[+i];r[f]=e.target.value;
+  if(f==="k"){Object.assign(r,{p:"Mars",how:"house",v:r.k==="place"?"7":r.k==="nak"?NAKN[0]:["md","ad"].includes(r.k)?"Saturn":r.k==="yoga"?"":"0"})}
+  if(f==="how")r.v=r.how==="house"?"7":r.how==="sign"?"0":r.how==="nak"?NAKN[0]:"Exalted";$("#frows").innerHTML=findRows.map(findRowHTML).join("")});
+$("#findbox").addEventListener("input",e=>{const i=e.target.dataset.fi;if(i!=null&&e.target.tagName==="INPUT")findRows[+i].v=e.target.value});
+$("#findbox").addEventListener("click",async e=>{if(e.target.id==="fadd"){findRows.push({k:"md",v:"Saturn"});$("#frows").innerHTML=findRows.map(findRowHTML).join("");return}
+  const rm=e.target.closest("[data-frm]");if(rm){findRows.splice(+rm.dataset.frm,1);$("#frows").innerHTML=findRows.map(findRowHTML).join("");return}
+  const o=e.target.closest("[data-fopen]");if(o){closeAll();openItem(lib.find(x=>x.id===o.dataset.fopen));return}
+  if(e.target.id==="fgo")runFind()});
+async function runFind(){const box=$("#fres");box.innerHTML="<div class='mut' style='padding:14px 0'>Searching…</div>";const hits=[];let n=0;
+  for(const x of lib){n++;if(n%8===0)$("#fcount").textContent=`${n} of ${lib.length}`;let C;try{C=await chartOf(x)}catch{continue}
+    const R=Object.fromEntries(C.planets.map(r=>[r.name,r])),md=C.vimshottari.mahadashas.find(m=>m.current),ad=md&&md.sub.find(a=>a.current);
+    const ok=findRows.every(r=>{if(r.k==="place"){const p=R[r.p];if(r.how==="house")return p.house===+r.v;if(r.how==="sign")return p.sign===+r.v;if(r.how==="nak")return p.nakshatra===r.v;
+        if(r.v==="retro")return p.retro&&!["Rahu","Ketu"].includes(r.p);if(r.v==="combust")return p.combust;if(r.v==="vargottama")return p.vargottama;return p.dignity===r.v||(r.v==="Own sign"&&p.dignity==="Moolatrikona")}
+      if(r.k==="lagna")return C.asc.sign===+r.v;if(r.k==="moon")return R.Moon.sign===+r.v;if(r.k==="nak")return R.Moon.nakshatra===r.v;
+      if(r.k==="md")return md?.lord===r.v;if(r.k==="ad")return ad?.lord===r.v;
+      if(r.k==="yoga"){const was=D;D=C;const y=findYogas().map(x=>x.name.toLowerCase());D=was;avCache=null;return r.v.trim()&&y.some(n=>n.includes(r.v.trim().toLowerCase()))}
+      if(r.k==="sade"){if(!ENG)return false;const s=Math.floor(ENG.bodies(ENG.msToJd(Date.now()),C.meta.ayanamsa,C.meta.node).Saturn.lon/30);return[11,0,1].includes((s-R.Moon.sign+12)%12)}return true});
+    if(ok)hits.push(x)}
+  $("#fcount").textContent=`${hits.length} match${hits.length===1?"":"es"}`;
+  box.innerHTML=hits.length?hits.map(x=>`<div class="lrow" data-fopen="${x.id}"><div class="lt"><b>${esc(x.name||"Untitled")}</b></div><div class="lm">${fdate(x.date)} · ${esc(x.q||"")}${x.prof?" · "+esc(x.prof):""}</div></div>`).join(""):"<div class='mut' style='padding:14px 0'>No charts match.</div>"}
+
 /* ---------- chrome ---------- */
 function openModal(id,closeOthers=true){if(closeOthers)$$(".modal").forEach(x=>{if("#"+x.id!==id&&x.id!=="askm")x.classList.remove("on")});$(id).classList.add("on")}
 function closeAll(){if($("#chartm").classList.contains("on")&&sel)clearSel();$$(".modal,.drawer").forEach(x=>{if(x.id!=="askm")x.classList.remove("on")});$("#scrim").classList.remove("on");$("#libbtn").classList.remove("on")}
@@ -1198,10 +1718,12 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){if($("#askm").classList.contains("on"))return;if(sel){clearSel();return}menu(false);closeAll();return}
   if(e.target.matches("input,select,textarea")||e.metaKey||e.ctrlKey||e.altKey||$$(".modal.on").length)return;const k=e.key.toLowerCase();
   if(e.key==="/"){e.preventDefault();openLib();setTimeout(()=>$("#lq")?.focus(),50)}else if(k==="n")openForm();
+  if("12345678".includes(k)&&k!==""&&(D||ROOMS[RAIL_KEYS[+k-1]].free)){setView(RAIL_KEYS[+k-1]);return}
   if(!D)return;
   if(k==="p"){e.preventDefault();downloadPdf()}else if(k==="e")menu();else if(k==="t")toggleTr();else if(k==="d")openDeg();
-  else if("12345678".includes(k))setView(Object.keys(RAIL)[+k-1])});
-$$(".ri[data-v]").forEach(b=>b.onclick=()=>{closeAll();if(!D){openForm();return}setView(b.dataset.v)});
+});
+$$(".ri[data-v]").forEach(b=>b.onclick=()=>{closeAll();if(!D&&!ROOMS[b.dataset.v].free){openForm();return}setView(b.dataset.v)});
+$("#setbtn").onclick=()=>openSettings();
 $("#libbtn").onclick=()=>{$("#libdr").classList.contains("on")?closeAll():openLib()};
 $("#newbtn").onclick=$("#mnew").onclick=()=>openForm();$("#who").onclick=()=>openForm(true);
 $("#cmdbtn").onclick=$("#mcmd").onclick=openCmd;
@@ -1210,10 +1732,10 @@ function openDeg(){if(!D)return;renderDegrees();$("#dgdr").classList.add("on");$
 async function toggleTr(){showTr=!showTr;if(showTr&&!transit)await loadTransit();$("#trbtn").classList.toggle("on",showTr);if(D&&view==="overview")renderView()}
 $("#dgbtn").onclick=openDeg;$("#trbtn").onclick=toggleTr;
 $("#mmore").onclick=e=>{e.stopPropagation();menu(false);const m=$("#mmenu");
-  m.innerHTML=(D?`<button data-m="v:vargas"><span>Divisional charts</span></button><button data-m="v:grahas"><span>Grahas & houses</span></button><button data-m="v:ashtaka"><span>Ashtakavarga</span></button><button data-m="v:naks"><span>Nakshatras</span></button><hr><button data-m="style"><span>${style==="north"?"South Indian style":"North Indian style"}</span></button><button data-m="tr"><span>${showTr?"Hide transits":"Today's transits"}</span></button><button data-m="deg"><span>Degrees</span></button><button data-m="edit"><span>Edit birth details</span></button><hr>`:"")+
-  `<button data-m="theme"><span>Appearance</span><small>${THEMES[theme]}</small></button><button data-m="phone"><span>${OFFLINE?"Backup & sync":"Use on iPhone"}</span></button>`;m.classList.toggle("on")};
+  m.innerHTML=`${D?`<button data-m="v:charts"><span>Charts</span><small>Vargas · Chalit · Grahas</small></button><button data-m="v:milan"><span>Kundali Milan</span></button>`:""}<button data-m="v:family"><span>Family</span></button><button data-m="v:panchang"><span>Panchang & Muhurta</span></button><button data-m="prashna"><span>Prashna · chart for now</span></button><hr>`+(D?`<button data-m="style"><span>${style==="north"?"South Indian style":"North Indian style"}</span></button><button data-m="tr"><span>${showTr?"Hide transits":"Today's transits"}</span></button><button data-m="deg"><span>Degrees</span></button><button data-m="edit"><span>Edit birth details</span></button><hr>`:"")+
+  `<button data-m="settings"><span>Settings</span></button><button data-m="theme"><span>Appearance</span><small>${THEMES[theme]}</small></button><button data-m="phone"><span>${OFFLINE?"Backup & sync":"Use on iPhone"}</span></button>`;m.classList.toggle("on")};
 $("#mmenu").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;$("#mmenu").classList.remove("on");const a=b.dataset.m;
-  if(a.startsWith("v:"))setView(a.slice(2));else if(a==="style")setStyle(style==="north"?"south":"north");else if(a==="tr")toggleTr();else if(a==="deg")openDeg();else if(a==="edit")openForm(true);else if(a==="theme")$("#themebtn").click();else if(a==="phone")openPhone()};
+  if(a.startsWith("v:"))setView(a.slice(2));else if(a==="style")setStyle(style==="north"?"south":"north");else if(a==="tr")toggleTr();else if(a==="deg")openDeg();else if(a==="edit")openForm(true);else if(a==="theme")$("#themebtn").click();else if(a==="phone")openPhone();else if(a==="settings")openSettings();else if(a==="prashna")newPrashna()};
 function setTheme(t){theme=t;document.documentElement.dataset.theme=t;ls.set("theme",t);
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();$("#themebtn").title="Appearance · "+THEMES[t]}
 function setStyle(s){style=s;ls.set("style",s);$$("#styleseg button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));if(D){renderView();if($("#chartm").classList.contains("on"))renderCharts()}}
@@ -1222,9 +1744,13 @@ function emptyState(){$("#who").classList.add("hidden");$("#expwrap").classList.
   const rec=[...lib].sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,4);
   $("#wrap").innerHTML=`<div class="empty"><svg class="mk i" viewBox="0 0 32 32" style="stroke-width:1.1"><rect x="3" y="3" width="26" height="26" rx="3"/><path d="M16 3L29 16L16 29L3 16Z"/><path d="M3 3L29 29M29 3L3 29" opacity=".45"/></svg><h1>Jo Likhya Kartar</h1><p>Precise Vedic charts, calmly presented.</p><div class="row" style="flex:0"><button class="btn primary" onclick="openForm()" style="height:38px;padding:0 20px">New chart</button>${lib.length?`<button class="btn" onclick="openLib()" style="height:38px;padding:0 20px">Open library</button>`:OFFLINE?`<button class="btn" onclick="$('#impf').click()" style="height:38px;padding:0 20px">Restore a backup</button>`:""}</div>
   ${rec.length?`<div class="recent"><div class="sc" style="margin-bottom:6px">Recent</div>${rec.map(x=>`<div class="lrow" data-open="${x.id}"><div class="lt"><b>${esc(x.name||"Untitled")}</b></div><div class="lm">${fdate(x.date)} · ${esc(x.q||"")}</div></div>`).join("")}</div>`:""}
-  <p class="mut dk" style="margin-top:30px;font-size:12px">Press <kbd>⌘K</kbd> to search, <kbd>N</kbd> for a new chart</p></div>`;
+  <p style="margin-top:22px"><button class="link" onclick="newPrashna()">Prashna · chart for this moment</button> <span class="mut">·</span> <button class="link" onclick="setView('panchang')">Today's Panchang</button></p>
+  <p class="mut dk" style="margin-top:22px;font-size:12px">Press <kbd>⌘K</kbd> to search, <kbd>N</kbd> for a new chart</p></div>`;
   $$("[data-open]").forEach(r=>r.onclick=()=>openItem(lib.find(x=>x.id===r.dataset.open)))}
 (async function init(){
+  if(lockCfg().on)showLock();
+  if(LEGACY[view]){subs[LEGACY[view]]=view;view=LEGACY[view]}if(!ROOMS[view])view="overview";
+  if(!OFFLINE)engineFull.then(()=>import("./report.js")).then(m=>{REP=m}).catch(()=>{});
   setTheme(theme);$$("#styleseg button").forEach(b=>b.classList.toggle("on",b.dataset.s===style));$$(".ri[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
   await loadLib();backfill();
   const last=ls.get("last","");let item=lib.find(x=>x.id===last)||[...lib].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];

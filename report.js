@@ -1,5 +1,7 @@
 // Jo Likhya Kartar — kundali PDF report, built on the device.
-// A port of report.py: a tiny PDF writer (Helvetica core fonts, vector charts) and the same 5-page layout.
+// A port of report.py: a tiny PDF writer (Helvetica core fonts, vector charts) and the same layout.
+// Hindi and Punjabi: text is shaped with HarfBuzz and set in embedded Noto Sans Devanagari / Gurmukhi.
+import { T as TR, ABBR as IAB, signName, dur } from "./i18n.js";
 const W_REG = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 761, 556, 556, 222, 556, 333, 1000, 556, 556, 333, 1000, 667, 333, 1000, 556, 611, 556, 556, 222, 222, 333, 333, 350, 556, 1000, 333, 1000, 500, 333, 944, 556, 500, 667, 278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 556, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611, 667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278, 556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500];
 const W_BOLD = [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584, 761, 556, 611, 278, 556, 500, 1000, 556, 556, 333, 1000, 667, 333, 1000, 611, 611, 611, 611, 278, 278, 500, 500, 350, 556, 1000, 333, 1000, 556, 333, 944, 611, 500, 667, 278, 333, 556, 556, 556, 556, 280, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 611, 556, 278, 333, 333, 365, 556, 834, 834, 834, 611, 722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 556, 556, 556, 556, 556, 278, 278, 278, 278, 611, 611, 611, 611, 611, 611, 611, 584, 611, 611, 611, 611, 611, 556, 611, 556];
 
@@ -41,8 +43,55 @@ function fit(s, size, maxw, bold = false) {
 }
 const f2 = n => n.toFixed(2), f3 = n => n.toFixed(3);
 
+// ---- Indic text (loaded on demand by ready(lang))
+const CUR = { lang: "en" };
+let IND = null;
+const IRE = /[\u0900-\u0A7F]/, IRUN = /([\u0900-\u0A7F\u200C\u200D]+(?:[ \u00A0]+[\u0900-\u0A7F\u200C\u200D]+)*)/;
+const FONT_FILES = { hi: ["NotoSansDevanagari-Regular.ttf", "NotoSansDevanagari-Bold.ttf", "NotoSansDevanagari"], pa: ["NotoSansGurmukhi-Regular.ttf", "NotoSansGurmukhi-Bold.ttf", "NotoSansGurmukhi"] };
+export async function ready(lang, { base = new URL("./", import.meta.url).href, load } = {}) {
+  if (!lang || lang === "en" || !FONT_FILES[lang]) return;
+  if (IND && IND.lang === lang) return;
+  const hb = await import("./hb.js");
+  const get = load || (async f => { const r = await fetch(base + "fonts/" + f); if (!r.ok) throw new Error("font " + f); return new Uint8Array(await r.arrayBuffer()); });
+  const mk = async (f, weight) => {
+    const bytes = await get(f), face = new hb.Face(new hb.Blob(bytes)), font = new hb.Font(face);
+    let flate = null;
+    try { if (typeof CompressionStream !== "undefined") flate = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer()); } catch { flate = null; }
+    return { bytes, flate, font, upem: face.upem, cache: new Map(), name: `${FONT_FILES[lang][2]}-${weight}` };
+  };
+  const [R, B] = await Promise.all([mk(FONT_FILES[lang][0], "Regular"), mk(FONT_FILES[lang][1], "Bold")]);
+  IND = { lang, hb, R, B };
+}
+function shapeRun(t, bold) {
+  const F = bold ? IND.B : IND.R; let r = F.cache.get(t); if (r) return r;
+  const buf = new IND.hb.Buffer(); buf.addText(t); buf.guessSegmentProperties(); IND.hb.shape(F.font, buf);
+  const g = buf.getGlyphInfosAndPositions();
+  r = { F, glyphs: g.map(x => ({ g: x.codepoint, ax: x.xAdvance, dx: x.xOffset, dy: x.yOffset })), adv: g.reduce((a, x) => a + x.xAdvance, 0) / F.upem };
+  F.cache.set(t, r); return r;
+}
+const splitRuns = s => s.split(IRUN).filter(x => x !== "").map(t => ({ t, ind: IRE.test(t) }));
+const hasInd = s => !!IND && IRE.test(s);
+const tr = s => CUR.lang === "en" ? s : TR(s, CUR.lang);
+function measure(s, size, bold = false) {
+  s = String(s ?? ""); if (!hasInd(s)) return textWidth(s, size, bold);
+  return splitRuns(s).reduce((w, r) => w + (r.ind ? shapeRun(r.t, bold).adv * size : textWidth(r.t, size, bold)), 0);
+}
+function fitX(s, size, maxw, bold = false, raw = false) {
+  s = raw ? String(s ?? "") : tr(s); if (!hasInd(s)) return fit(s, size, maxw, bold);
+  if (measure(s, size, bold) <= maxw) return s;
+  let a = Array.from(s); while (a.length && measure(a.join("") + "...", size, bold) > maxw) a.pop();
+  return a.join("").trimEnd() + "...";
+}
+function wrap(s, size, maxw, bold = false) {
+  const words = String(s).split(/\s+/), lines = []; let cur = "";
+  for (const w of words) { const t = cur ? cur + " " + w : w; if (measure(t, size, bold) > maxw && cur) { lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur); return lines;
+}
+const ssx = s => CUR.lang === "en" ? SS[s] : signName(s, CUR.lang);
+const abx = p => CUR.lang === "en" ? AB[p] : IAB[CUR.lang][p];
+
 class PDF {
-  constructor() { this.pages = []; this.ops = null; }
+  constructor() { this.pages = []; this.ops = null; this.used = { R: new Set(), B: new Set() }; }
   newPage() { this.ops = []; this.pages.push(this.ops); }
   Y(y) { return H - y; }
   fill(c) { this.ops.push(`${f3(c[0])} ${f3(c[1])} ${f3(c[2])} rg`); }
@@ -61,19 +110,34 @@ class PDF {
       `${X(x + w)} ${Y(y + h - r + k)} ${X(x + w - r + k)} ${Y(y + h)} ${X(x + w - r)} ${Y(y + h)} c ${X(x + r)} ${Y(y + h)} l ${X(x + r - k)} ${Y(y + h)} ${X(x)} ${Y(y + h - r + k)} ${X(x)} ${Y(y + h - r)} c ` +
       `${X(x)} ${Y(y + r)} l ${X(x)} ${Y(y + r - k)} ${X(x + r - k)} ${Y(y)} ${X(x + r)} ${Y(y)} c f`);
   }
-  text(x, y, s, size = 9, font = "R", color = INK, align = "l") {
+  text(x, y, s, size = 9, font = "R", color = INK, align = "l", raw = false) {
+    s = raw ? String(s ?? "") : tr(s);
+    if (hasInd(s)) return this.itext(x, y, s, size, font, color, align);
     s = clean(s); if (!s) return 0;
     const tw = textWidth(s, size, font === "B");
     if (align === "c") x -= tw / 2; else if (align === "r") x -= tw;
-    const raw = bytes(s).map(b => b === 92 ? "\\\\" : b === 40 ? "\\(" : b === 41 ? "\\)" : String.fromCharCode(b)).join("");
+    const esc = bytes(s).map(b => b === 92 ? "\\\\" : b === 40 ? "\\(" : b === 41 ? "\\)" : String.fromCharCode(b)).join("");
     this.fill(color);
-    this.ops.push(`BT /${{ R: "F1", B: "F2", I: "F3" }[font]} ${f2(size)} Tf ${f2(x)} ${f2(this.Y(y))} Td (${raw}) Tj ET`);
+    this.ops.push(`BT /${{ R: "F1", B: "F2", I: "F3" }[font]} ${f2(size)} Tf ${f2(x)} ${f2(this.Y(y))} Td (${esc}) Tj ET`);
+    return tw;
+  }
+  itext(x, y, s, size, font, color, align) {
+    const bold = font === "B", tw = measure(s, size, bold);
+    if (align === "c") x -= tw / 2; else if (align === "r") x -= tw;
+    for (const r of splitRuns(s)) {
+      if (!r.ind) { x += this.text(x, y, r.t, size, font, color, "l", true); continue; }
+      const sh = shapeRun(r.t, bold), k = size / sh.F.upem, used = this.used[bold ? "B" : "R"];
+      let op = `BT /${bold ? "F5" : "F4"} ${f2(size)} Tf`, gx = x;
+      for (const q of sh.glyphs) { op += ` 1 0 0 1 ${f2(gx + q.dx * k)} ${f2(this.Y(y) + q.dy * k)} Tm <${q.g.toString(16).padStart(4, "0")}> Tj`; gx += q.ax * k; used.add(q.g); }
+      this.fill(color); this.ops.push(op + " ET"); x = gx;
+    }
     return tw;
   }
   runs(x, y, parts, size = 9, align = "l", gap = 0) {
-    const total = parts.reduce((a, [t, f]) => a + textWidth(t, size, f === "B"), 0) + gap * (parts.length - 1);
+    parts = parts.map(([t, f, c, raw]) => [raw ? String(t) : tr(t), f, c]);
+    const total = parts.reduce((a, [t, f]) => a + measure(t, size, f === "B"), 0) + gap * (parts.length - 1);
     if (align === "c") x -= total / 2; else if (align === "r") x -= total;
-    for (const [t, f, c] of parts) x += this.text(x, y, t, size, f, c) + gap;
+    for (const [t, f, c] of parts) x += this.text(x, y, t, size, f, c, "l", true) + gap;
     return total;
   }
   build(title = "") {
@@ -81,11 +145,25 @@ class PDF {
     const cat = add(""), pagesId = add("");
     const fnt = n => add(`<< /Type /Font /Subtype /Type1 /BaseFont /${n} /Encoding /WinAnsiEncoding >>`);
     const f1 = fnt("Helvetica"), fb = fnt("Helvetica-Bold"), fi = fnt("Helvetica-Oblique");
+    let extra = "";
+    if (IND && (this.used.R.size || this.used.B.size)) {
+      const bin = u => { let o = ""; for (let i = 0; i < u.length; i += 8192) o += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return o; };
+      const t0 = (F, used) => {
+        const data = F.flate || F.bytes;
+        const ff = add(`<< /Length ${data.length} /Length1 ${F.bytes.length}${F.flate ? " /Filter /FlateDecode" : ""} >>\nstream\n${bin(data)}\nendstream`);
+        const fd = add(`<< /Type /FontDescriptor /FontName /${F.name} /Flags 32 /FontBBox [-600 -450 1700 1150] /ItalicAngle 0 /Ascent 1069 /Descent -493 /CapHeight 714 /StemV 80 /FontFile2 ${ff} 0 R >>`);
+        const w = [...used].sort((a, b) => a - b).map(g => `${g} [${Math.round(F.font.glyphHAdvance(g) * 1000 / F.upem)}]`).join(" ");
+        const cid = add(`<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${F.name} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${fd} 0 R /DW 1000 /W [${w}] /CIDToGIDMap /Identity >>`);
+        return add(`<< /Type /Font /Subtype /Type0 /BaseFont /${F.name} /Encoding /Identity-H /DescendantFonts [${cid} 0 R] >>`);
+      };
+      if (this.used.R.size) extra += ` /F4 ${t0(IND.R, this.used.R)} 0 R`;
+      if (this.used.B.size) extra += ` /F5 ${t0(IND.B, this.used.B)} 0 R`;
+    }
     const kids = [];
     for (const ops of this.pages) {
       const data = ops.join("\n");
       const cs = add(`<< /Length ${data.length} >>\nstream\n${data}\nendstream`);
-      kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${f2(W)} ${f2(H)}] /Contents ${cs} 0 R /Resources << /Font << /F1 ${f1} 0 R /F2 ${fb} 0 R /F3 ${fi} 0 R >> >> >>`));
+      kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${f2(W)} ${f2(H)}] /Contents ${cs} 0 R /Resources << /Font << /F1 ${f1} 0 R /F2 ${fb} 0 R /F3 ${fi} 0 R${extra} >> >> >>`));
     }
     objs[cat - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
     objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + " 0 R").join(" ")}] /Count ${kids.length} >>`;
@@ -106,23 +184,32 @@ const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct
 const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const pad2 = n => String(n).padStart(2, "0");
-function fdate(s) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return m ? `${m[3]} ${MON[+m[2] - 1]} ${m[1]}` : s; }
+function fdate(s) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return !m ? s : CUR.lang === "en" ? `${m[3]} ${MON[+m[2] - 1]} ${m[1]}` : `${m[3]}-${m[2]}-${m[1]}`; }
+const LOC = {
+  hi: { flags: s => `R वक्री  ·  C अस्त  ·  V वर्गोत्तम  ·  कार्यात्मक स्वभाव ${s} लग्न के भावों के स्वामित्व के नियमों पर आधारित है।`,
+    vimsub: (n, l, b) => `चंद्र नक्षत्र ${n}  ·  जन्म के समय ${l} दशा शेष ${b}`, praty: (a, b) => `${a}-${b} में प्रत्यंतर दशाएँ`,
+    node: l => `पाप समान (छाया ग्रह); राशि स्वामी ${l} का फल देता है`, house: "भाव" },
+  pa: { flags: s => `R ਵੱਕਰੀ  ·  C ਅਸਤ  ·  V ਵਰਗੋਤਮ  ·  ਕਾਰਜੀ ਸੁਭਾਅ ${s} ਲਗਨ ਦੇ ਭਾਵਾਂ ਦੀ ਮਾਲਕੀ ਦੇ ਨਿਯਮਾਂ ਤੇ ਅਧਾਰਿਤ ਹੈ।`,
+    vimsub: (n, l, b) => `ਚੰਦਰ ਨਕਸ਼ੱਤਰ ${n}  ·  ਜਨਮ ਸਮੇਂ ${l} ਦਸ਼ਾ ਬਾਕੀ ${b}`, praty: (a, b) => `${a}-${b} ਵਿੱਚ ਪ੍ਰਤਿਅੰਤਰ ਦਸ਼ਾਵਾਂ`,
+    node: l => `ਪਾਪ ਵਾਂਗ (ਛਾਇਆ ਗ੍ਰਹਿ); ਰਾਸ਼ੀ ਸੁਆਮੀ ${l} ਦਾ ਫਲ ਦਿੰਦਾ ਹੈ`, house: "ਭਾਵ" },
+};
+const L = () => LOC[CUR.lang];
 const ncol = (D, p) => D.nature[p] === "benefic" ? BEN : MAL;
 const mod = (a, n) => ((a % n) + n) % n;
 
 function drawChart(pdf, D, code, x, y, size, style = "north", detail = false) {
   const c = D.charts[code], lag = c.lagna, rows = Object.fromEntries(D.planets.map(r => [r.name, r]));
   const toks = Array.from({ length: 12 }, () => []);
-  toks[lag].push(["As" + (detail ? ` ${Math.trunc(D.asc.deg)}°` : ""), INK, "B"]);
+  toks[lag].push([abx("As") + (detail ? ` ${Math.trunc(D.asc.deg)}°` : ""), INK, "B"]);
   for (const p of PL) {
     const r = rows[p], rr = detail && r.retro && p !== "Rahu" && p !== "Ketu" ? "R" : "", dg = detail ? ` ${Math.trunc(r.deg)}°` : "";
-    toks[c.planets[p]].push([AB[p] + rr + dg, ncol(D, p), "B"]);
+    toks[c.planets[p]].push([abx(p) + rr + dg, ncol(D, p), "B"]);
   }
   const fs = size * (detail ? 0.037 : 0.043), lh = fs * 1.22;
   const block = (tk, cx, cy, per) => {
     if (!tk.length) return; const lines = []; for (let i = 0; i < tk.length; i += per) lines.push(tk.slice(i, i + per));
     const y0 = cy - (lines.length - 1) * lh / 2 + fs * 0.35;
-    lines.forEach((ln, i) => pdf.runs(cx, y0 + i * lh, ln.map(([t, col, f]) => [t, f, col]), fs, "c", fs * 0.45));
+    lines.forEach((ln, i) => pdf.runs(cx, y0 + i * lh, ln.map(([t, col, f]) => [t, f, col, true]), fs, "c", fs * 0.45));
   };
   if (style === "south") {
     const cell = size / 4;
@@ -132,7 +219,7 @@ function drawChart(pdf, D, code, x, y, size, style = "north", detail = false) {
     pdf.text(x + size / 2, y + size / 2 + 3, `${c.code} ${c.name}`, fs * 1.05, "B", FAINT, "c");
     for (let s = 0; s < 12; s++) {
       const [gx, gy] = SOUTH[s], cx = x + gx * cell + cell / 2, cy = y + gy * cell + cell / 2;
-      pdf.text(x + gx * cell + cell - 3, y + gy * cell + cell - 3, SS[s], fs * .62, "R", MUTED, "r");
+      pdf.text(x + gx * cell + cell - 3, y + gy * cell + cell - 3, ssx(s), fs * .62, "R", MUTED, "r", true);
       block(toks[s], cx, cy, detail ? 2 : 3);
     }
   } else {
@@ -149,7 +236,11 @@ function drawChart(pdf, D, code, x, y, size, style = "north", detail = false) {
 }
 
 class Report {
-  constructor(D, place, style) { this.D = D; this.place = place; this.style = style; this.pdf = new PDF(); this.y = 0; this.title = D.meta.name || "Untitled chart"; }
+  constructor(D, place, style, opts = {}) {
+    this.D = D; this.place = place; this.style = style; this.pdf = new PDF(); this.y = 0; this.title = D.meta.name || "Untitled chart";
+    const lang = opts.lang && opts.lang !== "en" && IND && IND.lang === opts.lang ? opts.lang : "en";
+    this.lang = lang; this.brand = opts.brand && opts.brand.name ? opts.brand : null; this.extras = opts.extras || null;
+  }
   page() { this.pdf.newPage(); this.y = M; }
   need(h) { if (this.y + h > H - M - 22) this.page(); }
   heading(s, sub = "") {
@@ -157,7 +248,7 @@ class Report {
     if (sub) this.pdf.text(W - M, this.y + 10, sub, 8.5, "R", MUTED, "r");
     this.y += 16; this.pdf.line(M, this.y, W - M, this.y, INK, 0.8); this.y += 4;
   }
-  label(s) { this.need(24); this.y += 10; this.pdf.text(M, this.y + 8, s.toUpperCase(), 7.2, "B", MUTED); this.y += 14; }
+  label(s) { this.need(24); this.y += 10; this.pdf.text(M, this.y + 8, tr(s).toUpperCase(), 7.2, "B", MUTED, "l", true); this.y += 14; }
   table(cols, rows, { size = 8.2, rh = 14.2, head = true, x0 = M, width = null } = {}) {
     width = width || (W - 2 * M); const ws = cols.map(c => c[1] * width);
     const tx = (xx, w, al) => al === "l" ? xx + 4 : al === "r" ? xx + w - 4 : xx + w / 2;
@@ -171,8 +262,8 @@ class Report {
       cols.forEach(([, , al], i) => {
         const cell = r[i]; let s, colr, font;
         if (Array.isArray(cell)) { s = cell[0]; colr = cell[1]; font = cell[2] || "R"; } else { s = cell; colr = INK; font = "R"; }
-        s = fit(s, size, ws[i] - 8, font === "B");
-        this.pdf.text(tx(xx, ws[i], al), this.y + rh * .66, s, size, font, colr, al); xx += ws[i];
+        s = fitX(s, size, ws[i] - 8, font === "B");
+        this.pdf.text(tx(xx, ws[i], al), this.y + rh * .66, s, size, font, colr, al, true); xx += ws[i];
       });
       this.y += rh; this.pdf.line(x0, this.y, x0 + width, this.y, RULE, .4);
     }
@@ -182,10 +273,13 @@ class Report {
     const D = this.D, pdf = this.pdf, m = D.meta, P = D.panchanga, rows = Object.fromEntries(D.planets.map(r => [r.name, r]));
     this.page();
     const now = new Date();
-    pdf.text(M, this.y + 8, "JO LIKHYA KARTAR  ·  JANAM KUNDALI", 7.5, "B", MUTED);
-    pdf.text(W - M, this.y + 8, `Prepared ${pad2(now.getDate())} ${MON[now.getMonth()]} ${now.getFullYear()}`, 7.5, "R", MUTED, "r");
+    const en = this.lang === "en", prepared = en ? `${pad2(now.getDate())} ${MON[now.getMonth()]} ${now.getFullYear()}` : `${pad2(now.getDate())}-${pad2(now.getMonth() + 1)}-${now.getFullYear()}`;
+    pdf.text(M, this.y + 8, en ? `JANAM KUNDALI  ·  PREPARED ${prepared.toUpperCase()}` : `${tr("Janam Kundali")}  ·  ${tr("Prepared")} ${prepared}`, 7.5, "B", MUTED, "l", true);
+    const b = this.brand;
+    if (b) pdf.runs(W - M, this.y + 8, [[b.name, "B", INK, true], ...[b.title, b.phone, b.web].filter(Boolean).map(t => ["  ·  " + t, "R", MUTED, true])], 7.5, "r");
+    else pdf.text(W - M, this.y + 8, "Jo Likhya Kartar", 7.5, "R", MUTED, "r", true);
     this.y += 36;
-    pdf.text(M, this.y, fit(this.title, 26, W - 2 * M, true), 26, "B");
+    pdf.text(M, this.y, fitX(this.title, 26, W - 2 * M, true, true), 26, "B", INK, "l", true);
     this.y += 20;
     let when;
     const lm = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/.exec(m.local);
@@ -194,7 +288,7 @@ class Report {
     const lat = +m.lat, lon = +m.lon;
     const coords = `${Math.abs(lat).toFixed(4)}° ${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(4)}° ${lon >= 0 ? "E" : "W"}`;
     pdf.text(M, this.y, when, 10.5, "R", INK); this.y += 15;
-    pdf.text(M, this.y, fit([this.place, coords, m.tz].filter(Boolean).join("  ·  "), 9, W - 2 * M), 9, "R", MUTED); this.y += 13;
+    pdf.text(M, this.y, fitX([this.place, coords, m.tz].filter(Boolean).join("  ·  "), 9, W - 2 * M, false, true), 9, "R", MUTED, "l", true); this.y += 13;
     const ay = { lahiri: "Lahiri", raman: "B.V. Raman", krishnamurti: "Krishnamurti", true_chitra: "True Chitra", fagan_bradley: "Fagan-Bradley", yukteshwar: "Yukteshwar" }[m.ayanamsa] || m.ayanamsa;
     pdf.text(M, this.y, `${ay} ayanamsa ${m.ayanamsa_str}  ·  ${m.node[0].toUpperCase() + m.node.slice(1)} node  ·  Whole-sign houses  ·  Vimshottari year ${D.vimshottari.year_days} days`, 9, "R", MUTED);
     this.y += 18;
@@ -204,7 +298,7 @@ class Report {
     const bw = (W - 2 * M) / 4;
     pdf.rrect(M, this.y, W - 2 * M, 62, 8, SOFT);
     items.forEach(([k, v], i) => { const cx = M + (i % 4) * bw + 12, cy = this.y + 18 + Math.floor(i / 4) * 28;
-      pdf.text(cx, cy - 1, k.toUpperCase(), 6.6, "B", MUTED); pdf.text(cx, cy + 10, fit(v, 9.6, bw - 18, true), 9.6, "B"); });
+      pdf.text(cx, cy - 1, tr(k).toUpperCase(), 6.6, "B", MUTED, "l", true); pdf.text(cx, cy + 10, fitX(v, 9.6, bw - 18, true), 9.6, "B", INK, "l", true); });
     this.y += 80;
 
     const top = this.y, size = 282;
@@ -230,7 +324,7 @@ class Report {
     const K = D.karakas;
     for (const [k, lab] of [[K[0], "Atmakaraka"], [K[1], "Amatyakaraka"], [K[6], "Darakaraka"]]) {
       yy += 15; pdf.text(rx, yy, lab, 8, "R", MUTED); pdf.text(rx + 76, yy, k.planet, 9, "B", ncol(D, k.planet));
-      pdf.text(rx + rw, yy, `${SS[rows[k.planet].sign]} ${k.deg}`, 8, "R", MUTED, "r");
+      pdf.text(rx + rw, yy, `${ssx(rows[k.planet].sign)} ${k.deg}`, 8, "R", MUTED, "r", true);
     }
     yy += 26; pdf.text(rx, yy, "Day", 10, "B"); yy += 8;
     for (const [lab, v] of [["Sunrise", (P.sunrise || "-").slice(0, 5)], ["Sunset", (P.sunset || "-").slice(0, 5)], ["Vara lord", P.vara_lord],
@@ -265,7 +359,7 @@ class Report {
         [f.label.split(" (")[0], f.kind === "benefic" ? BEN : f.kind === "malefic" ? MAL : MUTED], fl]);
     }
     this.table(cols, rows);
-    this.pdf.text(M, this.y + 11, `R retrograde  ·  C combust  ·  V vargottama  ·  Functional nature is a rule-based reading of the houses each graha rules for ${a.sign_name} lagna.`, 7.2, "R", MUTED);
+    this.pdf.text(M, this.y + 11, this.lang === "en" ? `R retrograde  ·  C combust  ·  V vargottama  ·  Functional nature is a rule-based reading of the houses each graha rules for ${a.sign_name} lagna.` : L().flags(tr(a.sign_name)), 7.2, "R", MUTED, "l", true);
     this.y += 14;
 
     this.heading("Bhavas", "Whole-sign houses, sign-based graha drishti");
@@ -277,9 +371,10 @@ class Report {
     const rp = Object.fromEntries(D.planets.map(r => [r.name, r])), lag = D.asc.sign;
     this.table([["Graha", .12, "l"], ["From", .1, "l"], ["Aspects", .78, "l"]], PL.map(p => {
       const s = rp[p].sign;
-      const parts = ASP[p].map(k => { const t = (s + k - 1) % 12, on = PL.filter(q => q !== p && rp[q].sign === t).map(q => AB[q]);
-        return `${k}th -> H${mod(t - lag, 12) + 1} ${SS[t]}${on.length ? " (" + on.join(", ") + ")" : ""}`; });
-      return [[p, ncol(D, p), "B"], `H${rp[p].house} ${SS[s]}`, parts.join("   ·   ")];
+      const parts = ASP[p].map(k => { const t = (s + k - 1) % 12, on = PL.filter(q => q !== p && rp[q].sign === t).map(q => abx(q));
+        const en = this.lang === "en", hh = mod(t - lag, 12) + 1, onx = on.length ? " (" + on.join(", ") + ")" : "";
+        return en ? `${k}th -> H${hh} ${SS[t]}${onx}` : `${k} -> ${L().house} ${hh} ${ssx(t)}${onx}`; });
+      return [[p, ncol(D, p), "B"], this.lang === "en" ? `H${rp[p].house} ${SS[s]}` : `${L().house} ${rp[p].house} ${ssx(s)}`, parts.join("   ·   ")];
     }));
 
     this.need(150); this.y += 8;
@@ -298,7 +393,7 @@ class Report {
 
   dasha() {
     const V = this.D.vimshottari; this.page();
-    this.heading("Vimshottari dasha", `Moon in ${V.moon_nakshatra}  ·  balance at birth ${V.balance_str} of ${V.birth_lord}`);
+    this.heading("Vimshottari dasha", this.lang === "en" ? `Moon in ${V.moon_nakshatra}  ·  balance at birth ${V.balance_str} of ${V.birth_lord}` : L().vimsub(tr(V.moon_nakshatra), tr(V.birth_lord), dur(V.balance_str, this.lang)));
     this.table([["Mahadasha", .25, "l"], ["From", .25, "l"], ["To", .25, "l"], ["", .25, "r"]], V.mahadashas.map(m => {
       const c = m.current ? ACC : INK; return [[m.lord, c, "B"], [fdate(m.start), c], [fdate(m.end), c], [m.current ? "running" : "", ACC, "B"]];
     }), { rh: 13.2 });
@@ -312,17 +407,17 @@ class Report {
       yy += 12; this.pdf.line(x, yy, x + cw, yy, FAINT, .5);
       for (const a of m.sub) {
         yy += 10.6; const c = a.current ? ACC : INK, f = a.current ? "B" : "R";
-        this.pdf.text(x, yy - 2, `${AB[m.lord]}-${AB[a.lord]}`, 7.8, f, c);
-        this.pdf.text(x + cw, yy - 2, `${fdate(a.start)}  to  ${fdate(a.end)}`, 7.4, f, a.current ? c : MUTED, "r");
+        this.pdf.text(x, yy - 2, `${abx(m.lord)}-${abx(a.lord)}`, 7.8, f, c, "l", true);
+        this.pdf.text(x + cw, yy - 2, `${fdate(a.start)}${this.lang === "en" ? "  to  " : "  –  "}${fdate(a.end)}`, 7.4, f, a.current ? c : MUTED, "r", true);
       }
       if (col === 2 || i === V.mahadashas.length - 1) this.y = rowy + bh + 6;
     });
     const md = V.mahadashas.find(x => x.current), ad = md && md.sub.find(x => x.current);
     if (ad) {
-      this.label(`Pratyantardashas in ${md.lord} - ${ad.lord}`);
+      this.label(this.lang === "en" ? `Pratyantardashas in ${md.lord} - ${ad.lord}` : L().praty(tr(md.lord), tr(ad.lord)));
       this.table([["Period", .25, "l"], ["From", .25, "l"], ["To", .25, "l"], ["", .25, "r"]], ad.sub.map(p => {
         const c = p.current ? ACC : INK;
-        return [[`${AB[md.lord]}-${AB[ad.lord]}-${AB[p.lord]}`, c, p.current ? "B" : "R"], [fdate(p.start), c], [fdate(p.end), c], [p.current ? "running" : "", ACC, "B"]];
+        return [[`${abx(md.lord)}-${abx(ad.lord)}-${abx(p.lord)}`, c, p.current ? "B" : "R"], [fdate(p.start), c], [fdate(p.end), c], [p.current ? "running" : "", ACC, "B"]];
       }), { rh: 13 });
     }
   }
@@ -337,7 +432,7 @@ class Report {
       if (i % n === 0) { this.need(sz + 24); rowy = this.y; }
       const x = M + (i % n) * (sz + gap), c = D.charts[k];
       const nw = this.pdf.text(x, rowy + 9, `${k} ${c.name}`, 8.2, "B");
-      this.pdf.text(x + sz, rowy + 9, fit(c.signifies, 6.8, sz - nw - 8), 6.8, "R", MUTED, "r");
+      this.pdf.text(x + sz, rowy + 9, fitX(c.signifies, 6.8, sz - nw - 8), 6.8, "R", MUTED, "r", true);
       drawChart(this.pdf, D, k, x, rowy + 14, sz, this.style);
       if (i % n === n - 1 || i === codes.length - 1) this.y = rowy + sz + 26;
     });
@@ -347,14 +442,14 @@ class Report {
     const D = this.D; this.page();
     this.heading("Sign placements across vargas", "Green = exalted / own sign, red = debilitated");
     const codes = D.chart_order;
-    const rows = [[["Lagna", INK, "B"], ...codes.map(k => SS[D.charts[k].lagna])]];
+    const rows = [[["Lagna", INK, "B"], ...codes.map(k => ssx(D.charts[k].lagna))]];
     for (const p of PL) rows.push([[p, ncol(D, p), "B"], ...codes.map(k => { const c = D.charts[k], dg = c.dig[p];
-      return [SS[c.planets[p]], ["Exalted", "Own sign"].includes(dg) ? BEN : dg === "Debilitated" ? MAL : INK]; })]);
-    this.table([["", .1, "l"], ...codes.map(k => [k, .9 / codes.length, "c"])], rows, { size: 7.6, rh: 15 });
+      return [ssx(c.planets[p]), ["Exalted", "Own sign"].includes(dg) ? BEN : dg === "Debilitated" ? MAL : INK]; })]);
+    this.table([["", .1, "l"], ...codes.map(k => [k, .9 / codes.length, "c"])], rows, { size: this.lang === "en" ? 7.6 : 6.4, rh: 15 });
 
     this.heading("Who aspects whom", "Number = aspect counted from the aspecting graha");
     const rp = Object.fromEntries(D.planets.map(r => [r.name, r]));
-    this.table([["Aspecting", .14, "l"], ...PL.map(p => [AB[p], .086, "c"]), ["As", .086, "c"]], PL.map(f => [[f, ncol(D, f), "B"], ...[...PL, "Lagna"].map(t => {
+    this.table([["Aspecting", .14, "l"], ...PL.map(p => [abx(p), .086, "c"]), [abx("As"), .086, "c"]], PL.map(f => [[f, ncol(D, f), "B"], ...[...PL, "Lagna"].map(t => {
       if (t === f) return ["-", FAINT];
       const a = D.aspects.find(x => x.from === f && (t === "Lagna" ? x.lagna_aspected : x.targets.includes(t)));
       const conj = t !== "Lagna" && rp[t].sign === rp[f].sign;
@@ -364,7 +459,8 @@ class Report {
     this.heading("Natural and functional nature");
     this.table([["Graha", .14, "l"], ["Natural", .12, "l"], ["Functional", .5, "l"], ["Rules", .12, "l"], ["In house", .12, "c"]], D.planets.map(r => {
       const f = D.functional[r.name];
-      return [[r.name, INK, "B"], [D.nature[r.name], ncol(D, r.name)], [f.label, f.kind === "benefic" ? BEN : f.kind === "malefic" ? MAL : MUTED],
+      const lab = this.lang !== "en" && f.label.startsWith("Acts as malefic") ? L().node(tr(r.sign_lord)) : f.label;
+      return [[r.name, INK, "B"], [D.nature[r.name], ncol(D, r.name)], [lab, f.kind === "benefic" ? BEN : f.kind === "malefic" ? MAL : MUTED],
         f.houses.join(", ") || "-", String(r.house)];
     }));
     this.y += 18; this.need(40);
@@ -379,11 +475,43 @@ class Report {
     this.pdf.pages.forEach((ops, i) => {
       this.pdf.ops = ops;
       this.pdf.line(M, H - M + 4, W - M, H - M + 4, RULE, .5);
-      this.pdf.text(M, H - M + 16, fit(this.title, 7.5, 260) + "  ·  Jo Likhya Kartar", 7.5, "R", MUTED);
+      const b = this.brand, by = b ? [b.name, b.phone, b.web].filter(Boolean).join("  ·  ") : "Jo Likhya Kartar";
+      this.pdf.text(M, H - M + 16, fitX(this.title + "  ·  " + by, 7.5, W - 2 * M - 40, false, true), 7.5, "R", MUTED, "l", true);
       this.pdf.text(W - M, H - M + 16, `${i + 1} / ${n}`, 7.5, "R", MUTED, "r");
     });
   }
-  build() { this.cover(); this.planets(); this.dasha(); this.vargas(); this.placement(); this.footers(); return this.pdf.build(this.title + " - Kundali"); }
+  yogas() {
+    const ex = this.extras; if (!ex || (!ex.yogas && !ex.ashtaka)) return;
+    this.page();
+    if (ex.yogas) {
+      this.heading("Yogas", "Combinations found in the chart");
+      if (!ex.yogas.length) { this.pdf.text(M, this.y + 14, "No classical combinations found.", 9, "R", MUTED); this.y += 22; }
+      const ww = W - 2 * M - 150;
+      for (const y of ex.yogas) {
+        const lines = wrap(y.why, 7.8, ww), h = Math.max(30, 13 + lines.length * 10 + 6); this.need(h);
+        const tone = y.tone === "bad" ? MAL : y.tone === "mixed" ? MUTED : BEN;
+        this.pdf.text(M, this.y + 12, fitX(y.name, 9, 140, true), 9, "B", tone, "l", true);
+        this.pdf.text(M, this.y + 23, y.cat, 7.2, "R", MUTED);
+        lines.forEach((ln, i) => this.pdf.text(M + 150, this.y + 12 + i * 10, ln, 7.8, "R", INK, "l", true));
+        this.y += h; this.pdf.line(M, this.y - 4, W - M, this.y - 4, RULE, .4);
+      }
+      this.pdf.text(M, this.y + 8, "Yogas are read from rules; weigh them with dasha and the strength of the planets involved.", 7.2, "R", MUTED); this.y += 16;
+    }
+    if (ex.ashtaka) {
+      const A = ex.ashtaka, lag = this.D.asc.sign; this.need(220);
+      this.heading("Ashtakavarga", "Bindus per sign, out of 337");
+      const cols = [["", .16, "l"], ...SS.map((_, s) => [ssx(s), .065, "c"]), ["Total", .06, "c"]];
+      const rows = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"].map(p => [[p, ncol(this.D, p), "B"], ...A.bav[p].map(String), [String(A.bav[p].reduce((a, b) => a + b, 0)), INK, "B"]]);
+      rows.push([["Sarvashtakavarga", INK, "B"], ...A.sav.map(v => [String(v), v >= 28 ? BEN : v < 25 ? MAL : INK, "B"]), [String(A.sav.reduce((a, b) => a + b, 0)), INK, "B"]]);
+      this.table(cols, rows, { size: this.lang === "en" ? 8 : 7, rh: 15 });
+      this.pdf.text(M, this.y + 11, this.lang === "en" ? `Lagna is ${SIGNS[lag]}. 28 or more bindus in a sign is strong, under 25 is weak.` : `${tr("Lagna")}: ${ssx(lag)}  ·  28+ = ${tr("Strength")}`, 7.2, "R", MUTED, "l", true); this.y += 16;
+    }
+  }
+  build() {
+    CUR.lang = this.lang;
+    try { this.cover(); this.planets(); this.dasha(); this.yogas(); this.vargas(); this.placement(); this.footers(); return this.pdf.build(this.title + " - Kundali"); }
+    finally { CUR.lang = "en"; }
+  }
 }
 
-export function buildReport(D, place = "", style = "north") { return new Report(D, place, style === "south" ? "south" : "north").build(); }
+export function buildReport(D, place = "", style = "north", opts = {}) { return new Report(D, place, style === "south" ? "south" : "north", opts).build(); }

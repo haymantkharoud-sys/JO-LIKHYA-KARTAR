@@ -1,0 +1,6 @@
+Noto Sans Devanagari and Noto Sans Gurmukhi
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari, https://github.com/notofonts/gurmukhi)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The license is available with a FAQ at: https://openfontlicense.org
+The fonts are included unmodified and are embedded in the PDF reports this app creates.

@@ -668,14 +668,6 @@ function ansMarriage(D, S, ctx) {
 // ---- bhavat bhavam, chart from a house, Jaimini aspects
 const MOV = [0, 3, 6, 9], FIX = [1, 4, 7, 10], DUA = [2, 5, 8, 11];
 const jAsp = s => MOV.includes(s) ? FIX.filter(f => f !== (s + 1) % 12) : FIX.includes(s) ? MOV.filter(m => m !== (s + 11) % 12) : DUA.filter(d => d !== s);
-function ansBhavat(D, S) {
-  const ref = refSign(D, S), hs = S.houses.length ? S.houses.map(h => h.h) : S.lords.length ? S.lords.map(l => l.h) : [...Array(12).keys()].map(i => i + 1);
-  const rows = hs.map(h => { const s = mod(ref + h - 1, 12), lord = SL[s], bh = mod(2 * h - 2, 12) + 1, bs = mod(ref + bh - 1, 12), bl = SL[bs], con = lord === bl ? ["same lord"] : A.connections(D, lord, bl);
-    return { h, s, lord, bh, bs, bl, con, line: `<b>House ${h}</b> ${SIGNS[s]} (lord ${lord}) → <b>house ${bh}</b> ${SIGNS[bs]} (lord ${bl}) <span class="mut">· ${con.length ? "connected: " + con.join(", ") : "lords not connected"}</span>` }; });
-  const one = rows.length === 1 ? rows[0] : null;
-  return out(one ? `Bhavat bhavam of the ${ordn(one.h)} house is the ${ordn(one.bh)} (${SIGNS[one.bs]}), lord ${one.bl} in the ${ordn(countR(ref, R(D, one.bl).sign))}; ${one.con.length ? `${one.lord} and ${one.bl} are connected (${one.con.join(", ")})` : `${one.lord} and ${one.bl} are not connected`}.`
-    : `Bhavat bhavam from ${refName(S)}: ${rows.filter(r => r.con.length).length} of 12 house lords are connected with their bhavat bhavam lord.`, ul(rows.map(r => r.line)), "The Xth from the Xth house carries the results of the Xth.", { go: "bhavat" });
-}
 function ansFrom(D, S) {
   const q = S.raw.toLowerCase(); let from = null, label = "";
   if (/karakam?sh?a/.test(q)) { from = "kl"; label = "the Karakamsa"; } else if (/arudha|\bal\b/.test(q)) { from = "al"; label = "the Arudha Lagna"; }
@@ -759,7 +751,7 @@ export async function answer(q, ctx) {
   const topical = [...S.kw].some(k => !GENERIC.has(k)) || S.people.length || [...S.flags].some(f => /^F_/.test(f));
   const asking = /\b(what|when|who|whom|where|which|how|is|are|does|do|will|can|kya|kab|kaun|kon|kahan|kaha|kitne|kis|kehra|kithe|kidan)\b/i.test(S.raw);
   const kinds = [S.planets.length, S.vargas.length, S.houses.length, S.lords.length, S.signs.length, S.dates.length].filter(Boolean).length;
-  const special = /bhavat|bhavath|chart\s+(from|se)\b|\bjaimini\b|rashi\s*drishti|\bdiary\b|karakam/i.test(S.raw);
+  const special = /chart\s+(from|se)\b|\bjaimini\b|rashi\s*drishti|\bdiary\b|karakam/i.test(S.raw);
   const follow = !special && last && (S.flags.has("WHATABOUT") || S.flags.has("AFTERTHAT") || (!asking && !topical && S.toks.length <= 4 && kinds <= 1 && S.planets.length <= 1));
   if (follow) {
     const P = last.S;
@@ -784,7 +776,6 @@ export async function answer(q, ctx) {
     if (wantsList) r = await go("library", () => ansLibrary(D, S, ctx));
     else if (has("milan") || (S.people.length >= 2 && /\b(match|milan|compatib|gun)/i.test(S.raw))) r = await go("milan", () => ansMilan(D, S, ctx));
     else if (S.people.length && D && /\b(compare|overlay|in\s+\w+'?s?\s+chart|on\s+\w+'?s?\s+chart|falls?)\b/i.test(S.raw)) r = await go("compare", () => ansCompare(D, S, ctx));
-    else if (D && /\bbhavat\s*bhavam|bhavath?\s*bhavam|bhava?t\s*bhava\b|house from (the )?house/i.test(S.raw)) r = await go("bhavat", () => ansBhavat(D, S));
     else if (D && /\b(chart|kundli|kundali|lagna)\s+(from|se)\b|\bfrom\s+(the\s+)?(\d+\w*\s+house|karakamsa|karakamsha|arudha|moon|sun)\b.*\b(chart|view|show)\b|\b(show|view|open)\b.*\bfrom\b/i.test(S.raw)) r = await go("from", () => ansFrom(D, S));
     else if (D && /\bjaimini\b.*\baspect|\brashi\s*drishti\b/i.test(S.raw)) r = await go("jaspect", () => ansJaimini2(D, S));
     else if (D && /\b(diary|nadi|bhrigu|year by year|saal dar saal)\b/i.test(S.raw)) r = await go("diary", () => { const J = A.jupiterDiary(D, Math.ceil(ageAt(D, Date.now())) + 15, ctx.sex ? ctx.sex() : "M"), now = Date.now(), up = J.filter(x => x.end > now).slice(0, 6);
@@ -852,7 +843,7 @@ export const CATALOGUE = [
   ["Birth chart", ["Where is Mars?", "Who is the 7th lord?", "Where is the 10th lord from the Moon?", "What is in the 10th house?", "Who aspects the 7th house?", "What does Jupiter aspect?",
     "Which planets are exalted?", "Which planets are debilitated?", "Retrograde planets", "Is Venus with Saturn?", "Any sign exchange?", "What is my Lagna?", "Moon sign and nakshatra", "Who is the Yogakaraka?",
     "Is Venus benefic for this Lagna?", "Who is the Atmakaraka?", "Lagnesh kahan hai?", "Saptamesh kaun hai?"]],
-  ["Jaimini & bhavat bhavam", ["Bhavat bhavam of the 10th house", "Bhavat bhavam of all houses", "Chart from the 4th house", "Chart from Karakamsa", "Jaimini aspects of Saturn"]],
+  ["Jaimini", ["Chart from the 4th house", "Chart from Karakamsa", "Jaimini aspects of Saturn"]],
   ["Divisional charts", ["Where is Venus in D9?", "What is the D10 lagna?", "Which planets are vargottama?", "10th lord in D10"]],
   ["Yogas & strength", ["Which yogas are in this chart?", "Is there Gajakesari yoga?", "Is this person Manglik?", "Kaal Sarp dosha?", "Strongest planet", "Weakest planet", "Shadbala of Mercury",
     "Strongest house", "Bindus in the 10th house", "Bindus where Jupiter transits next year"]],

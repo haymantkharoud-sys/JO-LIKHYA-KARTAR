@@ -662,3 +662,33 @@ export function jupiterDiary(D, toAge = 90, sex = "M") {
       over, asp, marriage: sex === "F" ? (TRI7[countR(sgn(D, "Mars"), s.sign)] ? `${TRI7[countR(sgn(D, "Mars"), s.sign)]} from natal Mars` : null) : VENUS_REL[countR(v, s.sign)] || null, dasha: md.filter(Boolean).slice(0, 2).join(" – "), age0: (s.jd0 - b) / YD, age1: (s.jd1 - b) / YD };
   });
 }
+
+// ---------------------------------------------------------------- Bhrigu Bindu (midpoint of the arc from Rahu forward to the Moon, mean node)
+export function bhriguBindu(D) {
+  const ra = row(D, "Rahu").lon, mo = row(D, "Moon").lon, lon = mod(ra + mod(mo - ra, 360) / 2, 360), s = Math.floor(lon / 30);
+  const n = Math.floor(lon / (360 / 27)), pada = Math.floor((lon % (360 / 27)) / (360 / 108)) + 1;
+  return { lon, sign: s, deg: lon - s * 30, house: countR(D.asc.sign, s), fromMoon: countR(sgn(D, "Moon"), s), nak: E.NAKSHATRAS[n], pada, nakLord: E.VIM_ORDER[n % 9], lord: SL[s] };
+}
+const crossRoots = (D, p, target, jd0, jd1, step) => {
+  const f = jd => { let d = mod(E.bodies(jd, D.meta.ayanamsa, D.meta.node)[p].lon - target, 360); return d > 180 ? d - 360 : d; }, out = [];
+  let a = jd0, fa = f(a);
+  while (a < jd1) { const b = Math.min(a + step, jd1), fb = f(b);
+    if (Math.sign(fa) !== Math.sign(fb) && Math.abs(fa) < 90 && Math.abs(fb) < 90) { let lo = a, hi = b, flo = fa; for (let i = 0; i < 35; i++) { const m = (lo + hi) / 2, fm = f(m); if (Math.sign(fm) === Math.sign(flo)) { lo = m; flo = fm; } else hi = m; }
+      const jd = (lo + hi) / 2; out.push({ jd, ms: E.jdToMs(jd), retro: E.bodies(jd, D.meta.ayanamsa, D.meta.node)[p].speed < 0 }); }
+    a = b; fa = fb; }
+  return out;
+};
+// slow planets over the Bhrigu Bindu: exact passes from birth to `years` ahead, with the dasha running
+export function bbTransits(D, years = 30) {
+  const B = bhriguBindu(D), b0 = D.meta.jd, end = E.msToJd(Date.now()) + years * YD, out = [];
+  for (const [p, st] of [["Jupiter", 4], ["Saturn", 8], ["Rahu", 10], ["Ketu", 10]])
+    for (const x of crossRoots(D, p, B.lon, b0, end, st)) { const L = lordsAt(D, x.ms); out.push({ p, ...x, dasha: L.filter(Boolean).slice(0, 2).join(" – "), age: (x.jd - b0) / YD }); }
+  return { B, passes: out.sort((a, b) => a.jd - b.jd) };
+}
+
+// ---------------------------------------------------------------- Vargottama with the Ashtakavarga check (the user's rule)
+// A vargottama graha gives its results only when its sign has 25 or more Sarvashtakavarga bindus.
+export function vargottamaCheck(D) {
+  const sav = ashtakavarga(D).sav;
+  return D.planets.filter(r => r.vargottama).map(r => ({ p: r.name, sign: r.sign, house: r.house, sav: sav[r.sign], ok: sav[r.sign] >= 25 }));
+}

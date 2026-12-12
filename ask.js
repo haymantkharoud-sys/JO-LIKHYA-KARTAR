@@ -375,12 +375,26 @@ function ansWhereTransit(D, S) {
       return out(`Yes — ${p} is in ${tg.label} ${when}${sp ? `, from ${fdj(sp.jd0)} until ${sp.jd1 ? fdj(sp.jd1) : "beyond the range"}` : ""}.`, "", `Dasha ${when}: ${dashaAt(D, ms0).str}.`, { hl: p }); }
     const nx = signSpans(D, p, [tg.sign], E.msToJd(ms0), E.msToJd(ms0) + 35 * YD, 1)[0];
     return out(`No — ${p} is in ${SIGNS[s0]} ${when}${nx ? `; it reaches ${tg.label} on ${fdj(nx.jd0)}` : ""}.`, "", `${SIGNS[s0]} is house ${countR(D.asc.sign, s0)} from the Lagna and ${countR(R(D, "Moon").sign, s0)} from the Moon.`, { hl: p }); }
-  const ms = pointMs(D, S), jd = E.msToJd(ms), B = E.bodies(jd, D.meta.ayanamsa, D.meta.node), mo = R(D, "Moon").sign, la = D.asc.sign;
-  const ps = S.planets.length ? S.planets.map(x => x.p) : PL;
-  const rows = ps.map(p => { const s = Math.floor(B[p].lon / 30); return `<b>${p}</b> ${lonStr(B[p].lon)}${B[p].speed < 0 && !["Rahu", "Ketu"].includes(p) ? " R" : ""} <span class="mut">· house ${countR(la, s)} from Lagna, ${countR(mo, s)} from Moon</span>`; });
-  const f = festival(D, S), when = f ? f.name : Math.abs(ms - Date.now()) < 6e4 * 30 ? "now" : `on ${fd(ms)}`;
-  const one = ps.length === 1 ? (() => { const p = ps[0], s = Math.floor(B[p].lon / 30); return `${p} is in ${SIGNS[s]} ${deg(B[p].lon)} ${when}: house ${countR(la, s)} from the Lagna, ${countR(mo, s)} from the Moon.`; })() : `The sky ${when}, against this chart.`;
-  return out(one, ul(rows), `Dasha ${when}: ${dashaAt(D, ms).str}.`);
+  return skyOn(D, S);
+}
+const SKY = { meta: { ayanamsa: "lahiri", node: "mean", jd: 2451545 } };
+function skyOn(D, S) {
+  const X = D || SKY, ms = pointMs(X, S), jd = E.msToJd(ms), B = E.bodies(jd, X.meta.ayanamsa, X.meta.node), now = Date.now();
+  const tense = Math.abs(ms - now) < 36e5 * 12 ? "is" : ms < now ? "was" : "will be", ps = S.planets.length ? S.planets.map(x => x.p) : PL;
+  const nak = l => { const n = Math.floor(l / (360 / 27)); return `${NAKS[n]} ${Math.floor((l % (360 / 27)) / (360 / 108)) + 1}`; };
+  const rel = s => D ? ` · house ${countR(D.asc.sign, s)} from Lagna, ${countR(R(D, "Moon").sign, s)} from Moon` : "";
+  const retro = p => B[p].speed < 0 && !["Rahu", "Ketu"].includes(p);
+  const span = p => { if (p === "Moon") return ""; const s = Math.floor(B[p].lon / 30), st = STEP[p] * 2, f = j => Math.floor(lonAt(X, j, p).lon / 30);
+    let a = jd; while (f(a - st) === s && jd - a < 3 * YD) a -= st; let b = jd; while (f(b + st) === s && b - jd < 3 * YD) b += st;
+    const bis = (lo, hi, inside) => { for (let i = 0; i < 25; i++) { const m = (lo + hi) / 2; if ((f(m) === s) === inside) lo = m; else hi = m; } return (lo + hi) / 2; };
+    return ` (in ${SIGNS[s]} ${fdj(bis(a, a - st, true))} → ${fdj(bis(b, b + st, true))})`; };
+  const rows = ps.map(p => { const s = Math.floor(B[p].lon / 30); return `<b>${p}</b> ${lonStr(B[p].lon)}${retro(p) ? " R" : ""} <span class="mut">· ${nak(B[p].lon)}${rel(s)}</span>`; });
+  const f = D ? festival(D, S) : null, when = f ? f.name : tense === "is" && Math.abs(ms - now) < 36e5 ? "now" : `on ${fd(ms)}`;
+  const one = ps.length === 1 ? (() => { const p = ps[0], s = Math.floor(B[p].lon / 30);
+    return `${p} ${tense} in ${SIGNS[s]} ${deg(B[p].lon)}${retro(p) ? " (retrograde)" : ""} ${when}, in ${nak(B[p].lon)}${span(p)}${D ? `; house ${countR(D.asc.sign, s)} from the Lagna, ${countR(R(D, "Moon").sign, s)} from the Moon` : ""}.`; })()
+    : `Where the grahas ${tense === "was" ? "were" : tense === "will be" ? "will be" : "are"} ${when}${D ? ", against this chart" : ""}.`;
+  const md = D && E.jdToMs(D.meta.jd) <= ms ? dashaAt(D, ms) : null;
+  return out(one, ps.length > 1 ? ul(rows) : "", `Sidereal (Lahiri), mean node.${md && md.md ? ` Dasha then: ${md.str}.` : ""}`);
 }
 function ansRetro(D, S) {
   const p = (S.planets[0] || { p: "Mercury" }).p; if (["Sun", "Moon", "Rahu", "Ketu"].includes(p)) return out(`${p} ${["Rahu", "Ketu"].includes(p) ? "always moves backward (the nodes are always retrograde in mean motion)" : "is never retrograde"}.`);
@@ -473,6 +487,7 @@ function housesOf(D, code, p) {          // houses a graha rules and occupies in
 const HSIG = ["", "self, body, overall life", "wealth, family, speech", "courage, siblings, effort", "home, mother, property, vehicles", "children, intellect, past merit", "enemies, illness, service, debts",
   "spouse, partnerships, public", "longevity, sudden events, inheritance", "fortune, father, dharma, guru", "career, status, action", "gains, network, elder siblings", "losses, expenses, foreign lands, moksha"];
 function dashaMeaning(D, md, ad) {
+  if (!md) return "";
   const line = (p, code) => { const h = housesOf(D, code, p); return `${code}: in ${ordn(h.in)}${h.own.length ? `, rules ${h.own.map(ordn).join(" & ")}` : ""}`; };
   const one = p => { const r = R(D, p), h = housesOf(D, "D1", p), f = D.functional[p]; const topics = [...new Set([h.in, ...h.own])].map(x => HSIG[x]).join("; ");
     return `<div class="ansm"><b>${p}</b> <span class="mut">${["D1", "D9", "D10"].map(c => line(p, c)).join(" · ")}</span><br><span class="mut">${r.dignity} in ${r.sign_name}, ${D.nature[p]}, ${f?.label || ""}. Brings up: ${topics}.</span></div>`; };
@@ -564,7 +579,15 @@ function ansLagnaVarga(D, S) {
   const code = S.vargas[0], c = D.charts[code];
   return out(`The ${code} (${c.name}) lagna is ${SIGNS[c.lagna]}, lord ${SL[c.lagna]} in ${SIGNS[c.planets[SL[c.lagna]]]}.`, ul(PL.map(p => `<b>${p}</b> ${SIGNS[c.planets[p]]} <span class="mut">· house ${countR(c.lagna, c.planets[p])}</span>`)), c.signifies, { go: "vargas" });
 }
-function ansVargottama(D) { const v = D.planets.filter(x => x.vargottama).map(x => x.name); return out(v.length ? `Vargottama: ${list(v)} (same sign in D1 and D9).` : "No graha is vargottama."); }
+function ansVargottama(D) { const V = A.vargottamaCheck(D);
+  return out(V.length ? `Vargottama: ${list(V.map(v => `${v.p} (${v.sav} bindus, ${v.ok ? "gives its results" : "below 25, no use"})`))}.` : "No graha is vargottama.", "", "Your rule: a vargottama graha works only when its sign has at least 25 Sarvashtakavarga bindus.", { go: "tech" }); }
+function ansBB(D, S) {
+  const T = A.bbTransits(D, 40), B = T.B, now = Date.now(), want = S.planets.map(x => x.p).filter(p => ["Jupiter", "Saturn", "Rahu", "Ketu"].includes(p));
+  const ps = T.passes.filter(x => (S.kw.has("before") ? x.ms < now : x.ms >= now) && (!want.length || want.includes(x.p)));
+  const show = S.kw.has("before") ? ps.reverse() : ps, n = show[0];
+  return out(`Bhrigu Bindu: ${SIGNS[B.sign]} ${deg(B.lon)}, ${B.nak} ${B.pada}, house ${B.house}.${n ? ` ${S.kw.has("before") ? "Last" : "Next"} pass: ${n.p} on ${fd(n.ms)} (${n.dasha}).` : ""}`,
+    ul(show.slice(0, 8).map(x => `<b>${x.p}</b> ${fd(x.ms)} <span class="mut">· age ${Math.floor(x.age)} · ${x.dasha}</span>`)), "Midpoint of the arc from Rahu forward to the Moon, mean node.", { go: "tech" });
+}
 // ---- yogas, strength, others
 function ansYogas(D, S, ctx) {
   const Y = ctx.yogas ? ctx.yogas() : []; const q = S.raw.toLowerCase();
@@ -735,6 +758,7 @@ async function ansCompare(D, S, ctx) {
 }
 // ---- a date: what happens
 function ansOnDate(D, S) {
+  if (pointMs(D, S) < E.jdToMs(D.meta.jd)) return skyOn(D, { ...S, planets: [] });
   const ms = pointMs(D, S), jd = E.msToJd(ms), B = E.bodies(jd, D.meta.ayanamsa, D.meta.node), at = dashaAt(D, ms), mo = R(D, "Moon").sign, f = festival(D, S);
   const slow = ["Saturn", "Jupiter", "Rahu", "Ketu"].map(p => { const s = Math.floor(B[p].lon / 30); return `<b>${p}</b> in ${SIGNS[s]} <span class="mut">· house ${countR(D.asc.sign, s)} from Lagna, ${countR(mo, s)} from Moon</span>`; });
   const satRel = countR(mo, Math.floor(B.Saturn.lon / 30)), ss = [12, 1, 2].includes(satRel) ? "Sade Sati" : satRel === 4 ? "Kantaka Shani" : satRel === 8 ? "Ashtama Shani" : "";
@@ -751,7 +775,7 @@ export async function answer(q, ctx) {
   const topical = [...S.kw].some(k => !GENERIC.has(k)) || S.people.length || [...S.flags].some(f => /^F_/.test(f));
   const asking = /\b(what|when|who|whom|where|which|how|is|are|does|do|will|can|kya|kab|kaun|kon|kahan|kaha|kitne|kis|kehra|kithe|kidan)\b/i.test(S.raw);
   const kinds = [S.planets.length, S.vargas.length, S.houses.length, S.lords.length, S.signs.length, S.dates.length].filter(Boolean).length;
-  const special = /chart\s+(from|se)\b|\bjaimini\b|rashi\s*drishti|\bdiary\b|karakam/i.test(S.raw);
+  const special = /bh?rigu\s*bindu|vargott?ama|chart\s+(from|se)\b|\bjaimini\b|rashi\s*drishti|\bdiary\b|karakam/i.test(S.raw);
   const follow = !special && last && (S.flags.has("WHATABOUT") || S.flags.has("AFTERTHAT") || (!asking && !topical && S.toks.length <= 4 && kinds <= 1 && S.planets.length <= 1));
   if (follow) {
     const P = last.S;
@@ -778,6 +802,7 @@ export async function answer(q, ctx) {
     else if (S.people.length && D && /\b(compare|overlay|in\s+\w+'?s?\s+chart|on\s+\w+'?s?\s+chart|falls?)\b/i.test(S.raw)) r = await go("compare", () => ansCompare(D, S, ctx));
     else if (D && /\b(chart|kundli|kundali|lagna)\s+(from|se)\b|\bfrom\s+(the\s+)?(\d+\w*\s+house|karakamsa|karakamsha|arudha|moon|sun)\b.*\b(chart|view|show)\b|\b(show|view|open)\b.*\bfrom\b/i.test(S.raw)) r = await go("from", () => ansFrom(D, S));
     else if (D && /\bjaimini\b.*\baspect|\brashi\s*drishti\b/i.test(S.raw)) r = await go("jaspect", () => ansJaimini2(D, S));
+    else if (D && /\bbh?rigu\s*bindu|\bbb\b/i.test(S.raw)) r = await go("bb", () => ansBB(D, S));
     else if (D && /\b(diary|nadi|bhrigu|year by year|saal dar saal)\b/i.test(S.raw)) r = await go("diary", () => { const J = A.jupiterDiary(D, Math.ceil(ageAt(D, Date.now())) + 15, ctx.sex ? ctx.sex() : "M"), now = Date.now(), up = J.filter(x => x.end > now).slice(0, 6);
       return out(`Jupiter now in ${SIGNS[up[0].sign]} (house ${up[0].house})${up[0].over.length ? ", over natal " + list(up[0].over) : ""}${up[0].asp.length ? "; aspecting " + list(up[0].asp.map(a => a.p)) : ""}.`,
         ul(up.map(x => `<b>${fd(x.start)} → ${fd(x.end)}</b> ${SIGNS[x.sign]} <span class="mut">· house ${x.house}${x.over.length ? " · over " + list(x.over) : ""}${x.asp.length ? " · aspects " + list(x.asp.map(a => `${a.p} (${ordn(a.k)})`)) : ""}${x.marriage ? " · marriage transit" : ""}</span>`)), "", { go: "diary" }); });
@@ -787,7 +812,9 @@ export async function answer(q, ctx) {
     else if (has("marriage") && !has("milan")) r = await go("marriage", () => needD(() => ansMarriage(D, S, ctx), "marriage"));
     else if (has("rahukaal") || has("choghadiya") || has("abhijit") || has("sunrise") || has("sunset") || (has("panchang") && !S.planets.length)) r = await go("panchang", () => ansPanchang(D, S, ctx));
     else if (has("purnima") || has("amavasya") || has("ekadashi")) r = await go("phase", () => ansPhase(D || { meta: { ayanamsa: "lahiri", node: "mean" } }, S));
-    else if (!D) r = out("Open a chart first — or ask about the Panchang, Muhurta or your library.");
+    else if ((S.dates.length || festival(SKY, S)) && (S.planets.length || /\b(planets?|grahas?|sky|where|kahan|kaha|kithe|position|positions)\b/i.test(S.raw)) && !has("when") && (!D || S.planets.length !== 1 || !natalPoints(D, S, true).some(x => x.sign != null))) r = await go("sky", () => skyOn(D, S));
+    else if (!D && S.planets.length && /\b(where|kahan|kaha|kithe|position|now|abhi)\b/i.test(S.raw)) r = await go("sky", () => skyOn(D, S));
+    else if (!D) r = out("Open a chart first — or ask about the Panchang, Muhurta, the sky on any date, or your library.");
     else if (has("sadesati") || has("dhaiya")) r = await go("sadesati", () => ansSadeSati(D, S));
     else if (has("eclipse")) r = await go("eclipse", () => ansEclipse(D, S));
     else if (has("sensitive") || F.has("BIRTHTIME")) { intent = "sensitive"; const T = A.sensitivity(D).lagna, f = x => x >= 60 ? `${(x / 60).toFixed(1)} h` : `${x.toFixed(x < 10 ? 1 : 0)} min`;
@@ -833,7 +860,7 @@ export async function answer(q, ctx) {
 
 // ------------------------------------------------------------------ catalogue for help and suggestions
 export const CATALOGUE = [
-  ["Transits", ["When will Jupiter transit over natal Saturn?", "When does Saturn enter Pisces?", "When will Saturn enter my 8th house?", "Shani meri rashi mein kab aayega?", "When will Rahu cross the 7th lord?",
+  ["Transits", ["Where was Rahu on 20 December 1993?", "Where were all planets on 26 Jan 1950?", "When will Jupiter transit over natal Saturn?", "When does Saturn enter Pisces?", "When will Saturn enter my 8th house?", "Shani meri rashi mein kab aayega?", "When will Rahu cross the 7th lord?",
     "When will Jupiter aspect natal Venus?", "Where is Jupiter now?", "What transits are active in June 2027?", "Where is Saturn on 15 Aug 2028?", "How long does Saturn stay in Aquarius?", "When is Saturn return?",
     "When will Sun cross natal Moon?", "When does Jupiter enter Rohini?", "Guru shani ke upar kab aayega?"]],
   ["Retrograde & eclipses", ["Is Mercury retrograde now?", "When is Mars next retrograde?", "Next eclipse on my Moon", "Eclipses in 2027"]],
@@ -847,7 +874,7 @@ export const CATALOGUE = [
   ["Divisional charts", ["Where is Venus in D9?", "What is the D10 lagna?", "Which planets are vargottama?", "10th lord in D10"]],
   ["Yogas & strength", ["Which yogas are in this chart?", "Is there Gajakesari yoga?", "Is this person Manglik?", "Kaal Sarp dosha?", "Strongest planet", "Weakest planet", "Shadbala of Mercury",
     "Strongest house", "Bindus in the 10th house", "Bindus where Jupiter transits next year"]],
-  ["My techniques", ["Jupiter diary", "Government job yoga?", "When will he get married?", "Shaadi kab hogi?", "Past marriage windows"]],
+  ["My techniques", ["Jupiter diary", "Bhrigu Bindu", "When will Saturn cross my Bhrigu Bindu?", "Vargottama planets", "Government job yoga?", "When will he get married?", "Shaadi kab hogi?", "Past marriage windows"]],
   ["Varshaphal, KP, Jaimini", ["Varshaphal for 2027", "Varshaphal at age 33", "Sub lord of the 7th cusp", "Ruling planets now", "Arudha Lagna", "Upapada", "Karakamsa"]],
   ["Panchang & Muhurta", ["Today's panchang", "Rahu Kaal today", "Choghadiya now", "Abhijit muhurta", "Panchang for 26 Jan 2027", "Next Purnima", "Next Amavasya", "Next Ekadashi",
     "Good dates for marriage in the next 3 months", "Griha pravesh muhurat", "Best date to buy a car", "Business opening date"]],

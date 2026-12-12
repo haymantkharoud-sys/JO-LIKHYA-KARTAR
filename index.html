@@ -455,6 +455,10 @@ svg.chart.rotd{animation:rotin .28s ease}@keyframes rotin{from{opacity:.35;trans
 .vbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 14px}.vbar .seg.sm button{height:26px}
 .fromsel{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:0}.fromsel select{height:30px;width:auto;font-size:13px;padding:0 28px 0 10px}
 .fromtag{font:500 11.5px var(--sans);color:var(--accent);margin-left:4px}
+.bbh{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}.bbh b{font:600 20px var(--serif)}
+.bbp{display:grid;grid-template-columns:90px 130px 200px 1fr;gap:12px;padding:6px 0;border-bottom:1px solid var(--hair);font-size:13.5px}.bbp.past{opacity:.5}
+svg.chart .bbm{fill:var(--accent);font-weight:600;font-size:.82em}
+@media (max-width:760px){.bbp{grid-template-columns:80px 1fr;gap:2px 10px}}
 .tbars{display:grid;grid-template-columns:1fr 1fr;gap:28px}.tbar{border-top:1px solid var(--rule);padding-top:12px;min-width:0}.tbar.on .tbh b{color:var(--ben)}
 .tbh{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}.tbh small{display:block}.tbh b{font:600 19px var(--serif)}
 .trow{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13.5px}.trow b{font-weight:600;display:block}.trow .mut{font-size:12.5px}
@@ -639,6 +643,7 @@ function tokens(code,detail,withTr,X=D){
   t[c.realLagna??c.lagna].push({s:"As"+(detail?` ${Math.floor(X.asc.deg)}°`:""),c:"asc"});
   if(!c.noPlanets)PL.forEach(p=>{const row=X.planets.find(r=>r.name===p);const dg=detail?` ${Math.floor(row.deg)}°`:"";const r=detail&&row.retro&&p!=="Rahu"&&p!=="Ketu"?"ᴿ":"";t[c.planets[p]].push({s:AB[p]+r+dg,c:X.nature[p]==="benefic"?"ben":"mal",p:X===D?p:null})});
   if(c.extra)c.extra.forEach(k=>t[k.sign].push({s:k.s,c:"tr"}));
+  if(X===D&&code==="D1"&&detail)t[Math.floor(bbLon()/30)].push({s:"BB",c:"bbm",p:"BB"});
   if(withTr&&transit)PL.forEach(p=>t[transit[p]].push({s:AB[p],c:"tr"}));
   return t}
 function textBlock(toks,cx,cy,per,detail){
@@ -654,7 +659,7 @@ function highlights(code){
     aspectsOn(c,sel.sign).forEach(a=>{const s=c.planets[a.p];if(s!==sel.sign&&s!==ls_)l.push([s,"asp"])});
     l.push([sel.sign,"sel"]);l.push([ls_,"glow"]);if(ls_!==sel.sign)arrow=[sel.sign,ls_];
     label=[ls_,ls_===sel.sign?"Lord in own house":`${lord} · lord of ${hseOf(c,sel.sign)}`];
-  }else{aspectsBy(c,sel.p).forEach(a=>l.push([a.sign,"asp"]));l.push([c.planets[sel.p],"sel"])}
+  }else if(sel.p==="BB"){l.push([Math.floor(bbLon()/30),"sel"])}else{aspectsBy(c,sel.p).forEach(a=>l.push([a.sign,"asp"]));l.push([c.planets[sel.p],"sel"])}
   return{list:l,arrow,label,keep:new Set(l.map(x=>x[0]))}}
 function chartSVG(code,detail,withTr,X=D){
   const c=X===D?eff(code):X.charts[code],T=tokens(code,detail,withTr,X),hl=X===D?highlights(code):{list:[],arrow:null,label:null,keep:null};
@@ -690,12 +695,16 @@ function popHouse(code,sign){
   ${fld("Lord",`${chip(lord)} in house ${lh} · ${SIGNS[lsign]}${lsign===sign?" (own house)":""}${dg?` <span class="mut">· ${dg}</span>`:""}`)}
   ${aspMode==="jaimini"?fld("Aspected by",as.length?as.map(a=>a.p).join(", "):'<span class="mut">No planet aspects this house</span>')
     :as.length?fld("Benefic aspects",chips(ben,a=>chip(a.p," "+ord(a.k))))+fld("Malefic aspects",chips(mal,a=>chip(a.p," "+ord(a.k)))):fld("Aspects",'<span class="mut">No planetary aspects on this house</span>')}</div>${xbtn}`}
-function popPlanet(code,p){
+function popBB(code){const c=eff(code),l=bbLon(),s=Math.floor(l/30),d=l-s*30,n=Math.floor(l/(360/27)),pd=Math.floor((l%(360/27))/(360/108))+1;
+  return`<div class="dh"><h6>Bhrigu Bindu</h6><small>${SIGNS[s]} · house ${hseOf(c,s)}</small></div><div class="dc">${fld("Position",`<span class="num">${Math.floor(d)}°${String(Math.floor(d%1*60)).padStart(2,"0")}′</span>`)}${fld("Nakshatra",`${NAKN[n]} ${pd}`)}${fld("Sign lord",chip(SL[s]))}
+  ${fld("Transits",`<button class="linkbtn" data-go="tech">See when Jupiter, Saturn, Rahu and Ketu pass over it</button>`)}</div>${xbtn}`}
+function popPlanet(code,p){if(p==="BB")return popBB(code);
   const c=eff(code),s=c.planets[p],row=D.planets.find(r=>r.name===p),by=aspectsBy(c,p),on=aspectsOn(c,s).filter(a=>a.p!==p),f=D.functional[p];
   const same=PL.filter(q=>q!==p&&c.planets[q]===s);
   let h=`<div class="dh"><h6><span class="dot ${kc(nat(p))}"></span>${p}</h6><small>${code} ${c.name} · ${SIGNS[s]} · house ${hseOf(c,s)}</small></div><div class="dc">`;
   if(code==="D1")h+=fld("Position",`<span class="num">${row.deg_str}</span>${row.retro&&p!=="Rahu"&&p!=="Ketu"?" · Retro":""}${row.combust?" · Combust":""}`)+fld("Nakshatra",nk(row.nakshatra,row.pada));
   if(c.dig[p])h+=fld("Dignity",c.dig[p]);
+  if(code==="D1"&&row.vargottama&&AST){const v=AST.vargottamaCheck(D).find(x=>x.p===p);if(v)h+=fld("Vargottama",`${v.sav} bindus · ${v.ok?'<span class="b">gives its results</span>':'<span class="m">below 25, no use</span>'}`)}
   h+=fld("Nature",`${nat(p)} <span class="mut">· ${esc(f.label)}</span>`);
   {const rh=[];for(let q=0;q<12;q++)if(SL[q]===p)rh.push(hseOf(c,q));if(rh.length)h+=fld("Rules",`house ${rh.sort((x,y)=>x-y).join(", ")}`)}
   if(same.length)h+=fld("Conjunct",chips(same,q=>chip(q)));
@@ -814,7 +823,7 @@ function setView(v,scroll=true){if(LEGACY[v]){subs[LEGACY[v]]=v;ls.set("subs",JS
 function renderView(){const w=$("#wrap");w.classList.remove("enter");void w.offsetWidth;w.classList.add("enter");const pn=panelOf(view);
   if(!D&&!ROOMS[view].free){emptyState();return}
   if(!AST&&!["overview","vim","vargas","grahas","naks","yogas","ashtaka","milan"].includes(pn)){w.innerHTML=roomTabs(view)+needAst();engineFull.then(()=>{if(panelOf(view)===pn)renderView()});return}
-  w.innerHTML=roomTabs(view)+VIEWS[pn]();if(pn==="overview")renderCharts();if(pn==="milan")runMilan();if(pn==="muhurta")runMuhurta();if(pn==="family")runFamily();if(pn==="tech")runTech();if(pn==="diary")runDiary();if(pn==="patterns")runPatterns();if(pn==="overlay")runOverlay()}
+  w.innerHTML=roomTabs(view)+VIEWS[pn]();if(pn==="overview")renderCharts();if(pn==="milan")runMilan();if(pn==="muhurta")runMuhurta();if(pn==="family")runFamily();if(pn==="tech"){runTech();runBB()}if(pn==="diary")runDiary();if(pn==="patterns")runPatterns();if(pn==="overlay")runOverlay()}
 function render(){
   const M=D.meta;$("#who").classList.remove("hidden");$("#expwrap").classList.remove("hidden");
   const when=new Date(M.local.slice(0,19)).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
@@ -1633,7 +1642,9 @@ function techView(){const G=AST.govtJob(D),ok=b=>`<span class="tk ${b?"y":"n"}">
   return`<div class="vh"><h1>My techniques</h1><p>Your own rules, read from this chart</p></div>
   <h3 class="sc">Government job</h3><p class="mut small" style="margin:-4px 0 12px">Present when A or B holds in D1. Connection: same sign, aspect, trine, sign exchange, or one in the other's sign.</p>
   <div class="tbars">${G.map(bar).join("")}</div>
-  <h3 class="sc" style="margin-top:34px">Marriage windows</h3><div id="mwin"><p class="mut">Finding Jupiter's passes…</p></div>`}
+  <h3 class="sc" style="margin-top:34px">Marriage windows</h3><div id="mwin"><p class="mut">Finding Jupiter's passes…</p></div>
+  <h3 class="sc" style="margin-top:34px">Vargottama check</h3><div id="vgwin">${vgHTML()}</div>
+  <h3 class="sc" style="margin-top:34px">Bhrigu Bindu</h3><div id="bbwin"><p class="mut">Finding the transits…</p></div>`}
 function runTech(){const sx=curSex(),k=D.meta.jd+"|"+D.asc.sign+"|"+sx;const go=()=>{const el=$("#mwin");if(!el)return;
   if(!sx){el.innerHTML=`<div class="sexq"><span>Is this a male or a female chart? The technique uses Venus for a man and Mars for a woman.</span><span class="seg"><button data-sex="M">Male</button><button data-sex="F">Female</button></span></div>`;return}
   if(mwCache.k!==k)mwCache={k,v:AST.marriageWindows(D,sx)};const M=mwCache.v,now=Date.now();
@@ -1699,6 +1710,19 @@ function charaBand(){if(!AST)return dashBand();const P=AST.chara(D).periods,now=
   <div class="lvls">${lv("Mahadasha",md)}${ad?lv("Antardasha",ad):""}</div>
   <div class="dread"><small class="sc">Reading the dasha signs</small><div>${read(md)}</div>${ad&&ad.sign!==md.sign?`<div>${read(ad)}</div>`:""}</div>
   ${nx?`<div class="hint">Next: ${SIGNS[nx.sign]} mahadasha from ${fd(nx.t0)}.</div>`:""}</div>`}
+
+/* ---- Vargottama with Ashtakavarga, Bhrigu Bindu ---- */
+function vgHTML(){const V=AST.vargottamaCheck(D);
+  return`<p class="mut small" style="margin:-4px 0 10px">Your rule: a vargottama graha gives its results only when its sign has at least 25 Sarvashtakavarga bindus.</p>`+
+  (V.length?V.map(v=>`<div class="trow"><span class="tk ${v.ok?"y":"n"}">${v.ok?"✓":"✗"}</span><div><b>${v.p}</b> vargottama in ${SIGNS[v.sign]} (house ${v.house}) <span class="mut">· ${v.sav} bindus · ${v.ok?"gives its results":"below 25, no use"}</span></div></div>`).join(""):'<p class="mut">No graha is vargottama in this chart.</p>')}
+const bbLon=()=>{const R=n=>D.planets.find(r=>r.name===n).lon,ra=R("Rahu"),mo=R("Moon");return(ra+(((mo-ra)%360)+360)%360/2)%360};
+let bbCache={k:null,v:null};
+function runBB(){const k=D.meta.jd+"|"+D.meta.ayanamsa;setTimeout(()=>{if(bbCache.k!==k)bbCache={k,v:AST.bbTransits(D,30)};const T=bbCache.v,B=T.B,el=$("#bbwin");if(!el)return;const now=Date.now();
+  const row=x=>`<div class="bbp ${x.ms<now?"past":""}"><b class="${kc(nat(x.p))}">${x.p}</b><span class="num">${fdd(x.ms)}</span><span class="mut">${x.retro&&!isNode(x.p)?"retrograde pass · ":""}age ${Math.floor(x.age)}</span><span class="mut">${x.dasha}</span></div>`;
+  const up=T.passes.filter(x=>x.ms>=now),past=T.passes.filter(x=>x.ms<now);
+  el.innerHTML=`<div class="bbh"><b>${SIGNS[B.sign]} ${Math.floor(B.deg)}°${String(Math.floor(B.deg%1*60)).padStart(2,"0")}′</b><span class="mut">${B.nak} pada ${B.pada} · house ${B.house} from the Lagna, ${B.fromMoon} from the Moon · sign lord ${B.lord}, nakshatra lord ${B.nakLord}</span></div>
+  <p class="mut small" style="margin:6px 0 10px">The midpoint of the arc from Rahu forward to the Moon (mean node). Its year is triggered when Jupiter, Saturn, Rahu or Ketu passes over it; the house it falls in shows what turns.</p>
+  ${past.length?`<details class="morefil"><summary>${past.length} earlier passes</summary>${past.map(row).join("")}</details>`:""}${up.slice(0,10).map(row).join("")||'<p class="mut">No passes in the next 30 years.</p>'}`},40)}
 /* ---- Jupiter diary ---- */
 let jdCache={k:null,v:null};
 function runDiary(){const k=D.meta.jd+"|"+D.asc.sign+"|"+curSex();setTimeout(()=>{if(jdCache.k!==k)jdCache={k,v:AST.jupiterDiary(D,90,curSex()||"M")};const J=jdCache.v,el=$("#jdres");if(!el)return;const now=Date.now(),M=AST.JUP_MEANING;
@@ -1708,7 +1732,7 @@ function runDiary(){const k=D.meta.jd+"|"+D.asc.sign+"|"+curSex();setTimeout(()=
     return`<div class="jdr ${cur?"cur":""} ${x.end<now?"past":""}"><div class="jdy"><b class="num">${yrs}</b><span class="mut small">age ${Math.max(0,Math.floor(x.age0))}${Math.floor(x.age1)!==Math.floor(x.age0)?"–"+Math.floor(x.age1):""}</span></div>
       <div class="jds"><b>${SIGNS[x.sign]}</b><span class="mut small">house ${x.house} · ${x.fromMoon} from Moon</span></div>
       <div class="jdc">${ov||'<span class="mut small">no natal graha under Jupiter</span>'}${as?`<div class="small" style="margin-top:4px">aspects ${as}</div>`:""}${mean?`<div class="mut small" style="margin-top:4px">${mean}</div>`:""}</div>
-      <div class="jdt">${cur?'<em class="chip a">Now</em>':""}${x.marriage?`<em class="chip b" title="Your marriage technique: Jupiter ${x.marriage}">Marriage transit</em>`:""}<span class="mut small">${x.dasha}</span></div></div>`};
+      <div class="jdt">${cur?'<em class="chip a">Now</em>':""}${x.marriage?`<em class="chip b" title="Your marriage technique: Jupiter ${x.marriage}">Marriage transit</em>`:""}${x.sign===Math.floor(bbLon()/30)?'<em class="chip a" title="Jupiter in the sign of the Bhrigu Bindu">Over Bhrigu Bindu</em>':""}<span class="mut small">${x.dasha}</span></div></div>`};
   const i=Math.max(0,J.findIndex(x=>x.end>now)),past=J.slice(0,i),up=J.slice(i);
   el.innerHTML=`<p class="mut small" style="margin:-6px 0 14px">Jupiter is said to activate the natal grahas it passes over, and those in its 5th, 7th and 9th. Short stays are Jupiter's retrograde visits.</p>
   ${past.length?`<details class="morefil"><summary>Earlier years (${past.length} passes from birth)</summary>${past.map(row).join("")}</details>`:""}${up.slice(0,10).map(row).join("")}${up.length>10?`<details class="morefil"><summary>Later years</summary>${up.slice(10).map(row).join("")}</details>`:""}`},30)}

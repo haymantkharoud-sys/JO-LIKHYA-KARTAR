@@ -771,7 +771,7 @@ export function kalachakra(D, method = "full", toAge = 120) {
   const mo = row(D, "Moon").lon, P = 360 / 108, pi = Math.floor(mo / P), nak = Math.floor(pi / 4), pada = pi % 4, frac = (mo - pi * P) / P;
   const g0 = KC_GROUP[nak], cyc0 = KC_CYCLES[g0][pada], param0 = kcParam(g0, pada), savya = g0 < 2;
   const deha = savya ? cyc0[0] : cyc0[8], jeeva = savya ? cyc0[8] : cyc0[0];
-  const elapsed = frac * param0, now = Date.now(), zone = D.meta.timezone || D.meta.tz;
+  const elapsed = frac * param0, now = Date.now(), zone = zoneOfMeta(D.meta);
   let k = 0, acc = 0;
   if (method !== "first") while (k < 8 && acc + KC_YEARS[cyc0[k]] <= elapsed) acc += KC_YEARS[cyc0[k++]];
   const inFirst = method === "first" ? frac * KC_YEARS[cyc0[0]] : elapsed - acc;
@@ -834,4 +834,15 @@ export function pranapada(D) {
     sunrise: rise, minutesFromSunrise: (D.meta.jd - rise) * 1440,
     moonRule: { from: fromMoon, ok: GOOD_PP.includes(fromMoon) }, navLagnaRule: { from: fromLagD9, ok: GOOD_PP.includes(fromLagD9) },
     rasiRule: { from: fromLag, ok: GOOD_PP.includes(fromLag) }, windows: wins.slice(0, 4) };
+}
+
+// ---------------------------------------------------------------- Vimshottari below pratyantar: sookshma (and prana), on demand
+// Each level splits its parent in the Vimshottari order from the parent's lord, in proportion to the lords' years (÷ 120).
+export function vimChildren(D, item) {
+  const order = VO.slice(VO.indexOf(item.lord)).concat(VO.slice(0, VO.indexOf(item.lord))), now = Date.now(), zone = zoneOfMeta(D.meta);
+  const mk = (l, a, b, y0, y) => ({ lord: l, start: stamp(a, zone), end: stamp(b, zone), t0: a, t1: b, y0, y, current: a <= now && now < b });
+  if (item.y0 != null && item.y != null) { let y = item.y0; return order.map(l => { const d = item.y * VY[l] / 120, it = mk(l, dms_(D, y), dms_(D, y + d), y, d); y += d; return it; }); }
+  // a period without dasha-year bounds (older charts): split its dates in proportion
+  const t0 = item.t0 ?? E.localToJd(item.start, "00:00:00", zone).ms, t1 = item.t1 ?? E.localToJd(item.end, "00:00:00", zone).ms; let t = t0;
+  return order.map(l => { const d = (t1 - t0) * VY[l] / 120, it = mk(l, t, t + d); t += d; return it; });
 }

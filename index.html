@@ -157,7 +157,9 @@ svg.chart .glab text{fill:var(--on-accent);font:600 10.5px var(--sans);text-anch
 .chain{font:500 30px/1.15 var(--serif);letter-spacing:-.02em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .chain i{font-style:normal;color:var(--muted);font:300 22px var(--sans)}
 .live{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent);flex:none}
-.lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:20px}
+.lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:20px}.lvls.four{grid-template-columns:repeat(4,1fr);gap:20px}.chain .sk{opacity:.8}.prline{margin-top:10px}
+.pdl{margin:0 0 8px 54px}.pdd>summary{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--hair);font-size:13px;cursor:pointer;list-style:none}.pdd>summary::-webkit-details-marker{display:none}.pdd>summary .dt{margin-left:auto}.pdd.cur>summary span:first-child{color:var(--accent)}
+.pdd .pd{margin:4px 0 10px 18px}.skr{cursor:pointer}.prl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;padding:4px 0 8px 14px}.prl .cur{color:var(--accent);font-weight:600}
 .lv b{display:block;font-weight:600;font-size:14px;margin-top:2px}.lv .until{color:var(--muted);font-size:12px}
 .prog{height:2px;background:var(--hair2);margin:9px 0 6px;border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;background:var(--accent)}
 .kar{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
@@ -389,7 +391,7 @@ tr.sav td{border-top:1px solid var(--hair2)}
 .scrub input[type=range]:focus{box-shadow:none;background:none}
 .scrub .ib.scst{width:36px;height:36px;flex:none;font-size:20px;line-height:1;border:1px solid var(--rule);border-radius:50%;background:var(--card,transparent);user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .scrow{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0}.scrow input[type=range]{flex:1;min-width:0}
-@media (max-width:760px){.scrub.birth .scrow{flex-basis:100%;order:2}.scrub.birth .scstep{order:1;margin-left:auto}.scrub.birth #scl,.scrub.birth #screset,.scrub.birth #scapply{order:3}}.scstep button{padding:0 9px;font-size:12px}
+@media (max-width:760px){.pdl{margin-left:14px}.lvls.four{grid-template-columns:1fr!important}.scrub.birth .scrow{flex-basis:100%;order:2}.scrub.birth .scstep{order:1;margin-left:auto}.scrub.birth #scl,.scrub.birth #screset,.scrub.birth #scapply{order:3}}.scstep button{padding:0 9px;font-size:12px}
 .sclive{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 2px;font-size:13.5px}.sclive span{display:flex;flex-direction:column;gap:1px}.sclive small{font-size:10px}.sclive .ok{color:var(--ben)}.sclive .no{color:var(--mal)}.scl{font-size:13px;min-width:150px}#scplay{color:var(--ink);font-size:12px}
 .sens{margin-top:14px;max-width:760px}.sb{display:grid;grid-template-columns:90px 1fr 140px;gap:14px;align-items:center;font-size:12.5px;padding:4px 0}
 .sbt{position:relative;height:8px;background:var(--fill2);border-radius:4px}.sbt i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--ben)}
@@ -754,13 +756,20 @@ function renderCharts(){
   if($("#chartm").classList.contains("on")&&modalCode&&$("#cmchart"))$("#cmchart").innerHTML=chartSVG(modalCode,true,modalCode==="D1"&&showTr)}
 const nowIn=list=>list.find(x=>x.current);
 const pctOf=x=>{const a=new Date(x.start+"T00:00:00"),b=new Date(x.end+"T00:00:00");return Math.max(0,Math.min(100,(Date.now()-a)/(b-a)*100))};
+const fdt=ms=>new Date(ms).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:(D&&D.meta.tz&&!/^UTC/.test(D.meta.tz))?D.meta.tz:undefined});
 function lvl(title,x){return`<div class="lv"><small class="sc">${title}</small><b data-lord="${x.lord}">${x.lord}</b><div class="prog"><i style="width:${pctOf(x)}%"></i></div><span class="until num">until ${fdate(x.end)}</span>${lordBlock(x.lord)}</div>`}
+function skHTML(p){if(!AST)return"";return`<div class="pd">${AST.vimChildren(D,p).map((x,i)=>`<div class="${x.current?"cur":""} skr" data-ski="${i}"><span>${p.lord} – ${x.lord}</span><span class="dt">${fdate(x.start)}</span></div>${x.current?`<div class="prl mut">${AST.vimChildren(D,x).map(y=>`<span class="${y.current?"cur":""}">${y.lord} ${fdt(y.t0)}</span>`).join("")}</div>`:""}`).join("")}</div>`}
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details[data-skp]")||!d.open)return;const box=d.querySelector(".skl");if(!box||box.innerHTML)return;
+  const[a,b,c]=d.dataset.skp.split(".").map(Number),p=D.vimshottari.mahadashas[a].sub[b].sub[c];box.innerHTML=skHTML(p)},true);
+document.addEventListener("click",e=>{const r=e.target.closest(".skr");if(!r)return;const d=r.closest("details[data-skp]");if(!d)return;const[a,b,c]=d.dataset.skp.split(".").map(Number),p=D.vimshottari.mahadashas[a].sub[b].sub[c],i=+r.dataset.ski,x=AST.vimChildren(D,p)[i];
+  const nx=r.nextElementSibling;if(nx&&nx.classList.contains("prl")){nx.remove();return}r.insertAdjacentHTML("afterend",`<div class="prl mut">${AST.vimChildren(D,x).map(y=>`<span class="${y.current?"cur":""}">${y.lord} ${fdt(y.t0)}</span>`).join("")}</div>`)});
 function dashBand(){
   const md=nowIn(D.vimshottari.mahadashas);if(!md)return`<div><div class="bh"><span class="sc">Vimshottari</span></div><span class="mut">The current period is outside the listed range.</span></div>`;
-  const ad=nowIn(md.sub),pd=ad&&nowIn(ad.sub);
+  const ad=nowIn(md.sub),pd=ad&&nowIn(ad.sub),sd=pd&&AST?nowIn(AST.vimChildren(D,pd)):null,pr=sd?nowIn(AST.vimChildren(D,sd)):null;
   return`<div><div class="bh"><span class="sc">Running dasha · Vimshottari</span><button class="link" data-go="dasha">Full timeline</button></div>
-  <div class="chain"><span class="live"></span><span data-lord="${md.lord}">${md.lord}</span><i>›</i>${ad?`<span data-lord="${ad.lord}">${ad.lord}</span>`:""}${pd?`<i>›</i><span data-lord="${pd.lord}">${pd.lord}</span>`:""}</div>
-  <div class="lvls">${lvl("Mahadasha",md)}${ad?lvl("Antardasha",ad):""}${pd?lvl("Pratyantar",pd):""}</div>
+  <div class="chain"><span class="live"></span><span data-lord="${md.lord}">${md.lord}</span><i>›</i>${ad?`<span data-lord="${ad.lord}">${ad.lord}</span>`:""}${pd?`<i>›</i><span data-lord="${pd.lord}">${pd.lord}</span>`:""}${sd?`<i>›</i><span data-lord="${sd.lord}" class="sk">${sd.lord}</span>`:""}</div>
+  <div class="lvls ${sd?"four":""}">${lvl("Mahadasha",md)}${ad?lvl("Antardasha",ad):""}${pd?lvl("Pratyantar",pd):""}${sd?lvl("Sookshma",sd):""}</div>
+  ${pr?`<div class="prline mut small">Prana: <b data-lord="${pr.lord}">${pr.lord}</b> until ${fdt(pr.t1)}</div>`:""}
   <div class="hint">Houses each lord rules and occupies, counted from each chart's own lagna. Hover or tap a lord to light it up in D1, D9 and D10.</div>${nextLine()}</div>`}
 function karBand(){
   const K=D.karakas,pick=[[K[0],"Atmakaraka"],[K[1],"Amatyakaraka"],[K[6],"Darakaraka"]];
@@ -780,11 +789,12 @@ overview(){return`<div id="glancewrap">${glanceHTML()}</div>
 dasha(){const V=D.vimshottari,md=nowIn(V.mahadashas),ad=md&&nowIn(md.sub),pd=ad&&nowIn(ad.sub);
   const t0=new Date(V.mahadashas[0].start+"T00:00:00"),t1=new Date(V.mahadashas.at(-1).end+"T00:00:00"),span=t1-t0,nowp=(Date.now()-t0)/span*100;
   let h=`<div class="vh"><h1>Vimshottari dasha</h1><p>Moon in ${nk(V.moon_nakshatra)} · balance at birth ${V.balance_str} of ${V.birth_lord}</p></div>`;
-  if(md)h+=`<div class="chain" style="margin-bottom:18px"><span class="live"></span>${md.lord}<i>›</i>${ad?ad.lord:""}${pd?`<i>›</i>${pd.lord}`:""}</div>`;
+  const sd=pd&&AST?nowIn(AST.vimChildren(D,pd)):null;
+  if(md)h+=`<div class="chain" style="margin-bottom:18px"><span class="live"></span>${md.lord}<i>›</i>${ad?ad.lord:""}${pd?`<i>›</i>${pd.lord}`:""}${sd?`<i>›</i>${sd.lord}`:""}</div>`;
   h+=`<div class="timeline">${V.mahadashas.map(m=>{const w=(new Date(m.end+"T00:00:00")-new Date(m.start+"T00:00:00"))/span*100;return`<div class="${m.current?"cur":""}" style="flex:${w}" title="${m.lord} ${fdate(m.start)} – ${fdate(m.end)}">${w>5?AB[m.lord]:""}</div>`}).join("")}</div>
-  <div class="tlx num"><span>${V.mahadashas[0].start.slice(0,4)}</span>${nowp>0&&nowp<100?`<span style="color:var(--accent);position:absolute;left:${nowp}%;transform:translateX(-50%)">Today</span>`:""}<span>${V.mahadashas.at(-1).end.slice(0,4)}</span></div><h3 class="sc">Mahadasha · Antardasha · Pratyantar</h3>`;
+  <div class="tlx num"><span>${V.mahadashas[0].start.slice(0,4)}</span>${nowp>0&&nowp<100?`<span style="color:var(--accent);position:absolute;left:${nowp}%;transform:translateX(-50%)">Today</span>`:""}<span>${V.mahadashas.at(-1).end.slice(0,4)}</span></div><h3 class="sc">Mahadasha · Antardasha · Pratyantar · Sookshma</h3><p class="mut small" style="margin:-4px 0 12px">Open a pratyantar to see its sookshma dashas, and a sookshma for its prana.</p>`;
   V.mahadashas.forEach(m=>{h+=`<details class="${m.current?"cur":""}" ${m.current?"open":""}><summary><span class="lord">${m.lord}</span><span class="dt">${fdate(m.start)} → ${fdate(m.end)}</span>${m.current?'<span class="nowtag">Running</span>':""}</summary>`;
-    m.sub.forEach(a=>{h+=`<details class="${a.current?"cur":""}" ${a.current?"open":""}><summary><span class="lord">${m.lord} – ${a.lord}</span><span class="dt">${fdate(a.start)} → ${fdate(a.end)}</span>${a.current?'<span class="nowtag">Running</span>':""}</summary><div class="pd">${a.sub.map(p=>`<div class="${p.current?"cur":""}"><span>${a.lord} – ${p.lord}</span><span class="dt">${fdate(p.start)}</span></div>`).join("")}</div></details>`});h+=`</details>`});
+    m.sub.forEach(a=>{h+=`<details class="${a.current?"cur":""}" ${a.current?"open":""}><summary><span class="lord">${m.lord} – ${a.lord}</span><span class="dt">${fdate(a.start)} → ${fdate(a.end)}</span>${a.current?'<span class="nowtag">Running</span>':""}</summary><div class="pdl">${a.sub.map((p,k)=>`<details class="pdd ${p.current?"cur":""}" data-skp="${V.mahadashas.indexOf(m)}.${m.sub.indexOf(a)}.${k}" ${p.current?"open":""}><summary><span>${a.lord} – ${p.lord}</span><span class="dt">${fdate(p.start)} → ${fdate(p.end)}</span>${p.current?'<span class="nowtag">Running</span>':""}</summary><div class="skl">${p.current?skHTML(p):""}</div></details>`).join("")}</div></details>`});h+=`</details>`});
   return h},
 vargas(){let h=`<div class="vh"><h1>Divisional charts</h1><p>Twenty vargas, Parashara rules. Tap any chart to enlarge.</p></div><div class="vgrid">${D.chart_order.map(k=>{const c=D.charts[k];return`<figure data-exp="${k}"><figcaption><b>${k} · ${c.name}</b><span>${c.signifies}</span></figcaption>${chartSVG(k,false)}</figure>`}).join("")}</div>`;
   h+=`<h3 class="sc">Sign placement across vargas</h3><div class="tw"><table class="mx"><thead><tr><th></th>${D.chart_order.map(k=>`<th>${k}</th>`).join("")}</tr></thead><tbody><tr><td><b>Lagna</b></td>${D.chart_order.map(k=>`<td>${SS[D.charts[k].lagna]}</td>`).join("")}</tr>`;

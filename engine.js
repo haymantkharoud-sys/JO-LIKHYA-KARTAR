@@ -358,7 +358,7 @@ function vimshottari(moon, birthJd, zone, ayan) {
     const out = []; let y = y0, t = ms(y0);
     for (const sl of rot(l0)) {
       const dur = spanY * VIM_YEARS[sl] / 120, ye = y + dur, e = ms(ye);
-      const item = { lord: sl, start: fmt(t), end: fmt(e), current: t <= now && now < e };
+      const item = { lord: sl, start: fmt(t), end: fmt(e), t0: t, t1: e, y0: y, y: dur, current: t <= now && now < e };
       if (depth > 1) item.sub = subs(sl, y, dur, depth - 1);
       out.push(item); y = ye; t = e;
     }
@@ -367,7 +367,7 @@ function vimshottari(moon, birthJd, zone, ayan) {
   const mds = []; let y = -frac * firstYears, t = ms(y);
   for (const ml of rot(lord)) {
     const ye = y + VIM_YEARS[ml], e = ms(ye);
-    mds.push({ lord: ml, start: fmt(t), end: fmt(e), current: t <= now && now < e, sub: subs(ml, y, VIM_YEARS[ml], 2) });
+    mds.push({ lord: ml, start: fmt(t), end: fmt(e), t0: t, t1: e, y0: y, y: VIM_YEARS[ml], current: t <= now && now < e, sub: subs(ml, y, VIM_YEARS[ml], 2) });
     y = ye; t = e;
   }
   const bal = firstYears * (1 - frac);

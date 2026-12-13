@@ -264,7 +264,8 @@ function dashaAt(D, ms) {
   const md = D.vimshottari.mahadashas.find(m => new Date(m.start) <= ms && ms < new Date(m.end));
   const ad = md && md.sub.find(a => new Date(a.start) <= ms && ms < new Date(a.end));
   const pd = ad && ad.sub && ad.sub.find(a => new Date(a.start) <= ms && ms < new Date(a.end));
-  return { md, ad, pd, str: md ? `${md.lord}${ad ? " – " + ad.lord : ""}${pd ? " – " + pd.lord : ""}` : "outside the dasha table" };
+  const sd = pd ? A.vimChildren(D, pd).find(x => x.t0 <= ms && ms < x.t1) : null;
+  return { md, ad, pd, sd, str: md ? `${md.lord}${ad ? " – " + ad.lord : ""}${pd ? " – " + pd.lord : ""}${sd ? " – " + sd.lord : ""}` : "outside the dasha table" };
 }
 const nowJd = () => E.msToJd(Date.now());
 const ageAt = (D, ms) => (ms - E.jdToMs(D.meta.jd)) / (YD * DAYMS);
@@ -476,7 +477,7 @@ function ansDasha(D, S) {
   const md = at.md; if (!md) return out("That date is outside the dasha table.");
   const meaning = dashaMeaning(D, md.lord, at.ad?.lord);
   return out(`${isNow ? "Running now" : (festival(D, S)?.name || "On " + fd(ms))}: ${at.str}.`,
-    ul([`<b>${md.lord} mahadasha</b> <span class="mut">${fd(new Date(md.start))} → ${fd(new Date(md.end))}</span>`, at.ad ? `<b>${at.ad.lord} antardasha</b> <span class="mut">${fd(new Date(at.ad.start))} → ${fd(new Date(at.ad.end))}</span>` : "", at.pd ? `<b>${at.pd.lord} pratyantar</b> <span class="mut">${fd(new Date(at.pd.start))} → ${fd(new Date(at.pd.end))}</span>` : ""].filter(Boolean)) + meaning,
+    ul([`<b>${md.lord} mahadasha</b> <span class="mut">${fd(new Date(md.start))} → ${fd(new Date(md.end))}</span>`, at.ad ? `<b>${at.ad.lord} antardasha</b> <span class="mut">${fd(new Date(at.ad.start))} → ${fd(new Date(at.ad.end))}</span>` : "", at.pd ? `<b>${at.pd.lord} pratyantar</b> <span class="mut">${fd(new Date(at.pd.start))} → ${fd(new Date(at.pd.end))}</span>` : "", at.sd ? `<b>${at.sd.lord} sookshma</b> <span class="mut">${fd(at.sd.t0)} → ${fd(at.sd.t1)}</span>` : ""].filter(Boolean)) + meaning,
     `Vimshottari from the Moon in ${D.vimshottari.moon_nakshatra}.`, { hl: md.lord, go: "vim" });
 }
 function housesOf(D, code, p) {          // houses a graha rules and occupies in a varga, counted from that varga's lagna

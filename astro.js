@@ -695,3 +695,44 @@ export function vargottamaCheck(D) {
   const sav = ashtakavarga(D).sav;
   return D.planets.filter(r => r.vargottama).map(r => ({ p: r.name, sign: r.sign, house: r.house, sav: sav[r.sign], ok: sav[r.sign] >= 25 }));
 }
+
+// ---------------------------------------------------------------- Raj Yoga, First and Second Grade (the user's rules, D1 from the Lagna)
+export function rajYoga(D) {
+  const lag = D.asc.sign, s9 = mod(lag + 8, 12), s10 = mod(lag + 9, 12), L9 = SL[s9], L10 = SL[s10];
+  const R = p => row(D, p), H = p => R(p).house, ex = p => R(p).dignity === "Exalted", asp = (p, s) => aspectsSigns(D, p).includes(s);
+  const both = L9 === L10 ? `${L9} (lord of both)` : `${L9} (9th lord) and ${L10} (10th lord)`;
+  // First grade
+  const xch = SEVEN.filter(p => p !== L10 && SL[sgn(D, L10)] === p && SL[sgn(D, p)] === L10);
+  const f1 = { ok: !!xch.length, why: xch.length ? `${L10} (10th lord) in sign exchange with ${xch.join(", ")}` : `${L10} (10th lord) is in no sign exchange` };
+  const f2 = { ok: ex(L9) && ex(L10), why: `${L9} ${ex(L9) ? "exalted" : "not exalted"}; ${L10} ${ex(L10) ? "exalted" : "not exalted"}` };
+  const f3 = { ok: H(L9) === 9 && H(L10) === 10, why: `${L9} in house ${H(L9)}; ${L10} in house ${H(L10)}` };
+  const in910 = p => [9, 10].includes(H(p));
+  const f4ok = (in910(L9) && ex(L10)) || (in910(L10) && ex(L9));
+  const f4 = { ok: L9 !== L10 && f4ok, why: f4ok ? (in910(L9) && ex(L10) ? `${L9} in house ${H(L9)}, ${L10} exalted` : `${L10} in house ${H(L10)}, ${L9} exalted`) : `neither lord sits in the 9th/10th with the other exalted` };
+  const sat = sgn(D, "Saturn"), satAsp = [[9, s9], [10, s10]].filter(([, s]) => asp("Saturn", s) || sat === mod(s + 6, 12)).map(([h]) => h);
+  const gate = { ok: !!satAsp.length, why: satAsp.length ? `Saturn (house ${H("Saturn")}) aspects the ${satAsp.map(ordn).join(" and ")} house` : `Saturn (house ${H("Saturn")}) aspects neither the 9th nor the 10th` };
+  const dus = [...new Set([L9, L10, "Saturn"])].filter(p => [6, 8, 12].includes(H(p)));
+  const clean = { ok: !dus.length, why: dus.length ? `${dus.map(p => `${p} in the ${ordn(H(p))}`).join(", ")}` : "none of the 9th lord, 10th lord and Saturn is in the 6th, 8th or 12th" };
+  const a = { ok: (L9 === "Mars" || L10 === "Mars") && H("Mars") === 3, why: L9 === "Mars" || L10 === "Mars" ? `Mars (lord of ${L9 === "Mars" ? "9th" : "10th"}) in house ${H("Mars")}${H("Mars") === 3 ? ", aspecting the 9th and 10th" : ""}` : "Mars rules neither the 9th nor the 10th" };
+  const b9 = [L9, L10].filter(p => [9, 10, 11].includes(H(p)));
+  const b = { ok: !!b9.length, why: b9.length ? b9.map(p => `${p} in house ${H(p)}`).join(", ") : `${both} not in the 9th, 10th or 11th` };
+  const c9 = [L9, L10].filter(ex);
+  const c = { ok: !!c9.length, why: c9.length ? `${[...new Set(c9)].join(" and ")} exalted` : "neither lord exalted" };
+  const js = connections(D, "Jupiter", "Saturn"), first4 = f1.ok || f2.ok || f3.ok || f4.ok;
+  const d = { ok: !!js.length && (first4 || gate.ok), why: js.length ? `Jupiter and Saturn: ${js.join(", ")}${!(first4 || gate.ok) ? " — but it counts only with one of rules 1–4 or Saturn's aspect on the 9th/10th" : ""}` : "Jupiter and Saturn are not associated" };
+  // 5: (a), (b), (c) need Saturn's aspect on the 9th or 10th; (d) needs that or one of rules 1–4; all need the 6/8/12 check
+  const f5 = { ok: clean.ok && ((gate.ok && (a.ok || b.ok || c.ok)) || d.ok), gate, clean, parts: { a, b, c, d } };
+  const first = [f1, f2, f3, f4];
+  // Second grade
+  const s1 = { ok: !!connections(D, L9, L10).length && in910(L9) && in910(L10), why: `${L9} in house ${H(L9)}, ${L10} in house ${H(L10)}${L9 !== L10 && connections(D, L9, L10).length ? "; " + connections(D, L9, L10).join(", ") : ""}` };
+  const exIn = s => D.planets.filter(r => SEVEN.includes(r.name) && r.sign === s && r.dignity === "Exalted").map(r => r.name);
+  const e9 = exIn(s9), e10 = exIn(s10);
+  const s2 = { ok: !!e9.length && !!e10.length, why: `9th: ${e9.join(", ") || "no exalted graha"}; 10th: ${e10.join(", ") || "no exalted graha"}` };
+  const exAsp = s => SEVEN.filter(p => ex(p) && asp(p, s));
+  const a9 = exAsp(s9), a10 = exAsp(s10);
+  const s3 = { ok: !!a9.length && !!a10.length, why: `9th aspected by ${a9.join(", ") || "no exalted graha"}; 10th by ${a10.join(", ") || "no exalted graha"}` };
+  const x9 = asp(L9, s10), x10 = asp(L10, s9);
+  const s4 = { ok: x9 && x10, why: `${L9} ${x9 ? "aspects" : "does not aspect"} the 10th; ${L10} ${x10 ? "aspects" : "does not aspect"} the 9th` };
+  const second = [s1, s2, s3, s4];
+  return { L9, L10, first, f5, second, firstOk: first.some(x => x.ok) || f5.ok, secondOk: second.some(x => x.ok) };
+}

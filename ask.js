@@ -669,6 +669,19 @@ function ansMuhurta(D, S, ctx) {
     ul(res.map(r => `<b>${fd(new Date(r.date + "T06:00:00"))}</b> ${r.P.vara.slice(0, 3)} <span class="mut">· ${r.why.join(", ")}${r.window ? " · " + r.window : ""}</span>`)), `At ${place.label}, ${days} days searched${D ? ", with Tara and Chandra bala" : ""}.`, { go: "muhurta" });
 }
 // ---- techniques
+const RAJRE = /\braa?ja?\s*-?\s*yoga?\b|\brajyoga\b|\b(first|second|1st|2nd)\s+grade\b/i;
+function ansRaj(D, S) {
+  const R = A.rajYoga(D), sec = /second|2nd/i.test(S.raw) && !/first|1st/i.test(S.raw), fst = /first|1st/i.test(S.raw) && !/second|2nd/i.test(S.raw);
+  const F = R.first, P = R.f5.parts, nm = ["10th house exchange", "9th and 10th lords exalted", "own lords in 9th and 10th", "one lord in 9th/10th, other exalted"];
+  const fHits = F.map((x, i) => x.ok ? `${i + 1} (${nm[i]}): ${x.why}` : null).filter(Boolean);
+  if (R.f5.ok) fHits.push(`5 (${["a", "b", "c", "d"].filter(k => P[k].ok).join(", ")}): ${R.f5.gate.ok ? R.f5.gate.why + "; " : ""}${["a", "b", "c", "d"].filter(k => P[k].ok).map(k => P[k].why).join("; ")}`);
+  const sHits = R.second.map((x, i) => x.ok ? `${i + 1}: ${x.why}` : null).filter(Boolean);
+  const title = sec ? `Second grade rajyoga is ${R.secondOk ? "present" : "not present"}.` : fst ? `First grade raj yoga is ${R.firstOk ? "present" : "not present"}.`
+    : `First grade raj yoga: ${R.firstOk ? "present" : "not present"}. Second grade rajyoga: ${R.secondOk ? "present" : "not present"}.`;
+  const items = [...(!sec ? (fHits.length ? fHits.map(h => `<b>First grade</b> rule ${h}`) : ["<b>First grade</b> <span class=\"mut\">no rule holds</span>"]) : []),
+    ...(!fst ? (sHits.length ? sHits.map(h => `<b>Second grade</b> rule ${h}`) : ["<b>Second grade</b> <span class=\"mut\">no rule holds</span>"]) : [])];
+  return out(title, ul(items), `D1 from the Lagna · 9th lord ${R.L9}, 10th lord ${R.L10}. Full checklist on My techniques.`, { go: "tech" });
+}
 function ansGovt(D) {
   const G = A.govtJob(D), on = G.filter(g => g.yoga), now = Date.now();
   const nxt = on.length ? on[0].timing.find(t => new Date(t.end) > now) : null;
@@ -726,6 +739,8 @@ async function ansLibrary(D, S, ctx) {
     }
     else if (S.kw.has("dasha") || S.kw.has("start")) { const want = S.planets[0]?.p, md = C.vimshottari.mahadashas.find(m => new Date(m.start) >= rg.a && new Date(m.start) < rg.b && (!want || m.lord === want)); const ad = !md && want ? C.vimshottari.mahadashas.flatMap(m => m.sub.map(a => ({ ...a, md: m.lord }))).find(a => a.lord === want && new Date(a.start) >= rg.a && new Date(a.start) < rg.b) : null;
       if (md) hit = `${md.lord} mahadasha from ${fd(new Date(md.start))}`; else if (ad) hit = `${ad.md} – ${ad.lord} from ${fd(new Date(ad.start))}`; }
+    else if (RAJRE.test(S.raw)) { const R = A.rajYoga(C), sec = /second|2nd/i.test(S.raw) && !/first|1st/i.test(S.raw), fst = /first|1st/i.test(S.raw) && !/second|2nd/i.test(S.raw);
+      const g = [fst || !sec ? (R.firstOk ? "first grade" : null) : null, sec || !fst ? (R.secondOk ? "second grade" : null) : null].filter(Boolean); if (g.length) hit = g.join(" and "); }
     else if (S.kw.has("govt")) { const g = A.govtJob(C).filter(z => z.yoga); if (g.length) hit = `from the ${list(g.map(z => z.from))}`; }
     else if (S.kw.has("marriage")) { if (!x.sex) continue; const w = A.marriageWindows(C, x.sex).windows.find(w => w.end > rg.a && w.start < rg.b); if (w) hit = `${fd(w.start)} → ${fd(w.end)}`; }
     else {
@@ -775,7 +790,7 @@ export async function answer(q, ctx) {
   const topical = [...S.kw].some(k => !GENERIC.has(k)) || S.people.length || [...S.flags].some(f => /^F_/.test(f));
   const asking = /\b(what|when|who|whom|where|which|how|is|are|does|do|will|can|kya|kab|kaun|kon|kahan|kaha|kitne|kis|kehra|kithe|kidan)\b/i.test(S.raw);
   const kinds = [S.planets.length, S.vargas.length, S.houses.length, S.lords.length, S.signs.length, S.dates.length].filter(Boolean).length;
-  const special = /bh?rigu\s*bindu|vargott?ama|chart\s+(from|se)\b|\bjaimini\b|rashi\s*drishti|\bdiary\b|karakam/i.test(S.raw);
+  const special = /raa?ja?\s*-?\s*yoga|rajyoga|grade\b|bh?rigu\s*bindu|vargott?ama|chart\s+(from|se)\b|\bjaimini\b|rashi\s*drishti|\bdiary\b|karakam/i.test(S.raw);
   const follow = !special && last && (S.flags.has("WHATABOUT") || S.flags.has("AFTERTHAT") || (!asking && !topical && S.toks.length <= 4 && kinds <= 1 && S.planets.length <= 1));
   if (follow) {
     const P = last.S;
@@ -806,6 +821,7 @@ export async function answer(q, ctx) {
     else if (D && /\b(diary|nadi|bhrigu|year by year|saal dar saal)\b/i.test(S.raw)) r = await go("diary", () => { const J = A.jupiterDiary(D, Math.ceil(ageAt(D, Date.now())) + 15, ctx.sex ? ctx.sex() : "M"), now = Date.now(), up = J.filter(x => x.end > now).slice(0, 6);
       return out(`Jupiter now in ${SIGNS[up[0].sign]} (house ${up[0].house})${up[0].over.length ? ", over natal " + list(up[0].over) : ""}${up[0].asp.length ? "; aspecting " + list(up[0].asp.map(a => a.p)) : ""}.`,
         ul(up.map(x => `<b>${fd(x.start)} → ${fd(x.end)}</b> ${SIGNS[x.sign]} <span class="mut">· house ${x.house}${x.over.length ? " · over " + list(x.over) : ""}${x.asp.length ? " · aspects " + list(x.asp.map(a => `${a.p} (${ordn(a.k)})`)) : ""}${x.marriage ? " · marriage transit" : ""}</span>`)), "", { go: "diary" }); });
+    else if (RAJRE.test(S.raw)) r = await go("raj", () => needD(() => ansRaj(D, S), "raj"));
     else if (has("govt")) r = await go("govt", () => needD(() => ansGovt(D), "govt"));
     else if (has("abhijit") || has("rahukaal") || has("choghadiya")) r = await go("panchang", () => ansPanchang(D, S, ctx));
     else if (has("muhurta") || (has("gooddate")) || ((has("griha") || has("vehicle") || has("business") || has("property")) && (has("when") || has("benefic")))) r = await go("muhurta", () => ansMuhurta(D, S, ctx));
@@ -874,7 +890,7 @@ export const CATALOGUE = [
   ["Divisional charts", ["Where is Venus in D9?", "What is the D10 lagna?", "Which planets are vargottama?", "10th lord in D10"]],
   ["Yogas & strength", ["Which yogas are in this chart?", "Is there Gajakesari yoga?", "Is this person Manglik?", "Kaal Sarp dosha?", "Strongest planet", "Weakest planet", "Shadbala of Mercury",
     "Strongest house", "Bindus in the 10th house", "Bindus where Jupiter transits next year"]],
-  ["My techniques", ["Jupiter diary", "Bhrigu Bindu", "When will Saturn cross my Bhrigu Bindu?", "Vargottama planets", "Government job yoga?", "When will he get married?", "Shaadi kab hogi?", "Past marriage windows"]],
+  ["My techniques", ["Raj yoga?", "First grade raj yoga", "Who has second grade rajyoga?", "Jupiter diary", "Bhrigu Bindu", "When will Saturn cross my Bhrigu Bindu?", "Vargottama planets", "Government job yoga?", "When will he get married?", "Shaadi kab hogi?", "Past marriage windows"]],
   ["Varshaphal, KP, Jaimini", ["Varshaphal for 2027", "Varshaphal at age 33", "Sub lord of the 7th cusp", "Ruling planets now", "Arudha Lagna", "Upapada", "Karakamsa"]],
   ["Panchang & Muhurta", ["Today's panchang", "Rahu Kaal today", "Choghadiya now", "Abhijit muhurta", "Panchang for 26 Jan 2027", "Next Purnima", "Next Amavasya", "Next Ekadashi",
     "Good dates for marriage in the next 3 months", "Griha pravesh muhurat", "Best date to buy a car", "Business opening date"]],

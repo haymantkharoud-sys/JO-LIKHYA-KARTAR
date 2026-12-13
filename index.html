@@ -459,6 +459,7 @@ svg.chart.rotd{animation:rotin .28s ease}@keyframes rotin{from{opacity:.35;trans
 .bbp{display:grid;grid-template-columns:90px 130px 200px 1fr;gap:12px;padding:6px 0;border-bottom:1px solid var(--hair);font-size:13.5px}.bbp.past{opacity:.5}
 svg.chart .bbm{fill:var(--accent);font-weight:600;font-size:.82em}
 @media (max-width:760px){.bbp{grid-template-columns:80px 1fr;gap:2px 10px}}
+.trow.sub{padding-left:22px}.trow.sub b{font-weight:500}
 .tbars{display:grid;grid-template-columns:1fr 1fr;gap:28px}.tbar{border-top:1px solid var(--rule);padding-top:12px;min-width:0}.tbar.on .tbh b{color:var(--ben)}
 .tbh{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}.tbh small{display:block}.tbh b{font:600 19px var(--serif)}
 .trow{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13.5px}.trow b{font-weight:600;display:block}.trow .mut{font-size:12.5px}
@@ -1643,6 +1644,8 @@ function techView(){const G=AST.govtJob(D),ok=b=>`<span class="tk ${b?"y":"n"}">
   return`<div class="vh"><h1>My techniques</h1><p>Your own rules, read from this chart</p></div>
   <h3 class="sc">Government job</h3><p class="mut small" style="margin:-4px 0 12px">Present when A or B holds in D1. Connection: same sign, aspect, trine, sign exchange, or one in the other's sign.</p>
   <div class="tbars">${G.map(bar).join("")}</div>
+  <h3 class="sc" style="margin-top:34px">Raj Yoga</h3><p class="mut small" style="margin:-4px 0 12px">D1, from the Lagna. Present when any one rule holds.</p>
+  ${rajHTML()}
   <h3 class="sc" style="margin-top:34px">Marriage windows</h3><div id="mwin"><p class="mut">Finding Jupiter's passes…</p></div>
   <h3 class="sc" style="margin-top:34px">Vargottama check</h3><div id="vgwin">${vgHTML()}</div>
   <h3 class="sc" style="margin-top:34px">Bhrigu Bindu</h3><div id="bbwin"><p class="mut">Finding the transits…</p></div>`}
@@ -1712,6 +1715,17 @@ function charaBand(){if(!AST)return dashBand();const P=AST.chara(D).periods,now=
   <div class="dread"><small class="sc">Reading the dasha signs</small><div>${read(md)}</div>${ad&&ad.sign!==md.sign?`<div>${read(ad)}</div>`:""}</div>
   ${nx?`<div class="hint">Next: ${SIGNS[nx.sign]} mahadasha from ${fd(nx.t0)}.</div>`:""}</div>`}
 
+/* ---- Raj Yoga, First and Second Grade ---- */
+function rajHTML(){const R=AST.rajYoga(D),ok=b=>`<span class="tk ${b?"y":"n"}">${b?"✓":"✗"}</span>`,row=(b,t,w)=>`<div class="trow">${ok(b)}<div><b>${t}</b><span class="mut">${w}</span></div></div>`;
+  const F=R.first,P=R.f5.parts,S=R.second,L=`9th lord ${R.L9} · 10th lord ${R.L10}`;
+  const sub=(b,t,w)=>`<div class="trow sub">${ok(b)}<div><b>${t}</b><span class="mut">${w}</span></div></div>`;
+  return`<div class="tbars"><div class="tbar ${R.firstOk?"on":""}"><div class="tbh"><div><small class="sc">First grade raj yoga</small><b>${R.firstOk?"Present":"Not present"}</b></div><span class="mut small">${L} · president, prime minister, minister, head of a big government organisation</span></div>
+  ${row(F[0].ok,"1 · 10th house has an exchange",F[0].why)}${row(F[1].ok,"2 · 9th and 10th lords exalted",F[1].why)}${row(F[2].ok,"3 · 9th and 10th occupied by their own lords",F[2].why)}${row(F[3].ok,"4 · One lord in the 9th or 10th, the other exalted",F[3].why)}
+  ${row(R.f5.ok,"5 · Saturn aspects the 9th or 10th, and one of (a)–(d)",R.f5.gate.why+(!R.f5.gate.ok&&P.d.ok?` · (d) still counts through rule ${F.map((x,i)=>x.ok?i+1:0).filter(Boolean).join(", ")}`:""))}
+  ${sub(P.a.ok,"(a) Mars lords the 9th or 10th and aspects both from the 3rd",P.a.why)}${sub(P.b.ok,"(b) 9th or 10th lord in the 9th, 10th or 11th",P.b.why)}${sub(P.c.ok,"(c) 9th or 10th lord exalted",P.c.why)}${sub(P.d.ok,"(d) Jupiter and Saturn associated",P.d.why)}
+  ${sub(R.f5.clean.ok,"9th lord, 10th lord and Saturn not in the 6th, 8th or 12th",R.f5.clean.why)}</div>
+  <div class="tbar ${R.secondOk?"on":""}"><div class="tbh"><div><small class="sc">Second grade rajyoga</small><b>${R.secondOk?"Present":"Not present"}</b></div><span class="mut small">${L} · senator, commissioner, big government officer, high-rank executive</span></div>
+  ${row(S[0].ok,"1 · 9th and 10th lords associated, in the 9th or 10th",S[0].why)}${row(S[1].ok,"2 · 9th and 10th occupied by exalted planets",S[1].why)}${row(S[2].ok,"3 · 9th and 10th aspected by exalted planets",S[2].why)}${row(S[3].ok,"4 · 9th and 10th have an aspect exchange",S[3].why)}</div></div>`}
 /* ---- Vargottama with Ashtakavarga, Bhrigu Bindu ---- */
 function vgHTML(){const V=AST.vargottamaCheck(D);
   return`<p class="mut small" style="margin:-4px 0 10px">Your rule: a vargottama graha gives its results only when its sign has at least 25 Sarvashtakavarga bindus.</p>`+

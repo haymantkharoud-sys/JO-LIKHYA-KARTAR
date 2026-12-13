@@ -736,3 +736,66 @@ export function rajYoga(D) {
   const second = [s1, s2, s3, s4];
   return { L9, L10, first, f5, second, firstOk: first.some(x => x.ok) || f5.ok, secondOk: second.some(x => x.ok) };
 }
+
+// ---------------------------------------------------------------- Kalachakra dasha (BPHS; full-cycle fraction method)
+// Researched Dec 2026 against BPHS (Santhanam, G.C. Sharma), PVR Narasimha Rao's tutorial and JHora, Sanjay Rath (SJC 2005),
+// Sumeet Chugh, Maitreya (Saravali) and PyJHora. The most widely followed reading:
+//  · the Moon's nakshatra pada picks one of 16 nine-sign cycles (4 groups × 4 padas); Revati is in the Ashwini group (BPHS 46.58)
+//  · balance: the fraction of the pada the Moon has crossed × the cycle's paramayus has already elapsed at birth
+//  · antardashas: the same cycle's nine signs, starting from the dasha sign, each = dasha years × sign years ÷ paramayus
+//  · after the ninth sign the next pada's cycle follows (pada 4 passes to pada 1 of the other group in the same chakra)
+//  · gatis (BPHS): Manduka Vi→Cn, Le→Ge; Markati Le→Cn (a turn back at Cancer/Leo); Simhavalokana Pi→Sc, Sg→Ar (and mirrors)
+export const KC_YEARS = [7, 16, 9, 21, 5, 9, 16, 7, 10, 4, 4, 10];
+const KC_GROUP = (() => { const g = Array(27); [0, 2, 6, 8, 12, 14, 18, 20, 24, 26].forEach(n => g[n] = 0); [1, 7, 13, 19, 25].forEach(n => g[n] = 1);
+  [3, 9, 15, 21].forEach(n => g[n] = 2); [4, 5, 10, 11, 16, 17, 22, 23].forEach(n => g[n] = 3); return g; })();
+const KC_CYCLES = [
+  [[0, 1, 2, 3, 4, 5, 6, 7, 8], [9, 10, 11, 7, 6, 5, 3, 4, 2], [1, 0, 11, 10, 9, 8, 0, 1, 2], [3, 4, 5, 6, 7, 8, 9, 10, 11]],      // Savya I (Ashwini)
+  [[7, 6, 5, 3, 4, 2, 1, 0, 11], [10, 9, 8, 0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11, 7, 6, 5], [3, 4, 2, 1, 0, 11, 10, 9, 8]],      // Savya II (Bharani)
+  [[8, 9, 10, 11, 0, 1, 2, 4, 3], [5, 6, 7, 11, 10, 9, 8, 7, 6], [5, 4, 3, 2, 1, 0, 8, 9, 10], [11, 0, 1, 2, 4, 3, 5, 6, 7]],      // Apasavya I (Rohini)
+  [[11, 10, 9, 8, 7, 6, 5, 4, 3], [2, 1, 0, 8, 9, 10, 11, 0, 1], [2, 4, 3, 5, 6, 7, 11, 10, 9], [8, 7, 6, 5, 4, 3, 2, 1, 0]]];     // Apasavya II (Mrigashira)
+const KC_GNAME = ["Savya I (Ashwini group)", "Savya II (Bharani group)", "Apasavya I (Rohini group)", "Apasavya II (Mrigashira group)"];
+const kcParam = (g, p) => KC_CYCLES[g][p].reduce((s, x) => s + KC_YEARS[x], 0);
+const kcNext = (g, p) => p < 3 ? [g, p + 1] : [g ^ 1, 0];
+// a gati on the step a→b, given the direction of the step before it
+function kcGati(a, b, prevDir) {
+  const d = mod(b - a, 12), pair = (x, y) => a === x && b === y;
+  if ((d === 4 || d === 8) && (pair(11, 7) || pair(8, 0) || pair(7, 11) || pair(0, 8))) return "Simhavalokana";
+  if ((d === 2 || d === 10) && (pair(5, 3) || pair(4, 2) || pair(3, 5) || pair(2, 4))) return "Manduka";
+  if ((pair(4, 3) || pair(3, 4)) && prevDir && (d === 1 ? 1 : -1) !== prevDir) return "Markati";
+  return null;
+}
+const kcDir = (a, b) => { const d = mod(b - a, 12); return d === 0 ? 0 : d <= 6 ? 1 : -1; };
+// method "full": the pada fraction is applied to the whole cycle (BPHS as translated by Santhanam; JHora; Sanjay Rath; Sumeet Chugh)
+// method "first": the pada fraction is applied to the cycle's first dasha only (B.V. Raman; Phaladeepika 22.10)
+export function kalachakra(D, method = "full", toAge = 120) {
+  const mo = row(D, "Moon").lon, P = 360 / 108, pi = Math.floor(mo / P), nak = Math.floor(pi / 4), pada = pi % 4, frac = (mo - pi * P) / P;
+  const g0 = KC_GROUP[nak], cyc0 = KC_CYCLES[g0][pada], param0 = kcParam(g0, pada), savya = g0 < 2;
+  const deha = savya ? cyc0[0] : cyc0[8], jeeva = savya ? cyc0[8] : cyc0[0];
+  const elapsed = frac * param0, now = Date.now(), zone = D.meta.timezone || D.meta.tz;
+  let k = 0, acc = 0;
+  if (method !== "first") while (k < 8 && acc + KC_YEARS[cyc0[k]] <= elapsed) acc += KC_YEARS[cyc0[k++]];
+  const inFirst = method === "first" ? frac * KC_YEARS[cyc0[0]] : elapsed - acc;
+  const stampY = y => { const t = dms_(D, y); return { t, s: stamp(t, zone) }; };
+  // sub-periods: the cycle's nine signs from position i, each = span × years ÷ paramayus
+  const subs = (g, p, i, y0, span, depth) => { const c = KC_CYCLES[g][p], par = kcParam(g, p), out = []; let y = y0, prevDir = 0, prev = null;
+    for (let j = 0; j < 9; j++) { const ix = (i + j) % 9, s = c[ix], dur = span * KC_YEARS[s] / par, a = stampY(y), b = stampY(y + dur);
+      const gati = prev == null ? null : kcGati(prev, s, prevDir);
+      const it = { sign: s, lord: SL[s], t0: a.t, t1: b.t, start: a.s, end: b.s, current: a.t <= now && now < b.t, gati };
+      if (depth > 1) it.sub = subs(g, p, ix, y, dur, depth - 1);
+      out.push(it); if (prev != null) prevDir = kcDir(prev, s) || prevDir; prev = s; y += dur; }
+    return out; };
+  const periods = []; let g = g0, p = pada, i = k, y = -inFirst, prev = k > 0 ? cyc0[k - 1] : null, prevDir = k > 1 ? kcDir(cyc0[k - 2], cyc0[k - 1]) : 0, cycleNo = 0;
+  while (y < toAge) {
+    const c = KC_CYCLES[g][p], s = c[i], yrs = KC_YEARS[s], a = stampY(y), b = stampY(y + yrs);
+    const gati = prev == null ? null : kcGati(prev, s, prevDir);
+    periods.push({ sign: s, lord: SL[s], years: yrs, t0: a.t, t1: b.t, start: a.s, end: b.s, current: a.t <= now && now < b.t, gati,
+      cycle: { group: g, pada: p + 1, name: KC_GNAME[g], param: kcParam(g, p), birth: cycleNo === 0 },
+      deha: cycleNo === 0 && s === deha && (savya ? i === 0 : i === 8), jeeva: cycleNo === 0 && s === jeeva && (savya ? i === 8 : i === 0),
+      sub: subs(g, p, i, y, yrs, 2) });
+    if (prev != null) prevDir = kcDir(prev, s) || prevDir; prev = s; y += yrs;
+    if (++i === 9) { [g, p] = kcNext(g, p); i = 0; cycleNo++; }
+  }
+  const inSign = s => D.planets.filter(r => r.sign === s && r.name !== "Ascendant").map(r => r.name);
+  return { method: method === "first" ? "first" : "full", nakshatra: E.NAKSHATRAS[nak], pada: pada + 1, group: KC_GNAME[g0], savya, cycle: cyc0, paramayus: param0, deha, jeeva,
+    dehaGrahas: inSign(deha), jeevaGrahas: inSign(jeeva), elapsed, balance: KC_YEARS[cyc0[k]] - inFirst, first: cyc0[k], periods };
+}

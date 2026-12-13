@@ -459,6 +459,9 @@ svg.chart.rotd{animation:rotin .28s ease}@keyframes rotin{from{opacity:.35;trans
 .bbp{display:grid;grid-template-columns:90px 130px 200px 1fr;gap:12px;padding:6px 0;border-bottom:1px solid var(--hair);font-size:13.5px}.bbp.past{opacity:.5}
 svg.chart .bbm{fill:var(--accent);font-weight:600;font-size:.82em}
 @media (max-width:760px){.bbp{grid-template-columns:80px 1fr;gap:2px 10px}}
+.kcdj{display:grid;grid-template-columns:1fr 1fr 2fr;gap:22px;margin:4px 0 26px;padding:14px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}.kcdj>div{display:flex;flex-direction:column;gap:2px;min-width:0}.kcdj b{font:600 17px var(--serif)}
+.kcnext{margin:18px 0 6px;color:var(--accent)}.seg.kcm button{white-space:nowrap}
+@media (max-width:760px){.kcdj{grid-template-columns:1fr 1fr}.kcdj>div:last-child{grid-column:1/-1}.seg.kcm{display:flex;width:100%}.seg.kcm button{flex:1;white-space:normal;font-size:12px}}
 .trow.sub{padding-left:22px}.trow.sub b{font-weight:500}
 .tbars{display:grid;grid-template-columns:1fr 1fr;gap:28px}.tbar{border-top:1px solid var(--rule);padding-top:12px;min-width:0}.tbar.on .tbh b{color:var(--ben)}
 .tbh{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}.tbh small{display:block}.tbh b{font:600 19px var(--serif)}
@@ -1045,6 +1048,7 @@ function openNak(i){
   <h3 class="sc" style="margin-top:22px">In this chart</h3>${here.length||moonHere?`<div class="here">${moonHere?`<div><span><b>Janma nakshatra</b> · Vimshottari begins with ${D.vimshottari.birth_lord}</span><span class="mut">balance ${D.vimshottari.balance_str}</span></div>`:""}${here.map(h=>`<div><span><b>${h.n}</b> · pada ${h.pd}</span><span class="mut num">${h.x}</span></div>`).join("")}</div>`:`<div class="mut">No planets or Lagna fall here.</div>`}</div>
   <div class="nkfoot"><button class="btn" data-nkgo="${i-1}">‹ ${NAKN[(i+26)%27]}</button><span style="text-align:center">Summarised from K. Srinivas, “27 Nakshatras”.</span><button class="btn" data-nkgo="${i+1}">${NAKN[(i+1)%27]} ›</button></div>`;
   openModal("#nakm")}
+document.addEventListener("click",e=>{const km=e.target.closest("[data-kcm]");if(km){ls.set("kcm",km.dataset.kcm);const y=scrollY;render();scrollTo(0,y);return}});
 document.addEventListener("click",e=>{const g=e.target.closest("[data-nkgo]");if(g){openNak(+g.dataset.nkgo);return}
   const t=e.target.closest("[data-nak]");if(t&&D&&+t.dataset.nak>=0){e.preventDefault();clearSel();openNak(+t.dataset.nak)}});
 
@@ -1105,7 +1109,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("#expwrap"))menu(fals
 /* ---------- command palette ---------- */
 let palItems=[],palI=0;
 function actions(){const a=[
-  ...[["overview","Chart","overview"],["dasha:vim","Vimshottari dasha","dasha"],["dasha:yogini","Yogini dasha","dasha"],["dasha:chara","Chara dasha (Jaimini)","dasha"],
+  ...[["overview","Chart","overview"],["dasha:vim","Vimshottari dasha","dasha"],["dasha:yogini","Yogini dasha","dasha"],["dasha:chara","Chara dasha (Jaimini)","dasha"],["dasha:kala","Kalachakra dasha","dasha"],
     ["gochar:timeline","Gochar timeline · Sade Sati","gochar"],["gochar:double","Double transit","gochar"],["gochar:varsha","Varshaphal · annual chart","gochar"],["gochar:diary","Jupiter diary · year by year","gochar"],
     ["analysis:yogas","Yogas & doshas","yogas"],["analysis:strength","Shadbala & Bhava Bala","yogas"],["analysis:ashtaka","Ashtakavarga","ashtaka"],["analysis:jaimini","Jaimini · Arudhas, Karakamsa","yogas"],["analysis:kp","KP · cusps, sub lords, significators","yogas"],
     ["charts:vargas","Divisional charts","vargas"],["charts:chalit","Bhava Chalit","vargas"],["charts:grahas","Grahas, houses, Gulika","grahas"],["charts:naks","Nakshatras","naks"],
@@ -1147,7 +1151,7 @@ async function chartOfLib(x){const k=x.id+"|"+(x.updated||"");if(!askCache.has(k
 function curSex(){return(lib.find(x=>x.id===libId)||{}).sex||form?.sex||""}
 async function setSex(v){const rec=lib.find(x=>x.id===libId);if(rec){rec.sex=v;rec.updated=Date.now();await saveLib()}if(form)form.sex=v;mwCache={k:null,v:null};jdCache={k:null,v:null}}
 function askCtx(){return{D,lib,sex:curSex,current:lib.find(x=>x.id===libId)||null,chartOf:chartOfLib,home:homePlace,last:askLast,
-  yogas:()=>D?findYogas():[],yogasFor:C=>{const o=D;D=C;try{return findYogas()}finally{D=o}},milan:(a,b)=>ashtakoot(a,b),kpNow:()=>{try{return kpNow()}catch{return null}}}}
+  yogas:()=>D?findYogas():[],yogasFor:C=>{const o=D;D=C;try{return findYogas()}finally{D=o}},milan:(a,b)=>ashtakoot(a,b),kpNow:()=>{try{return kpNow()}catch{return null}},kcm:()=>kcMethod()}}
 function openAsk(q){const k=D?D.meta.jd+"|"+D.meta.name:"none";if(askFor!==k){askFor=k;askLast=null;askLog=[]}
   drawAsk();openModal("#askp",false);const i=$("#askq");i.value="";setTimeout(()=>i.focus(),40);if(q)runAsk(q)}
 function askCard(a,i){const btns=[a.hl&&D?`<button class="btn" data-ahl="${a.hl}">Show ${a.hl} on chart</button>`:"",a.go&&(D||["today","muhurta","milan"].includes(a.go))?`<button class="btn" data-ago="${a.go}">Open ${{diary:"Jupiter diary",vim:"Vimshottari",yogini:"Yogini",chara:"Chara dasha",varsha:"Varshaphal",strength:"Strength",kp:"KP",jaimini:"Jaimini",yogas:"Yogas",ashtaka:"Ashtakavarga",tech:"My techniques",vargas:"Vargas",naks:"Nakshatras",today:"Panchang",muhurta:"Muhurta",milan:"Milan",overview:"Chart"}[a.go]||"page"}</button>`:""].join("");
@@ -1560,7 +1564,7 @@ $("#wrap").addEventListener("change",e=>{if(e.target.id==="mg"||e.target.id==="m
    ===================================================================== */
 const ROOMS={
  overview:{label:"Chart",icon:"overview"},
- dasha:{label:"Dasha",icon:"dasha",subs:[["vim","Vimshottari"],["yogini","Yogini"],["chara","Chara"]]},
+ dasha:{label:"Dasha",icon:"dasha",subs:[["vim","Vimshottari"],["yogini","Yogini"],["chara","Chara"],["kala","Kalachakra"]]},
  gochar:{label:"Gochar",icon:"gochar",subs:[["timeline","Timeline"],["double","Double transit"],["varsha","Varshaphal"],["diary","Jupiter diary"]]},
  analysis:{label:"Analysis",icon:"yogas",subs:[["yogas","Yogas"],["tech","My techniques"],["strength","Strength"],["ashtaka","Ashtakavarga"],["jaimini","Jaimini"],["kp","KP"]]},
  charts:{label:"Charts",icon:"vargas",subs:[["vargas","Vargas"],["chalit","Chalit"],["grahas","Grahas"],["naks","Nakshatras"]]},
@@ -1569,7 +1573,7 @@ const ROOMS={
  panchang:{label:"Panchang",icon:"sun",free:1,subs:[["today","Today"],["muhurta","Muhurta"]]},
 };
 const MOBILE_ROOMS=["overview","dasha","gochar","analysis"];
-const LEGACY={diary:"gochar",tech:"analysis",overlay:"milan",patterns:"family",vim:"dasha",yogini:"dasha",chara:"dasha",timeline:"gochar",double:"gochar",varsha:"gochar",strength:"analysis",jaimini:"analysis",kp:"analysis",chalit:"charts",today:"panchang",muhurta:"panchang",grahas:"charts",naks:"charts",yogas:"analysis",ashtaka:"analysis"};
+const LEGACY={kala:"dasha",diary:"gochar",tech:"analysis",overlay:"milan",patterns:"family",vim:"dasha",yogini:"dasha",chara:"dasha",timeline:"gochar",double:"gochar",varsha:"gochar",strength:"analysis",jaimini:"analysis",kp:"analysis",chalit:"charts",today:"panchang",muhurta:"panchang",grahas:"charts",naks:"charts",yogas:"analysis",ashtaka:"analysis"};
 let subs=JSON.parse(ls.get("subs","{}")||"{}");
 function panelOf(room){const R=ROOMS[room];if(!R.subs)return room;const s=subs[room];return R.subs.some(x=>x[0]===s)?s:R.subs[0][0]}
 function roomTabs(room){const R=ROOMS[room];if(!R.subs)return"";const cur=panelOf(room);
@@ -1611,6 +1615,7 @@ chara(){if(!AST)return needAst();const C=AST.chara(D),cur=C.periods.find(x=>x.cu
   ${periodTimeline(C.periods.map(p=>({label:SS[p.sign],title:`${SIGNS[p.sign]} ${p.years}y`,t0:p.t0,t1:p.t1,cur:p.current})))}
   <h3 class="sc">Sign dashas · antardashas</h3>${periodTree(C.periods,m=>`${SIGNS[m.sign]} <span class="mut" style="font-weight:400">lord ${m.lord} · ${m.years}y</span>`,a=>SIGNS[a.sign])}
   <p class="mut small">Years are counted from each sign to its lord; a lord in its own sign gives 12 years, exaltation adds one and debilitation removes one. Scorpio and Aquarius use the stronger of their two lords.</p>`},
+kala(){if(!AST)return needAst();return kalaView()},
 timeline(){if(!AST)return needAst();return gocharTimeline()},
 double(){if(!AST)return needAst();return doubleTransitView()},
 varsha(){if(!AST)return needAst();return varshaView()},
@@ -1715,6 +1720,23 @@ function charaBand(){if(!AST)return dashBand();const P=AST.chara(D).periods,now=
   <div class="dread"><small class="sc">Reading the dasha signs</small><div>${read(md)}</div>${ad&&ad.sign!==md.sign?`<div>${read(ad)}</div>`:""}</div>
   ${nx?`<div class="hint">Next: ${SIGNS[nx.sign]} mahadasha from ${fd(nx.t0)}.</div>`:""}</div>`}
 
+/* ---- Kalachakra dasha ---- */
+const kcMethod=()=>ls.get("kcm","full")==="first"?"first":"full";
+function kalaView(){const K=AST.kalachakra(D,kcMethod()),end=E_life(),P=K.periods.filter(p=>p.t0<end),cur=P.find(x=>x.current),ca=cur&&cur.sub.find(x=>x.current),cp=ca&&ca.sub&&ca.sub.find(x=>x.current);
+  const gl=g=>g?`<em class="chip ${g==="Simhavalokana"?"m":"a"}" title="${{Manduka:"Frog's leap: one sign skipped",Markati:"Monkey's leap: a turn back at Cancer/Leo",Simhavalokana:"Lion's glance: a leap to the trine"}[g]}">${g} gati</em>`:"";
+  const tag=m=>`${m.deha?'<em class="chip b">Deha</em>':""}${m.jeeva?'<em class="chip b">Jeeva</em>':""}${gl(m.gati)}`;
+  const gr=a=>a.length?a.join(", "):"no graha";
+  let lastCycle=null;
+  const tree=P.map(m=>{const nc=!m.cycle.birth&&lastCycle!==m.cycle.name+m.cycle.pada?`<p class="kcnext sc">Next cycle · ${m.cycle.name}, pada ${m.cycle.pada} · ${m.cycle.param} years</p>`:"";lastCycle=m.cycle.name+m.cycle.pada;
+    return nc+`<details class="${m.current?"cur":""}" ${m.current?"open":""}><summary><span class="lord">${SIGNS[m.sign]} <span class="mut" style="font-weight:400">${m.lord} · ${m.years}y</span> ${tag(m)}</span><span class="dt">${fdate(m.start)} → ${fdate(m.end)}</span>${m.current?'<span class="nowtag">Running</span>':""}</summary>
+    <div class="pd">${m.sub.map(a=>`<div class="${a.current?"cur":""}"><span>${SIGNS[a.sign]}${a.gati?` <em class="mut small">· ${a.gati}</em>`:""}</span><span class="dt">${fdate(a.start)}</span></div>`).join("")}</div></details>`}).join("");
+  return`<div class="vh"><h1>Kalachakra dasha</h1><p>Moon in ${K.nakshatra} pada ${K.pada} · ${K.group} · paramayus ${K.paramayus} years · ${K.method==="first"?"first dasha":"cycle"} balance at birth ${fmtYrs(K.balance)} of ${SIGNS[K.first]}</p></div>
+  <div class="seg kcm" style="margin:-4px 0 16px"><button data-kcm="full" class="${K.method==="full"?"on":""}">Full cycle · BPHS, Santhanam, JHora</button><button data-kcm="first" class="${K.method==="first"?"on":""}">First dasha · B.V. Raman</button></div>
+  ${cur?`<div class="chain" style="margin-bottom:18px"><span class="live"></span>${SIGNS[cur.sign]}<span class="cl">${cur.lord}</span><i>›</i>${ca?`${SIGNS[ca.sign]}<span class="cl">${ca.lord}</span>`:""}${cp?`<i>›</i>${SIGNS[cp.sign]}<span class="cl">${cp.lord}</span>`:""}</div>`:""}
+  ${periodTimeline(P.map(p=>({label:SS[p.sign],title:`${SIGNS[p.sign]} ${p.years}y${p.gati?" · "+p.gati:""}`,t0:p.t0,t1:p.t1,cur:p.current})))}
+  <div class="kcdj"><div><small class="sc">Deha · body</small><b>${SIGNS[K.deha]}</b><span class="mut">${gr(K.dehaGrahas)}</span></div><div><small class="sc">Jeeva · life</small><b>${SIGNS[K.jeeva]}</b><span class="mut">${gr(K.jeevaGrahas)}</span></div><div><small class="sc">Birth cycle</small><b>${K.cycle.map(x=>SS[x]).join(" ")}</b><span class="mut">${K.savya?"Savya: Deha first, Jeeva last":"Apasavya: Jeeva first, Deha last"}</span></div></div>
+  <h3 class="sc">Sign dashas · antardashas</h3>${tree}
+  <p class="mut small">Each sign runs for its lord's years (Sun 5, Moon 21, Mars 7, Mercury 9, Jupiter 10, Venus 16, Saturn 4). Antardashas follow the same cycle from the dasha sign, each dasha years × sign years ÷ paramayus. Gatis are the jumps Parashara names: Manduka (Virgo → Cancer, Leo → Gemini), Markati (Leo → Cancer) and Simhavalokana (Pisces → Scorpio, Sagittarius → Aries); their dashas are read as difficult. Malefics in the Deha or Jeeva sign are read for health.</p>`}
 /* ---- Raj Yoga, First and Second Grade ---- */
 function rajHTML(){const R=AST.rajYoga(D),ok=b=>`<span class="tk ${b?"y":"n"}">${b?"✓":"✗"}</span>`,row=(b,t,w)=>`<div class="trow">${ok(b)}<div><b>${t}</b><span class="mut">${w}</span></div></div>`;
   const F=R.first,P=R.f5.parts,S=R.second,L=`9th lord ${R.L9} · 10th lord ${R.L10}`;

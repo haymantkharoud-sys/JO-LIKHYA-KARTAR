@@ -669,6 +669,14 @@ function ansMuhurta(D, S, ctx) {
     ul(res.map(r => `<b>${fd(new Date(r.date + "T06:00:00"))}</b> ${r.P.vara.slice(0, 3)} <span class="mut">· ${r.why.join(", ")}${r.window ? " · " + r.window : ""}</span>`)), `At ${place.label}, ${days} days searched${D ? ", with Tara and Chandra bala" : ""}.`, { go: "muhurta" });
 }
 // ---- techniques
+function ansKala(D, S, ctx) {
+  const K = A.kalachakra(D, ctx.kcm ? ctx.kcm() : "full"), now = Date.now(), m = K.periods.find(p => p.current), a = m && m.sub.find(x => x.current);
+  const nx = K.periods.find(p => p.t0 > now), gs = K.periods.filter(p => p.gati && p.t0 > now).slice(0, 3);
+  return out(m ? `Kalachakra: ${SIGNS[m.sign]} dasha (${m.lord}) ${fd(m.t0)} → ${fd(m.t1)}${a ? `, ${SIGNS[a.sign]} antardasha till ${fd(a.t1)}` : ""}.` : "Kalachakra dasha.",
+    ul([`<b>Moon</b> ${K.nakshatra} pada ${K.pada} · ${K.group} · paramayus ${K.paramayus}`, `<b>Deha</b> ${SIGNS[K.deha]}${K.dehaGrahas.length ? " (" + list(K.dehaGrahas) + ")" : ""} · <b>Jeeva</b> ${SIGNS[K.jeeva]}${K.jeevaGrahas.length ? " (" + list(K.jeevaGrahas) + ")" : ""}`,
+      nx ? `<b>Next</b> ${SIGNS[nx.sign]} from ${fd(nx.t0)}${nx.gati ? " · " + nx.gati + " gati" : ""}` : "", gs.length ? `<b>Gatis ahead</b> ${gs.map(g => `${SIGNS[g.sign]} ${g.gati} (${fd(g.t0)})`).join(", ")}` : ""].filter(Boolean)),
+    K.method === "first" ? "First dasha method (B.V. Raman)." : "Full cycle method (BPHS, Santhanam, JHora).", { go: "kala" });
+}
 const RAJRE = /\braa?ja?\s*-?\s*yoga?\b|\brajyoga\b|\b(first|second|1st|2nd)\s+grade\b/i;
 function ansRaj(D, S) {
   const R = A.rajYoga(D), sec = /second|2nd/i.test(S.raw) && !/first|1st/i.test(S.raw), fst = /first|1st/i.test(S.raw) && !/second|2nd/i.test(S.raw);
@@ -790,7 +798,7 @@ export async function answer(q, ctx) {
   const topical = [...S.kw].some(k => !GENERIC.has(k)) || S.people.length || [...S.flags].some(f => /^F_/.test(f));
   const asking = /\b(what|when|who|whom|where|which|how|is|are|does|do|will|can|kya|kab|kaun|kon|kahan|kaha|kitne|kis|kehra|kithe|kidan)\b/i.test(S.raw);
   const kinds = [S.planets.length, S.vargas.length, S.houses.length, S.lords.length, S.signs.length, S.dates.length].filter(Boolean).length;
-  const special = /raa?ja?\s*-?\s*yoga|rajyoga|grade\b|bh?rigu\s*bindu|vargott?ama|chart\s+(from|se)\b|\bjaimini\b|rashi\s*drishti|\bdiary\b|karakam/i.test(S.raw);
+  const special = /ka+la?\s*-?\s*chakra|kalchakra|raa?ja?\s*-?\s*yoga|rajyoga|grade\b|bh?rigu\s*bindu|vargott?ama|chart\s+(from|se)\b|\bjaimini\b|rashi\s*drishti|\bdiary\b|karakam/i.test(S.raw);
   const follow = !special && last && (S.flags.has("WHATABOUT") || S.flags.has("AFTERTHAT") || (!asking && !topical && S.toks.length <= 4 && kinds <= 1 && S.planets.length <= 1));
   if (follow) {
     const P = last.S;
@@ -821,6 +829,7 @@ export async function answer(q, ctx) {
     else if (D && /\b(diary|nadi|bhrigu|year by year|saal dar saal)\b/i.test(S.raw)) r = await go("diary", () => { const J = A.jupiterDiary(D, Math.ceil(ageAt(D, Date.now())) + 15, ctx.sex ? ctx.sex() : "M"), now = Date.now(), up = J.filter(x => x.end > now).slice(0, 6);
       return out(`Jupiter now in ${SIGNS[up[0].sign]} (house ${up[0].house})${up[0].over.length ? ", over natal " + list(up[0].over) : ""}${up[0].asp.length ? "; aspecting " + list(up[0].asp.map(a => a.p)) : ""}.`,
         ul(up.map(x => `<b>${fd(x.start)} → ${fd(x.end)}</b> ${SIGNS[x.sign]} <span class="mut">· house ${x.house}${x.over.length ? " · over " + list(x.over) : ""}${x.asp.length ? " · aspects " + list(x.asp.map(a => `${a.p} (${ordn(a.k)})`)) : ""}${x.marriage ? " · marriage transit" : ""}</span>`)), "", { go: "diary" }); });
+    else if (/\bka+la?\s*-?\s*chakra\b|\bkalchakra\b|\bkcd\b/i.test(S.raw)) r = await go("kala", () => needD(() => ansKala(D, S, ctx), "kala"));
     else if (RAJRE.test(S.raw)) r = await go("raj", () => needD(() => ansRaj(D, S), "raj"));
     else if (has("govt")) r = await go("govt", () => needD(() => ansGovt(D), "govt"));
     else if (has("abhijit") || has("rahukaal") || has("choghadiya")) r = await go("panchang", () => ansPanchang(D, S, ctx));
@@ -881,7 +890,7 @@ export const CATALOGUE = [
     "When will Sun cross natal Moon?", "When does Jupiter enter Rohini?", "Guru shani ke upar kab aayega?"]],
   ["Retrograde & eclipses", ["Is Mercury retrograde now?", "When is Mars next retrograde?", "Next eclipse on my Moon", "Eclipses in 2027"]],
   ["Sade Sati", ["Is Sade Sati running?", "When does Sade Sati start?", "List every Sade Sati in life", "When is the next Dhaiya?"]],
-  ["Dashas", ["Which dasha is running now?", "Which dasha runs in March 2029?", "Dasha at age 30", "When does Venus mahadasha start?", "When does Venus antardasha begin?", "What comes after this antardasha?",
+  ["Dashas", ["Kalachakra dasha", "Which dasha is running now?", "Which dasha runs in March 2029?", "Dasha at age 30", "When does Venus mahadasha start?", "When does Venus antardasha begin?", "What comes after this antardasha?",
     "How long is left in the mahadasha?", "What does the Saturn mahadasha mean?", "Yogini dasha now", "Chara dasha now", "What happens in Diwali 2027?"]],
   ["Birth chart", ["Where is Mars?", "Who is the 7th lord?", "Where is the 10th lord from the Moon?", "What is in the 10th house?", "Who aspects the 7th house?", "What does Jupiter aspect?",
     "Which planets are exalted?", "Which planets are debilitated?", "Retrograde planets", "Is Venus with Saturn?", "Any sign exchange?", "What is my Lagna?", "Moon sign and nakshatra", "Who is the Yogakaraka?",

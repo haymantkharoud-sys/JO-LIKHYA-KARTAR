@@ -386,7 +386,11 @@ tr.sav td{border-top:1px solid var(--hair2)}
 /* scrubber */
 .scrub{display:flex;align-items:center;gap:14px;margin-top:20px;padding:12px 0 0;flex-wrap:wrap}
 .scrub input[type=range]{flex:1;min-width:180px;height:24px;padding:0;background:none;border:0;box-shadow:none;accent-color:var(--accent)}
-.scrub input[type=range]:focus{box-shadow:none;background:none}.scl{font-size:13px;min-width:150px}#scplay{color:var(--ink);font-size:12px}
+.scrub input[type=range]:focus{box-shadow:none;background:none}
+.scrub .ib.scst{width:36px;height:36px;flex:none;font-size:20px;line-height:1;border:1px solid var(--rule);border-radius:50%;background:var(--card,transparent);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.scrow{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0}.scrow input[type=range]{flex:1;min-width:0}
+@media (max-width:760px){.scrub.birth .scrow{flex-basis:100%;order:2}.scrub.birth .scstep{order:1;margin-left:auto}.scrub.birth #scl,.scrub.birth #screset,.scrub.birth #scapply{order:3}}.scstep button{padding:0 9px;font-size:12px}
+.sclive{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 2px;font-size:13.5px}.sclive span{display:flex;flex-direction:column;gap:1px}.sclive small{font-size:10px}.sclive .ok{color:var(--ben)}.sclive .no{color:var(--mal)}.scl{font-size:13px;min-width:150px}#scplay{color:var(--ink);font-size:12px}
 .sens{margin-top:14px;max-width:760px}.sb{display:grid;grid-template-columns:90px 1fr 140px;gap:14px;align-items:center;font-size:12.5px;padding:4px 0}
 .sbt{position:relative;height:8px;background:var(--fill2);border-radius:4px}.sbt i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--ben)}
 .sbt i.a{background:#C9932B}.sbt i.m{background:var(--mal)}.sbt em{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}.sbv{color:var(--muted);text-align:right}
@@ -1957,40 +1961,56 @@ $("#wrap").addEventListener("click",e=>{const f=e.target.closest("[data-fam]");i
 /* =====================================================================
    Time scrubber & birth-time sensitivity (Chart room)
    ===================================================================== */
+// transit mode: val in days; birth mode: val in seconds (±60 min, 15-second steps)
 let scrub={mode:"tr",val:0,base:null,playing:null,sens:null};
-function scrubHTML(){const tr=scrub.mode==="tr";
-  return`<div class="scrub"><div class="seg" id="scm"><button data-sm="tr" class="${tr?"on":""}">Transits</button><button data-sm="birth" class="${tr?"":"on"}">Birth time</button></div>
-  <input type="range" id="scr" min="${tr?-730:-60}" max="${tr?3650:60}" step="1" value="${scrub.val}">
-  ${tr?`<button class="ib" id="scplay" title="Play">${scrub.playing?"❚❚":"▶"}</button>`:""}
+const BLIM=3600,bstep=()=>{const v=+ls.get("bstep","15");return[15,60,300].includes(v)?v:15};
+const fmtOff=v=>{const a=Math.abs(v),m=Math.floor(a/60),s=a%60;return`${v<0?"−":"+"}${m?m+"m":""}${m&&s?" ":""}${s||!m?s+"s":""}`};
+function scrubHTML(){const tr=scrub.mode==="tr",st=bstep();
+  return`<div class="scrub ${tr?"":"birth"}"><div class="seg" id="scm"><button data-sm="tr" class="${tr?"on":""}">Transits</button><button data-sm="birth" class="${tr?"":"on"}">Birth time</button></div>
+  ${tr?"":`<div class="scrow"><button class="ib scst" data-sstep="-1" title="Earlier by ${fmtOff(st).slice(1)} (← key)">−</button>`}
+  <input type="range" id="scr" min="${tr?-730:-BLIM}" max="${tr?3650:BLIM}" step="${tr?1:15}" value="${scrub.val}">
+  ${tr?`<button class="ib" id="scplay" title="Play">${scrub.playing?"❚❚":"▶"}</button>`:`<button class="ib scst" data-sstep="1" title="Later by ${fmtOff(st).slice(1)} (→ key)">+</button></div>
+  <div class="seg scstep">${[[15,"15 s"],[60,"1 min"],[300,"5 min"]].map(([v,l])=>`<button data-bstep="${v}" class="${st===v?"on":""}">${l}</button>`).join("")}</div>`}
   <span class="scl num" id="scl">${scrubLabel()}</span>
   ${scrub.val?`<button class="link" id="screset">Reset</button>`:""}${!tr&&scrub.val?`<button class="btn primary" id="scapply" style="height:28px">Use this time</button>`:""}</div>
-  ${tr?"":`<div id="sens">${sensHTML()}</div>`}`}
+  ${tr?"":`<div class="sclive num" id="sclive">${liveHTML()}</div><div id="sens">${sensHTML()}</div>`}`}
+function liveHTML(){if(!D||scrub.mode!=="birth")return"";const P=ppOf(),c9=D.charts.D9.lagna,c10=D.charts.D10.lagna;
+  return`<span><small class="sc">Lagna</small>${SIGNS[D.asc.sign]} ${Math.floor(D.asc.deg)}°${String(Math.floor(D.asc.deg%1*60)).padStart(2,"0")}′</span><span><small class="sc">D9</small>${SIGNS[c9]}</span><span><small class="sc">D10</small>${SIGNS[c10]}</span><span><small class="sc">Moon</small>${D.planets.find(r=>r.name==="Moon").nakshatra} ${D.planets.find(r=>r.name==="Moon").pada}</span>${P?`<span class="${P.moonRule.ok?"ok":"no"}"><small class="sc">Pranapada</small>${P.moonRule.ok?"✓":"✗"} ${ordn(P.moonRule.from)} from D9 Moon</span>`:""}`}
 function scrubLabel(){if(scrub.mode==="tr"){const d=new Date(Date.now()+scrub.val*864e5);return scrub.val?`${d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} <span class="mut">· ${scrub.val>0?"+":""}${Math.abs(scrub.val)>=60?(scrub.val/30.44).toFixed(0)+" mo":scrub.val+" d"}</span>`:"Today"}
-  const t=(scrub.base||D).meta.time.slice(0,5);if(!scrub.val)return`Born ${t}`;const ms=ENG.localToJd(form.date,form.time.length===5?form.time+":00":form.time,AST.zoneOfMeta((scrub.base||D).meta)).ms+scrub.val*6e4;
-  return`${ENG.localTime(ms,AST.zoneOfMeta((scrub.base||D).meta)).slice(0,5)} <span class="mut">· ${scrub.val>0?"+":""}${scrub.val} min</span>`}
+  const B=scrub.base||D,bt=B.meta.time.length===5?B.meta.time+":00":B.meta.time;if(!scrub.val)return`Born ${bt}`;const z=AST.zoneOfMeta(B.meta),ms=ENG.localToJd(B.meta.date,bt,z).ms+scrub.val*1e3;
+  return`${ENG.localTime(ms,z)} <span class="mut">· ${fmtOff(scrub.val)}</span>`}
 function sensHTML(){if(!AST)return"";const B=scrub.base||D;if(!scrub.sens||scrub.sens.D!==B)scrub.sens={D:B,r:AST.sensitivity(B)};const S=scrub.sens.r,lim=60;
   const bar=(lab,b,a,unit="min")=>{const L=b??S.maxMin,R=a??S.maxMin,l=Math.min(L,lim)/lim*50,r=Math.min(R,lim)/lim*50,tone=Math.min(L,R)<2?"m":Math.min(L,R)<10?"a":"b";
     const f=v=>v==null?`>${S.maxMin}`:v<1?`${Math.round(v*60)}s`:v>=90?`${(v/60).toFixed(1)}h`:`${+v.toFixed(1)}`;
     return`<div class="sb"><span class="sbl">${lab}</span><span class="sbt"><i class="${tone}" style="left:${50-l}%;width:${l+r}%"></i><em></em></span><span class="sbv num">−${f(L)} / +${f(R)} ${unit}</span></div>`};
   return`<div class="sens"><div class="sc" style="margin-bottom:8px">How far the birth time can move before…</div>
   ${bar("D1 lagna",S.lagna.D1.before,S.lagna.D1.after)}${bar("D9 lagna",S.lagna.D9.before,S.lagna.D9.after)}${bar("D10 lagna",S.lagna.D10.before,S.lagna.D10.after)}${bar("D60 lagna",S.lagna.D60.before,S.lagna.D60.after)}${bar("Moon pada",S.moonPada.before,S.moonPada.after)}
-  <p class="mut small" style="margin:8px 0 0">The bar shows ±1 hour. Short spans (red) mean that chart needs an accurate birth time; drag the slider to see what changes.</p>
+  <p class="mut small" style="margin:8px 0 0">The bar shows ±1 hour. Short spans (red) mean that chart needs an accurate birth time; step with − and + (or the ← → keys) to see what changes.</p>
   <button class="linkbtn" data-act2="rect" style="margin-top:10px">Rectify from life events…</button></div>`}
-function scrubRefresh(full){const box=$("#scrubwrap");if(box&&full)box.innerHTML=scrubHTML();else{const l=$("#scl");if(l)l.innerHTML=scrubLabel()}}
+function scrubRefresh(full){const box=$("#scrubwrap");if(box&&full)box.innerHTML=scrubHTML();else{const l=$("#scl");if(l)l.innerHTML=scrubLabel();const v=$("#sclive");if(v)v.innerHTML=liveHTML()}}
+function stepScrub(dir){if(scrub.mode!=="birth")return;const v=Math.max(-BLIM,Math.min(BLIM,scrub.val+dir*bstep()));if(v===scrub.val)return;const had=!!scrub.val;scrub.val=v;const r=$("#scr");if(r)r.value=v;applyScrub();if(had!==!!scrub.val)scrubRefresh(true)}
+let stepHold=null;const stopHold=()=>{if(stepHold){clearTimeout(stepHold.t);clearInterval(stepHold.i);stepHold=null}};
+$("#wrap").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-sstep]");if(!b||e.button>0)return;e.preventDefault();const d=+b.dataset.sstep;stopHold();stepScrub(d);
+  stepHold={t:setTimeout(()=>{stepHold&&(stepHold.i=setInterval(()=>stepScrub(d),110))},420)}});
+["pointerup","pointerleave","pointercancel","blur"].forEach(ev=>(ev==="blur"?window:$("#wrap")).addEventListener(ev,stopHold));
+document.addEventListener("keydown",e=>{if(scrub.mode!=="birth"||view!=="overview"||!D||(e.key!=="ArrowLeft"&&e.key!=="ArrowRight"))return;const t=e.target;
+  if(t.closest&&(t.closest("input,select,textarea,[contenteditable]")||$(".modal.on")))return;e.preventDefault();stepScrub(e.key==="ArrowRight"?1:-1)});
 let scrubRAF=0;
 function applyScrub(){if(!ENG)return;if(scrub.mode==="tr"){const jd=ENG.msToJd(Date.now()+scrub.val*864e5),B=ENG.bodies(jd,D.meta.ayanamsa,D.meta.node);transit=Object.fromEntries(PL.map(p=>[p,Math.floor(B[p].lon/30)]));
     if(scrub.val&&!showTr){showTr=true;$("#trbtn").classList.add("on")}renderCharts();refreshTransit();const t=$(".trn .sc");if(t&&scrub.val)t.textContent="Transits on "+new Date(Date.now()+scrub.val*864e5).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
-  else{const B=scrub.base||D;if(!scrub.base)scrub.base=D;const z=AST.zoneOfMeta(B.meta),ms=ENG.localToJd(B.meta.date,B.meta.time,z).ms+scrub.val*6e4,m=B.meta;
+  else{const B=scrub.base||D;if(!scrub.base)scrub.base=D;const z=AST.zoneOfMeta(B.meta),ms=ENG.localToJd(B.meta.date,B.meta.time,z).ms+scrub.val*1e3,m=B.meta;
     D=ENG.compute(ENG.localDate(ms,z),ENG.localTime(ms,z),m.lat,m.lon,z.kind==="fixed"?null:m.tz,m.ayanamsa,m.node,z.kind==="fixed"?String(z.off/36e5):null,m.name);avCache=null;
     renderCharts();const g=$("#glancewrap");if(g)g.innerHTML=glanceHTML();const b=$("#bandwrap");if(b)b.innerHTML=`${dashBand()}${karBand()}`}
   scrubRefresh(false)}
 $("#wrap").addEventListener("input",e=>{if(e.target.id!=="scr")return;scrub.val=+e.target.value;cancelAnimationFrame(scrubRAF);scrubRAF=requestAnimationFrame(()=>{applyScrub();const r=$("#screset"),a=$("#scapply");if(!!scrub.val!==!!r||(scrub.mode==="birth"&&!!scrub.val!==!!a))scrubRefresh(true)})});
 $("#wrap").addEventListener("click",async e=>{const m=e.target.closest("[data-sm]");
   if(m){resetScrub();scrub.mode=m.dataset.sm;scrubRefresh(true);return}
+  const bs=e.target.closest("[data-bstep]");if(bs){ls.set("bstep",bs.dataset.bstep);scrubRefresh(true);return}
+  if(e.target.closest("[data-sstep]")&&e.detail===0){stepScrub(+e.target.closest("[data-sstep]").dataset.sstep);return}
   if(e.target.closest("#screset")){resetScrub();scrubRefresh(true);return}
   if(e.target.closest("#scplay")){if(scrub.playing){clearInterval(scrub.playing);scrub.playing=null}else scrub.playing=setInterval(()=>{scrub.val=Math.min(3650,scrub.val+7);const r=$("#scr");if(r)r.value=scrub.val;applyScrub();if(scrub.val>=3650){clearInterval(scrub.playing);scrub.playing=null;scrubRefresh(true)}},90);scrubRefresh(true);return}
   if(e.target.closest("#scapply")){const t=D.meta.time,d=D.meta.date;const rec=lib.find(x=>x.id===libId);form={...form,date:d,time:t};scrub.base=null;scrub.val=0;
-    if(rec){Object.assign(rec,{date:d,time:t,updated:Date.now()});await saveLib()}toast(`Birth time set to ${t.slice(0,5)}${rec?" and saved":""}`);show(form)}});
+    if(rec){Object.assign(rec,{date:d,time:t,updated:Date.now()});await saveLib()}toast(`Birth time set to ${t}${rec?" and saved":""}`);show(form)}});
 function resetScrub(){if(scrub.playing){clearInterval(scrub.playing);scrub.playing=null}if(scrub.mode==="birth"&&scrub.base){D=scrub.base;avCache=null;scrub.base=null;renderView()}
   else if(scrub.mode==="tr"&&scrub.val){scrub.val=0;transit=null;loadTransit().then(()=>{renderCharts();refreshTransit()})}scrub.val=0}
 

@@ -11,6 +11,8 @@ const countR = (a, b) => mod(b - a, 12) + 1;
 export const ordn = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");                       // inclusive count from sign a to sign b
 export const zoneOfMeta = m => { const t = m.tz || "UTC"; const f = /^UTC([+-][\d.]+)$/.exec(t); return f ? E.zoneOf(null, f[1]) : E.zoneOf(t); };
 const birthMs = D => E.jdToMs(D.meta.jd);
+// dasha years -> moment, by the dasha year in Settings (true sidereal by default)
+const dms_ = (D, y) => E.jdToMs(E.dashaClock(D.meta.jd, D.meta.ayanamsa).at(y));
 const row = (D, p) => D.planets.find(r => r.name === p);
 const houseOf = (D, s) => mod(s - D.asc.sign, 12) + 1;
 
@@ -24,14 +26,14 @@ export const YOGINI = [["Mangala", "Moon", 1], ["Pingala", "Sun", 2], ["Dhanya",
 export function yogini(D) {
   const zone = zoneOfMeta(D.meta), [ni, , frac] = E.nakInfo(D.planets[1].lon);
   const first = mod(ni + 1 + 3, 8) === 0 ? 7 : mod(ni + 1 + 3, 8) - 1;   // (nakshatra no. + 3) mod 8 -> 1 Mangala … 0 Sankata
-  let t = birthMs(D) - frac * YOGINI[first][2] * YD * DAY;
+  let y = -frac * YOGINI[first][2], t = dms_(D, y);
   const out = [];
   for (let k = 0; k < 24; k++) {                                           // three 36-year cycles
-    const i = (first + k) % 8, [name, lord, yrs] = YOGINI[i], t1 = t + yrs * YD * DAY, sub = [];
-    let s = t;
-    for (let j = 0; j < 8; j++) { const [n2, l2, y2] = YOGINI[(i + j) % 8], d = yrs * y2 / 36 * YD * DAY; sub.push({ name: n2, lord: l2, t0: s, t1: s + d, start: stamp(s, zone), end: stamp(s + d, zone) }); s += d; }
+    const i = (first + k) % 8, [name, lord, yrs] = YOGINI[i], y1 = y + yrs, t1 = dms_(D, y1), sub = [];
+    let ys = y, s = t;
+    for (let j = 0; j < 8; j++) { const [n2, l2, y2] = YOGINI[(i + j) % 8], ye = ys + yrs * y2 / 36, e = dms_(D, ye); sub.push({ name: n2, lord: l2, t0: s, t1: e, start: stamp(s, zone), end: stamp(e, zone) }); ys = ye; s = e; }
     out.push({ name, lord, years: yrs, t0: t, t1, start: stamp(t, zone), end: stamp(t1, zone), sub });
-    t = t1;
+    y = y1; t = t1;
   }
   const bal = YOGINI[first][2] * (1 - frac);
   return { periods: mark(out), first: YOGINI[first][0], balance: bal };
@@ -67,12 +69,12 @@ export function chara(D) {
     const dg = dignityIn(L, h); if (dg === "Exalted") y += 1; else if (dg === "Debilitated") y -= 1;
     return { y, L };
   };
-  let t = birthMs(D); const out = [];
+  let Y = 0, t = birthMs(D); const out = [];
   for (const s of seq) {
-    const { y, L } = dur(s), t1 = t + y * YD * DAY, fwd = [0, 4, 5, 6, 10, 11].includes(s), sub = [];
-    for (let k = 0; k < 12; k++) { const ss = mod(s + (fwd ? 1 + k : -1 - k), 12), a = t + k * (t1 - t) / 12, b = t + (k + 1) * (t1 - t) / 12; sub.push({ sign: ss, t0: a, t1: b, start: stamp(a, zone), end: stamp(b, zone) }); }
+    const { y, L } = dur(s), Y1 = Y + y, t1 = dms_(D, Y1), fwd = [0, 4, 5, 6, 10, 11].includes(s), sub = [];
+    for (let k = 0; k < 12; k++) { const ss = mod(s + (fwd ? 1 + k : -1 - k), 12), a = dms_(D, Y + k * y / 12), b = dms_(D, Y + (k + 1) * y / 12); sub.push({ sign: ss, t0: a, t1: b, start: stamp(a, zone), end: stamp(b, zone) }); }
     out.push({ sign: s, lord: L, years: y, t0: t, t1, start: stamp(t, zone), end: stamp(t1, zone), sub });
-    t = t1;
+    Y = Y1; t = t1;
   }
   return { periods: mark(out), direction: back ? "anti-zodiacal" : "zodiacal" };
 }
@@ -236,13 +238,14 @@ export function varshaphal(D, age, place = null) {
   const yearLord = { p: pick.p, why: ben.length === 1 ? "the only office-bearer aspecting the Varsha Lagna with a friendly aspect" : ben.length > 1 ? "first in priority among those with a friendly aspect on the Varsha Lagna" : mal.length ? "aspects the Varsha Lagna (inimical aspect)" : "no office-bearer aspects the Varsha Lagna; first in priority" };
   // Mudda dasha: Vimshottari compressed into one year, seeded from the natal Moon's nakshatra lord progressed by completed years
   const [, , frac] = E.nakInfo(D.planets[1].lon), seed = VO[(VO.indexOf(D.vimshottari.birth_lord) + age) % 9];
-  const yearDays = YD, mudda = []; let t = ms, i0 = VO.indexOf(seed);
+  // the Varsha year runs solar return to solar return; its divisions follow the dasha year setting
+  const C = E.dashaClock(jd, D.meta.ayanamsa), at = y => E.jdToMs(C.at(y)), mudda = []; let y = 0, t = ms, i0 = VO.indexOf(seed);
   for (let k = 0; k < 9; k++) {
-    const l = VO[(i0 + k) % 9], full = VY[l] / 120 * yearDays * DAY, d = k === 0 ? full * (1 - frac) : full;
-    mudda.push({ lord: l, t0: t, t1: t + d, start: E.localDate(t, zone), end: E.localDate(t + d, zone) }); t += d;
+    const l = VO[(i0 + k) % 9], full = VY[l] / 120, d = k === 0 ? full * (1 - frac) : full, e = at(y + d);
+    mudda.push({ lord: l, t0: t, t1: e, start: E.localDate(t, zone), end: E.localDate(e, zone) }); y += d; t = e;
   }
   // the first lord's elapsed share is carried over to close the year
-  const end = ms + yearDays * DAY;
+  const end = at(1);
   if (t < end) mudda.push({ lord: seed, t0: t, t1: end, start: E.localDate(t, zone), end: E.localDate(end, zone) });
   mark(mudda);
   return { age, jd, ms, V, muntha, munthaHouse: mod(muntha - vl, 12) + 1, munthaLord: SL[muntha], day, candidates: uniq, yearLord, mudda };

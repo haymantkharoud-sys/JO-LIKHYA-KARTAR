@@ -301,35 +301,79 @@ export function compute(date, time, lat, lon, tz, ayanamsa = "lahiri", node = "m
   return {
     meta: { name, date, time, lat, lon, tz: tzlabel, ayanamsa, ayanamsa_value: ayan, ayanamsa_str: dms(ayan), node, local: isoLocal(utcMs, zone), jd },
     panchanga, asc: ascRow, planets: PLANETS.map(p => rows[p]), nature, functional, aspects, conjunctions: conj, houses, charts,
-    chart_order: VARGAS.map(v => v[1]), karakas, vimshottari: vimshottari(moon, utcMs, zone), abbr: ABBR,
+    chart_order: VARGAS.map(v => v[1]), karakas, vimshottari: vimshottari(moon, jd, zone, ayanamsa), abbr: ABBR,
   };
 }
 
-function vimshottari(moon, birthMs, zone) {
+// ---------------------------------------------------------------- dasha year
+// "true": one dasha year = the Sun's true sidereal motion through 360° (saura year; 1° = one saura day).
+// "365.25": a fixed year of 365.25 days.
+let DASHA_YEAR = "true";
+export function setDashaYear(m) { DASHA_YEAR = m === "365.25" ? "365.25" : "true"; clocks.clear(); }
+export const dashaYear = () => DASHA_YEAR;
+export const dashaYearLabel = () => DASHA_YEAR === "true" ? "true sidereal (Sun's 360°)" : "365.25 days";
+const clocks = new Map(), tables = {};
+// unwrapped sidereal longitude of the Sun every 10 days, shared by all charts (one table per ayanamsa, widened when needed)
+function sunTable(ayan, jdA, jdB) {
+  let T = tables[ayan];
+  if (!T || jdA < T.J[0] || jdB > T.J[T.n - 1]) {
+    const lo = Math.min(jdA, T ? T.J[0] : 2341972.5 /*1700*/), hi = Math.max(jdB, T ? T.J[T.n - 1] : 2542859.5 /*2250*/), step = 10, n = Math.ceil((hi - lo) / step) + 1;
+    const J = new Float64Array(n), L = new Float64Array(n), fl = FLG_MOSEPH | FLG_SIDEREAL; setAyanamsa(ayan);
+    let prev = null, off = 0;
+    for (let i = 0; i < n; i++) { const jd = lo + i * step, l = calcUt(jd, 0, fl)[0]; if (prev !== null && l < prev - 180) off += 360; prev = l; J[i] = jd; L[i] = l + off; }
+    T = tables[ayan] = { J, L, n, j0: lo, step };
+  }
+  return T;
+}
+// clock(birthJd).at(y) -> jd when y dasha years have passed since birth (y may be negative); .years(jd) is the inverse
+export function dashaClock(birthJd, ayan = "lahiri") {
+  const k = birthJd + "|" + ayan + "|" + DASHA_YEAR; if (clocks.has(k)) return clocks.get(k);
+  let c;
+  if (DASHA_YEAR !== "true") c = { at: y => birthJd + y * YEAR_DAYS, years: jd => (jd - birthJd) / YEAR_DAYS };
+  else {
+    const T = sunTable(ayan, birthJd - 25 * 365.26, birthJd + 155 * 365.26), { J, L, n, j0, step } = T;
+    const q = (i, x) => { const x0 = J[i - 1], x1 = J[i], x2 = J[i + 1]; return L[i - 1] * (x - x1) * (x - x2) / ((x0 - x1) * (x0 - x2)) + L[i] * (x - x0) * (x - x2) / ((x1 - x0) * (x1 - x2)) + L[i + 1] * (x - x0) * (x - x1) / ((x2 - x0) * (x2 - x1)); };
+    const lonAt = jd => q(Math.min(n - 2, Math.max(1, Math.round((jd - j0) / step))), jd);
+    const b = lonAt(birthJd);
+    const at = y => { const tgt = b + y * 360; let lo = 0, hi = n - 1;
+      if (tgt <= L[0] || tgt >= L[n - 1]) return birthJd + y * 365.2564;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (L[m] < tgt) lo = m; else hi = m; }
+      let jd = J[lo] + (tgt - L[lo]) / (L[hi] - L[lo]) * step;
+      for (let k = 0; k < 2; k++) jd += (tgt - lonAt(jd)) / ((lonAt(jd + 0.01) - lonAt(jd - 0.01)) / 0.02);
+      return jd; };
+    const years = jd => (jd <= J[0] || jd >= J[n - 1]) ? (jd - birthJd) / 365.2564 : (lonAt(jd) - b) / 360;
+    c = { at, years };
+  }
+  clocks.set(k, c); if (clocks.size > 60) clocks.delete(clocks.keys().next().value);
+  return c;
+}
+
+function vimshottari(moon, birthJd, zone, ayan) {
   const [ni, , frac] = nakInfo(moon), lord = VIM_ORDER[ni % 9], firstYears = VIM_YEARS[lord];
-  const DAY = 86400000, start = birthMs - frac * firstYears * YEAR_DAYS * DAY;
+  const C = dashaClock(birthJd, ayan), ms = y => msFromJd(C.at(y));
   const rot = l => VIM_ORDER.slice(VIM_ORDER.indexOf(l)).concat(VIM_ORDER.slice(0, VIM_ORDER.indexOf(l)));
   const now = Date.now(), fmt = t => ymd(t, zone);
-  function subs(l0, t0, spanDays, depth) {
-    const out = []; let t = t0;
+  // work in dasha years from birth; turn each boundary into a moment with the clock
+  function subs(l0, y0, spanY, depth) {
+    const out = []; let y = y0, t = ms(y0);
     for (const sl of rot(l0)) {
-      const dur = spanDays * VIM_YEARS[sl] / 120, e = t + dur * DAY;
+      const dur = spanY * VIM_YEARS[sl] / 120, ye = y + dur, e = ms(ye);
       const item = { lord: sl, start: fmt(t), end: fmt(e), current: t <= now && now < e };
-      if (depth > 1) item.sub = subs(sl, t, dur, depth - 1);
-      out.push(item); t = e;
+      if (depth > 1) item.sub = subs(sl, y, dur, depth - 1);
+      out.push(item); y = ye; t = e;
     }
     return out;
   }
-  const mds = []; let t = start;
+  const mds = []; let y = -frac * firstYears, t = ms(y);
   for (const ml of rot(lord)) {
-    const dur = VIM_YEARS[ml] * YEAR_DAYS, e = t + dur * DAY;
-    mds.push({ lord: ml, start: fmt(t), end: fmt(e), current: t <= now && now < e, sub: subs(ml, t, dur, 2) });
-    t = e;
+    const ye = y + VIM_YEARS[ml], e = ms(ye);
+    mds.push({ lord: ml, start: fmt(t), end: fmt(e), current: t <= now && now < e, sub: subs(ml, y, VIM_YEARS[ml], 2) });
+    y = ye; t = e;
   }
   const bal = firstYears * (1 - frac);
   return { moon_nakshatra: NAKSHATRAS[ni], birth_lord: lord, balance_years: bal,
     balance_str: `${Math.trunc(bal)}y ${Math.trunc((bal % 1) * 12)}m ${Math.trunc((((bal % 1) * 12) % 1) * 30)}d`,
-    year_days: YEAR_DAYS, mahadashas: mds };
+    year_days: DASHA_YEAR === "true" ? "true" : YEAR_DAYS, year_label: dashaYearLabel(), mahadashas: mds };
 }
 
 // ---------------------------------------------------------------- primitives for advanced features

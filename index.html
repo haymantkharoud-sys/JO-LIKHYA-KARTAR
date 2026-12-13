@@ -957,9 +957,10 @@ function openForm(edit){
   $("#profs").innerHTML=allProfs().map(p=>`<option value="${esc(p)}">`).join("");
   drawFTags();openModal("#formm");setTimeout(()=>$("#name").focus(),60)}
 function chartParams(f,extra={}){
-  const p=new URLSearchParams({name:f.name||"",date:f.date,time:f.time.length===5?f.time+":00":f.time,lat:f.lat,lon:f.lon,tz:f.tz||"UTC",ayanamsa:f.ayan||"lahiri",node:f.node||"mean",...extra});
+  const p=new URLSearchParams({name:f.name||"",date:f.date,time:f.time.length===5?f.time+":00":f.time,lat:f.lat,lon:f.lon,tz:f.tz||"UTC",ayanamsa:f.ayan||"lahiri",node:f.node||"mean",dyear:dyear(),...extra});
   if(f.off!==""&&f.off!=null&&!extra.tzoffset)p.set("tzoffset",f.off);return p}
-function localChart(p){const EN=OFFLINE?E:ENG;if(p.lat===""||p.lon===""||isNaN(parseFloat(p.lat))||isNaN(parseFloat(p.lon)))throw new Error("Latitude and longitude are required.");
+const dyear=()=>ls.get("dyear","true")==="365.25"?"365.25":"true";
+function localChart(p){const EN=OFFLINE?E:ENG;EN.setDashaYear?.(dyear());if(p.lat===""||p.lon===""||isNaN(parseFloat(p.lat))||isNaN(parseFloat(p.lon)))throw new Error("Latitude and longitude are required.");
   return EN.compute(p.date,p.time,parseFloat(p.lat),parseFloat(p.lon),p.tz||"UTC",p.ayanamsa||"lahiri",p.node||"mean",p.tzoffset??null,p.name||"")}
 async function fetchChart(f,extra={}){if(OFFLINE){await engineReady;return localChart(Object.fromEntries(chartParams(f,extra)))}
   await engineFull;if(ENG)return localChart(Object.fromEntries(chartParams(f,extra)));
@@ -1958,6 +1959,9 @@ function openSettings(focus){const b=brand(),h=home(),lk=lockCfg();
   <label>WhatsApp number</label><input id="s_wa" value="${esc(fmtNum(waNum()))}">
   <h3 class="sc">Home place <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:400">· for Panchang, Muhurta, Prashna and KP</span></h3>
   <div class="row"><input id="s_hq" value="${esc(h.label)}" placeholder="City, country"><button class="btn" id="s_hfind" style="flex:0 0 auto;height:38px">Find</button></div><div class="hits" id="s_hits"></div>
+  <h3 class="sc">Calculation</h3>
+  <label>Dasha year</label><div class="seg" id="s_dyear"><button data-dy="true" class="${dyear()==="true"?"on":""}">True sidereal · Sun's 360°</button><button data-dy="365.25" class="${dyear()==="365.25"?"on":""}">365.25 days</button></div>
+  <p class="mut small2" style="margin:6px 0 0">Used for every dasha (Vimshottari, Yogini, Chara, Mudda) and everything timed by them. True sidereal: a dasha year ends when the Sun completes 360° in the sidereal zodiac.</p>
   <h3 class="sc">Privacy</h3>
   <div class="setrow"><span><b>App lock</b><br><span class="mut small2">${lk.on?"On · asks for your passcode"+(lk.cred?" or "+bioName():"")+" when you open the app":"Off"}</span></span><button class="btn ${lk.on?"":"primary"}" id="s_lock">${lk.on?"Turn off":"Turn on"}</button></div>
   ${lk.on&&!lk.cred&&window.PublicKeyCredential?`<div class="setrow"><span><b>${bioName()}</b><br><span class="mut small2">Unlock without typing the passcode</span></span><button class="btn" id="s_bio">Set up</button></div>`:""}
@@ -1970,6 +1974,8 @@ $("#setbox").addEventListener("input",e=>{const b=brand(),k={s_name:"name",s_tit
   if(e.target.id==="s_wa"&&e.target.value.replace(/\D/g,"").length>=8)ls.set("wa",e.target.value.replace(/\D/g,""))});
 $("#setbox").addEventListener("change",e=>{if(e.target.id==="s_enc")ls.set("encbk",e.target.checked?"1":"0")});
 $("#setbox").addEventListener("click",async e=>{const l=e.target.closest("[data-lang]");if(l){const b=brand();b.lang=l.dataset.lang;ls.set("brand",JSON.stringify(b));pdfC={k:"",b:null,p:null};$$("#s_lang button").forEach(x=>x.classList.toggle("on",x===l));return}
+  const dy=e.target.closest("[data-dy]");if(dy){ls.set("dyear",dy.dataset.dy);(ENG||E)?.setDashaYear?.(dyear());$$("#s_dyear button").forEach(x=>x.classList.toggle("on",x===dy));
+    mwCache={k:null,v:null};bbCache={k:null,v:null};jdCache={k:null,v:null};pdfC={k:"",b:null,p:null};if(form)show(form).catch(er=>toast(er.message));toast("Dasha year: "+(dyear()==="true"?"true sidereal":"365.25 days"));return}
   const t=e.target.closest("[data-th]");if(t){setTheme(t.dataset.th);$$("#s_theme button").forEach(x=>x.classList.toggle("on",x===t));return}
   if(e.target.id==="s_hfind"){const q=$("#s_hq").value.trim();if(!q)return;const hits=$("#s_hits");hits.style.display="block";hits.innerHTML="<div class='mut'>Searching…</div>";
     try{const j=[...savedPlaces(q),...(await geocode(q))];hits.innerHTML=j.length?"":"<div class='mut'>No results</div>";j.slice(0,8).forEach(x=>{const d=document.createElement("div");d.textContent=x.label;d.onclick=()=>{ls.set("home",JSON.stringify({label:x.label,lat:+x.lat,lon:+x.lon,tz:x.tz}));$("#s_hq").value=x.label;hits.style.display="none";toast("Home place set to "+x.label);if(["panchang"].includes(view))renderView()};hits.appendChild(d)})}

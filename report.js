@@ -290,7 +290,7 @@ class Report {
     pdf.text(M, this.y, when, 10.5, "R", INK); this.y += 15;
     pdf.text(M, this.y, fitX([this.place, coords, m.tz].filter(Boolean).join("  ·  "), 9, W - 2 * M, false, true), 9, "R", MUTED, "l", true); this.y += 13;
     const ay = { lahiri: "Lahiri", raman: "B.V. Raman", krishnamurti: "Krishnamurti", true_chitra: "True Chitra", fagan_bradley: "Fagan-Bradley", yukteshwar: "Yukteshwar" }[m.ayanamsa] || m.ayanamsa;
-    pdf.text(M, this.y, `${ay} ayanamsa ${m.ayanamsa_str}  ·  ${m.node[0].toUpperCase() + m.node.slice(1)} node  ·  Whole-sign houses  ·  Vimshottari year ${D.vimshottari.year_days} days`, 9, "R", MUTED);
+    pdf.text(M, this.y, `${ay} ayanamsa ${m.ayanamsa_str}  ·  ${m.node[0].toUpperCase() + m.node.slice(1)} node  ·  Whole-sign houses  ·  Dasha year ${D.vimshottari.year_label || D.vimshottari.year_days + " days"}`, 9, "R", MUTED);
     this.y += 18;
     const moon = rows.Moon, sun = rows.Sun;
     const items = [["Lagna", `${D.asc.sign_name} ${D.asc.deg_str.slice(0, 6)}`], ["Moon", moon.sign_name], ["Nakshatra", `${moon.nakshatra} ${moon.pada}`],

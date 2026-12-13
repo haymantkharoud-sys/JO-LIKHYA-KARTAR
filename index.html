@@ -469,6 +469,14 @@ svg.chart .bbm{fill:var(--accent);font-weight:600;font-size:.82em}
 .kcnext{margin:18px 0 6px;color:var(--accent)}.seg.kcm button{white-space:nowrap}
 @media (max-width:760px){.kcdj{grid-template-columns:1fr 1fr}.kcdj>div:last-child{grid-column:1/-1}.seg.kcm{display:flex;width:100%}.seg.kcm button{flex:1;white-space:normal;font-size:12px}}
 .ppbox{margin-top:22px;padding-top:14px;border-top:1px solid var(--hair)}.ppw{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--hair);font-size:13.5px}.ppw .btn{margin-left:auto}
+.btr #scm{display:none}.btr .scrub{margin-top:0;padding-top:0}.btrtrio{grid-template-columns:1.15fr 1.15fr .8fr;margin:18px 0 10px}
+.btrevh{display:flex;align-items:center;justify-content:space-between;margin-top:26px}.btrevh h3{margin:0}
+.bev{border-top:1px solid var(--rule);padding:12px 0 14px}.bevh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.bevh select{flex:1;max-width:320px}.bevh input{width:170px}
+.bdn{margin:2px 0 6px}.bdr{display:grid;grid-template-columns:240px 1fr 150px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--hair);font-size:13px}.bdr .bdl{display:flex;align-items:baseline;gap:8px}.bdr .bdl small{width:76px}
+.bdr.fit .bdl b{color:var(--ben)}.bdh{display:flex;gap:14px;flex-wrap:wrap}.bl small{color:var(--muted);margin-right:3px}.bl .hm{color:var(--ben);font-weight:600}.bdt{text-align:right;font-size:12px}
+#btrsens{margin-top:24px}
+@media (max-width:1100px){.btrtrio{grid-template-columns:1fr 1fr}.btrtrio .fig:last-child{grid-column:1/-1;max-width:420px}}
+@media (max-width:760px){.btrtrio{grid-template-columns:1fr}.bdr{grid-template-columns:1fr;gap:3px}.bdt{text-align:left}.bevh input{width:auto;flex:1}}
 .trow.sub{padding-left:22px}.trow.sub b{font-weight:500}
 .tbars{display:grid;grid-template-columns:1fr 1fr;gap:28px}.tbar{border-top:1px solid var(--rule);padding-top:12px;min-width:0}.tbar.on .tbh b{color:var(--ben)}
 .tbh{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}.tbh small{display:block}.tbh b{font:600 19px var(--serif)}
@@ -752,7 +760,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-unsel]")){clear
 function fig(code,opts={}){const c=D.charts[code],r=rot[code]!=null&&rot[code]!==c.lagna;
   return`<div class="fig"><div class="cap"><span class="t1">${c.code} · ${c.name}${r?` <span class="fromtag">from ${SIGNS[rot[code]]}${code==="D1"&&aspMode==="jaimini"&&rot[code]===klSign()?" (Karakamsa)":""}</span> <button class="rotreset" data-rotreset="${code}" title="Back to the Lagna">↺ Lagna</button>`:""}</span><span class="t2">${c.signifies}</span><button class="ib" data-exp="${code}" title="Enlarge"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>${chartSVG(code,opts.detail,opts.tr)}</div>`}
 function renderCharts(){
-  const m=$("#trio");if(m)m.innerHTML=fig("D1",{detail:true,tr:showTr})+fig("D9")+fig("D10");
+  const m=$("#trio");if(m)m.innerHTML=m.dataset.btr?fig("D1",{detail:true})+fig("D9",{detail:true})+fig("D10"):fig("D1",{detail:true,tr:showTr})+fig("D9")+fig("D10");
   if($("#chartm").classList.contains("on")&&modalCode&&$("#cmchart"))$("#cmchart").innerHTML=chartSVG(modalCode,true,modalCode==="D1"&&showTr)}
 const nowIn=list=>list.find(x=>x.current);
 const pctOf=x=>{const a=new Date(x.start+"T00:00:00"),b=new Date(x.end+"T00:00:00");return Math.max(0,Math.min(100,(Date.now()-a)/(b-a)*100))};
@@ -847,10 +855,10 @@ naks(){const mo=NAKN.indexOf(D.planets[1].nakshatra);
   return`<div class="vh"><h1>Nakshatras</h1><p>Highlighted: your Moon's nakshatra. Tap any to open its card.</p></div><div class="nkgrid">`+NAKN.map((n,i)=>{const here=D.planets.filter(r=>NAKN.indexOf(r.nakshatra)===i).map(r=>AB[r.name]);if(NAKN.indexOf(D.asc.nakshatra)===i)here.unshift("As");
     return`<button class="nkt ${i===mo?"me":""}" data-nak="${i}"><small>${i+1} · ${VIM[i%9]}</small><b>${n}</b><small>${here.join(" ")||"&nbsp;"}</small></button>`}).join("")+`</div>`}};
 function setView(v,scroll=true){if(LEGACY[v]){subs[LEGACY[v]]=v;ls.set("subs",JSON.stringify(subs));v=LEGACY[v]}if(v==="dasha"&&!ROOMS.dasha)v="dasha";if(!ROOMS[v])v="overview";
-  if(view==="overview"&&v!=="overview"&&(scrub.val||scrub.base))resetScrub();view=v;ls.set("view",v);$$(".ri[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(view==="overview"&&v!=="overview"&&!(v==="charts"&&subs.charts==="btr")&&(scrub.val||scrub.base))resetScrub();view=v;ls.set("view",v);$$(".ri[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   const pn=panelOf(v);$$(".chartonly").forEach(x=>x.style.visibility=["overview","vargas","ashtaka","chalit","jaimini"].includes(pn)?"":"hidden");lordHL=null;
   if(!D&&!ROOMS[v].free)return;sel=null;renderView();if(scroll)scrollTo({top:0})}
-function renderView(){const w=$("#wrap");w.classList.remove("enter");void w.offsetWidth;w.classList.add("enter");const pn=panelOf(view);
+function renderView(){if(scrub.base&&!["overview","btr"].includes(panelOf(view))){resetScrub();return}const w=$("#wrap");w.classList.remove("enter");void w.offsetWidth;w.classList.add("enter");const pn=panelOf(view);
   if(!D&&!ROOMS[view].free){emptyState();return}
   if(!AST&&!["overview","vim","vargas","grahas","naks","yogas","ashtaka","milan"].includes(pn)){w.innerHTML=roomTabs(view)+needAst();engineFull.then(()=>{if(panelOf(view)===pn)renderView()});return}
   w.innerHTML=roomTabs(view)+VIEWS[pn]();if(pn==="overview")renderCharts();if(pn==="milan")runMilan();if(pn==="muhurta")runMuhurta();if(pn==="family")runFamily();if(pn==="tech"){runTech();runBB()}if(pn==="diary")runDiary();if(pn==="patterns")runPatterns();if(pn==="overlay")runOverlay()}
@@ -1135,7 +1143,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("#expwrap"))menu(fals
 /* ---------- command palette ---------- */
 let palItems=[],palI=0;
 function actions(){const a=[
-  ...[["overview","Chart","overview"],["dasha:vim","Vimshottari dasha","dasha"],["dasha:yogini","Yogini dasha","dasha"],["dasha:chara","Chara dasha (Jaimini)","dasha"],["dasha:kala","Kalachakra dasha","dasha"],
+  ...[["overview","Chart","overview"],["dasha:vim","Vimshottari dasha","dasha"],["dasha:yogini","Yogini dasha","dasha"],["dasha:chara","Chara dasha (Jaimini)","dasha"],["dasha:kala","Kalachakra dasha","dasha"],["charts:btr","BTR mode · birth time rectification","vargas"],
     ["gochar:timeline","Gochar timeline · Sade Sati","gochar"],["gochar:double","Double transit","gochar"],["gochar:varsha","Varshaphal · annual chart","gochar"],["gochar:diary","Jupiter diary · year by year","gochar"],
     ["analysis:yogas","Yogas & doshas","yogas"],["analysis:strength","Shadbala & Bhava Bala","yogas"],["analysis:ashtaka","Ashtakavarga","ashtaka"],["analysis:jaimini","Jaimini · Arudhas, Karakamsa","yogas"],["analysis:kp","KP · cusps, sub lords, significators","yogas"],
     ["charts:vargas","Divisional charts","vargas"],["charts:chalit","Bhava Chalit","vargas"],["charts:grahas","Grahas, houses, Gulika","grahas"],["charts:naks","Nakshatras","naks"],
@@ -1215,7 +1223,7 @@ function drawRect(){const ev=rectEvents(),T=AST.LIFE_EVENTS,B=rectBase(),ok=ev.f
   $("#rectbox").innerHTML=`<h2>Rectify from life events<button class="ib" data-close>✕</button></h2>
   <p class="mut small" style="margin-top:-6px">Add events whose dates you know. Every birth time around ${B.meta.time.slice(0,5)} is tried and ranked by how well its dashas (to pratyantar), divisional charts, KP cusp sub lords and transits fit the events. Three or more events give a useful answer.</p>
   <div class="revs">${ev.map((e,i)=>`<div class="rev"><select data-ri="${i}" data-rf="type">${Object.entries(T).map(([k,v])=>`<option value="${k}" ${k===e.type?"selected":""}>${v.label}</option>`).join("")}</select><input type="date" data-ri="${i}" data-rf="date" value="${e.date||""}" max="${new Date().toISOString().slice(0,10)}"><button class="ib" data-rdel="${i}" title="Remove">✕</button></div>`).join("")}</div>
-  <div class="racts"><button class="btn" id="radd">Add event</button><span class="sp"></span><label class="mut small">Search ± <select id="rwin"><option value="30">30</option><option value="60" selected>60</option><option value="120">120</option></select> min</label><button class="btn primary" id="rgo" ${ok<2||rectBusy?"disabled":""}>${rectBusy?"Searching…":"Find birth time"}</button></div>
+  <div class="racts"><button class="btn" id="radd">Add event</button><button class="btn" data-btrgo>BTR mode</button><span class="sp"></span><label class="mut small">Search ± <select id="rwin"><option value="30">30</option><option value="60" selected>60</option><option value="120">120</option></select> min</label><button class="btn primary" id="rgo" ${ok<2||rectBusy?"disabled":""}>${rectBusy?"Searching…":"Find birth time"}</button></div>
   <div id="rres">${rectRes?rectResHTML():ok<2?`<p class="mut small">Add at least two dated events.</p>`:""}</div>
   ${(()=>{const P=B===D?ppOf():null;return P?`<div class="ppbox"><h3 class="sc">Pranapada check · to the second</h3><p class="mut small">For a human birth Pranapada sits in the 1st, 5th, 7th or 9th from the Moon in the Navamsa. It moves a navamsa about every 40 seconds, so this settles the seconds once the minute is known.</p>${ppSummary(P)}<p class="mut small" style="margin-top:10px">Times within ± 6 minutes that pass the Moon rule, nearest first:</p>${ppWinHTML(P,true)}</div>`:""})()}`}
 function rectResHTML(){const R=rectRes,rs=R.rows,mx=Math.max(...rs.map(r=>r.total)),mn=Math.min(...rs.map(r=>r.total)),W=640,H=80,x=o=>(o-R.win*-1)/(2*R.win)*W,y=v=>H-6-(v-mn)/Math.max(1e-6,mx-mn)*(H-14);
@@ -1241,7 +1249,7 @@ $("#rectm").addEventListener("click",async e=>{if(e.target.closest("#radd")){rec
     if(!await ask({title:`Set the birth time to ${ts}?`,text:`${rec?"The saved chart is updated; ":""}the old time was ${rectBase().meta.time.slice(0,5)}. You can change it back in Edit birth details.`,confirm:true,ok:"Use this time"}))return;
     scrub.base=null;scrub.val=0;form={...form,date:d,time:t};if(rec){Object.assign(rec,{date:d,time:t,updated:Date.now()});(rec.notes=rec.notes||[]).push({id:uid(),t:Date.now(),text:pp?`Birth time set to ${t} so Pranapada falls in a trine or the 7th from the Navamsa Moon (was ${rectBase().meta.time}).`:`Birth time rectified to ${t.slice(0,5)} from life events (was ${rectRes?.base}).`});await saveLib()}
     $("#rectm").classList.remove("on");toast(`Birth time set to ${ts}`);show(form)}});
-document.addEventListener("click",e=>{if(e.target.closest("[data-ppfix]")){clearSel?.();openRect()}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-ppfix]")){clearSel?.();openRect()}if(e.target.closest("[data-btrgo]")){$("#rectm").classList.remove("on");subs.charts="btr";ls.set("subs",JSON.stringify(subs));setView("charts")}});
 
 /* =====================================================================
    Consultation mode
@@ -1596,13 +1604,13 @@ const ROOMS={
  dasha:{label:"Dasha",icon:"dasha",subs:[["vim","Vimshottari"],["yogini","Yogini"],["chara","Chara"],["kala","Kalachakra"]]},
  gochar:{label:"Gochar",icon:"gochar",subs:[["timeline","Timeline"],["double","Double transit"],["varsha","Varshaphal"],["diary","Jupiter diary"]]},
  analysis:{label:"Analysis",icon:"yogas",subs:[["yogas","Yogas"],["tech","My techniques"],["strength","Strength"],["ashtaka","Ashtakavarga"],["jaimini","Jaimini"],["kp","KP"]]},
- charts:{label:"Charts",icon:"vargas",subs:[["vargas","Vargas"],["chalit","Chalit"],["grahas","Grahas"],["naks","Nakshatras"]]},
+ charts:{label:"Charts",icon:"vargas",subs:[["vargas","Vargas"],["chalit","Chalit"],["grahas","Grahas"],["naks","Nakshatras"],["btr","BTR"]]},
  milan:{label:"Milan",icon:"milan",subs:[["milan","Guna milan"],["overlay","Overlay"]]},
  family:{label:"Family",icon:"family",free:1,subs:[["family","Board"],["patterns","Patterns"]]},
  panchang:{label:"Panchang",icon:"sun",free:1,subs:[["today","Today"],["muhurta","Muhurta"]]},
 };
 const MOBILE_ROOMS=["overview","dasha","gochar","analysis"];
-const LEGACY={kala:"dasha",diary:"gochar",tech:"analysis",overlay:"milan",patterns:"family",vim:"dasha",yogini:"dasha",chara:"dasha",timeline:"gochar",double:"gochar",varsha:"gochar",strength:"analysis",jaimini:"analysis",kp:"analysis",chalit:"charts",today:"panchang",muhurta:"panchang",grahas:"charts",naks:"charts",yogas:"analysis",ashtaka:"analysis"};
+const LEGACY={btr:"charts",kala:"dasha",diary:"gochar",tech:"analysis",overlay:"milan",patterns:"family",vim:"dasha",yogini:"dasha",chara:"dasha",timeline:"gochar",double:"gochar",varsha:"gochar",strength:"analysis",jaimini:"analysis",kp:"analysis",chalit:"charts",today:"panchang",muhurta:"panchang",grahas:"charts",naks:"charts",yogas:"analysis",ashtaka:"analysis"};
 let subs=JSON.parse(ls.get("subs","{}")||"{}");
 function panelOf(room){const R=ROOMS[room];if(!R.subs)return room;const s=subs[room];return R.subs.some(x=>x[0]===s)?s:R.subs[0][0]}
 function roomTabs(room){const R=ROOMS[room];if(!R.subs)return"";const cur=panelOf(room);
@@ -1645,6 +1653,7 @@ chara(){if(!AST)return needAst();const C=AST.chara(D),cur=C.periods.find(x=>x.cu
   <h3 class="sc">Sign dashas · antardashas</h3>${periodTree(C.periods,m=>`${SIGNS[m.sign]} <span class="mut" style="font-weight:400">lord ${m.lord} · ${m.years}y</span>`,a=>SIGNS[a.sign])}
   <p class="mut small">Years are counted from each sign to its lord; a lord in its own sign gives 12 years, exaltation adds one and debilitation removes one. Scorpio and Aquarius use the stronger of their two lords.</p>`},
 kala(){if(!AST)return needAst();return kalaView()},
+btr(){if(!AST)return needAst();return btrView()},
 timeline(){if(!AST)return needAst();return gocharTimeline()},
 double(){if(!AST)return needAst();return doubleTransitView()},
 varsha(){if(!AST)return needAst();return varshaView()},
@@ -1749,6 +1758,32 @@ function charaBand(){if(!AST)return dashBand();const P=AST.chara(D).periods,now=
   <div class="dread"><small class="sc">Reading the dasha signs</small><div>${read(md)}</div>${ad&&ad.sign!==md.sign?`<div>${read(ad)}</div>`:""}</div>
   ${nx?`<div class="hint">Next: ${SIGNS[nx.sign]} mahadasha from ${fd(nx.t0)}.</div>`:""}</div>`}
 
+/* ---- BTR mode: charts, time stepping and event dashas on one screen ---- */
+function btrView(){if(scrub.mode!=="birth"){resetScrub();scrub.mode="birth"}if(!rectEvents().length)rectEvents().push({type:"marriage",date:""});
+  const B=scrub.base||D;
+  return`<div class="vh"><h1>BTR mode</h1><p>Recorded ${B.meta.time} · step the time and watch the charts and the dashas on each event date move together</p></div>
+  <div class="btr"><div id="scrubwrap">${scrubHTML()}</div>
+  <div class="trio btrtrio" id="trio" data-btr="1">${fig("D1",{detail:true})}${fig("D9",{detail:true})}${fig("D10")}</div>
+  <div class="btrevh"><h3 class="sc">Event dates · Vimshottari on each date</h3><button class="btn" data-badd>Add event</button></div>
+  <div id="btrev">${btrEventsHTML()}</div>
+  <div id="btrsens">${sensHTML()}</div></div>`}
+function btrLord(p,code,ev,counts){const c=D.charts[code],h=hseOf(c,c.planets[p]),own=isNode(p)?ownHouses(code,SL[c.planets[p]]):ownHouses(code,p),hs=counts&&ev?ev.houses:[],fit=hs.includes(h)||own.some(x=>hs.includes(x)),m=x=>hs.includes(x)?`<b class="hm">${x}</b>`:x;
+  return{fit,html:`<span class="bl"><small>${code}</small> in ${m(h)} · ${isNode(p)?"via "+SL[c.planets[p]]+" ":""}rules ${own.map(m).join(", ")||"–"}</span>`}}
+function btrEventsHTML(){const T=AST.LIFE_EVENTS,ev=rectEvents(),z=AST.zoneOfMeta(D.meta);
+  return ev.map((e,i)=>{const sel=`<select data-bi="${i}" data-bf="type">${Object.entries(T).map(([k,v])=>`<option value="${k}" ${k===e.type?"selected":""}>${v.label}</option>`).join("")}</select>`;
+    const inp=`<input type="date" data-bi="${i}" data-bf="date" value="${e.date||""}" max="${new Date().toISOString().slice(0,10)}">`;
+    let body=`<p class="mut small">Enter the date to see the dashas running then.</p>`;
+    if(e.date){const ms=ENG.localToJd(e.date,"12:00:00",z).ms,M=D.vimshottari.mahadashas,md=M.find(m=>Date.parse(m.start)<=ms&&ms<Date.parse(m.end)),ad=md&&md.sub.find(a=>Date.parse(a.start)<=ms&&ms<Date.parse(a.end)),pd=ad&&ad.sub.find(x=>Date.parse(x.start)<=ms&&ms<Date.parse(x.end)),sd=pd?AST.vimChildren(D,pd).find(x=>x.t0<=ms&&ms<x.t1):null,E1=T[e.type];
+      if(!md)body=`<p class="mut small">That date is outside the dasha table.</p>`;else{
+        const lv=[["Mahadasha",md],["Antardasha",ad],["Pratyantar",pd],["Sookshma",sd]].filter(x=>x[1]),vg=E1.varga&&D.charts[E1.varga]?E1.varga:null;
+        let fits=0;const rows=lv.map(([t,x])=>{const a=btrLord(x.lord,"D1",E1,true),b=btrLord(x.lord,"D9",E1,vg==="D9"),c=vg&&vg!=="D9"?btrLord(x.lord,vg,E1,true):null,f=a.fit||(vg==="D9"&&b.fit)||(c&&c.fit)||(E1.karaka||[]).includes(x.lord);if(t!=="Mahadasha"&&f)fits++;
+          const left=x.t0?(x.t1-ms)/864e5:(Date.parse(x.end)-ms)/864e5,into=x.t0?(ms-x.t0)/864e5:(ms-Date.parse(x.start))/864e5;
+          return`<div class="bdr ${f?"fit":""}"><span class="bdl"><small class="sc">${t}</small><b data-lord="${x.lord}">${x.lord}</b>${(E1.karaka||[]).includes(x.lord)?'<em class="chip b">karaka</em>':""}</span><span class="bdh">${a.html}${b.html}${c?c.html:""}</span><span class="bdt mut num">${Math.round(into)} d in · ${Math.round(left)} d left</span></div>`}).join("");
+        body=`<div class="bdn mut small">${E1.label}: houses ${E1.houses.join(", ")} in D1${vg?" and "+vg:""}${E1.karaka?" · karaka "+E1.karaka.join(", "):""} · <b>${fits} of ${lv.length-1}</b> sub-period lords (antar, pratyantar, sookshma) link to them</div>${rows}`}}
+    return`<div class="bev"><div class="bevh">${sel}${inp}<button class="ib" data-bdel="${i}" title="Remove">✕</button></div>${body}</div>`}).join("")||`<p class="mut">Add an event with a known date.</p>`}
+$("#wrap").addEventListener("change",async e=>{const t=e.target;if(t.dataset.bf==null)return;const ev=rectEvents()[+t.dataset.bi];ev[t.dataset.bf]=t.value;rectRes=null;const r=rectRec();if(r){r.updated=Date.now();await saveLib()}const b=$("#btrev");if(b)b.innerHTML=btrEventsHTML()});
+$("#wrap").addEventListener("click",async e=>{if(e.target.closest("[data-badd]")){rectEvents().push({type:"job",date:""});$("#btrev").innerHTML=btrEventsHTML();return}
+  const d=e.target.closest("[data-bdel]");if(d){rectEvents().splice(+d.dataset.bdel,1);rectRes=null;const r=rectRec();if(r){r.updated=Date.now();await saveLib()}$("#btrev").innerHTML=btrEventsHTML()}});
 /* ---- Kalachakra dasha ---- */
 const kcMethod=()=>ls.get("kcm","full")==="first"?"first":"full";
 function kalaView(){const K=AST.kalachakra(D,kcMethod()),end=E_life(),P=K.periods.filter(p=>p.t0<end),cur=P.find(x=>x.current),ca=cur&&cur.sub.find(x=>x.current),cp=ca&&ca.sub&&ca.sub.find(x=>x.current);
@@ -1983,7 +2018,7 @@ function scrubHTML(){const tr=scrub.mode==="tr",st=bstep();
   <div class="seg scstep">${[[15,"15 s"],[60,"1 min"],[300,"5 min"]].map(([v,l])=>`<button data-bstep="${v}" class="${st===v?"on":""}">${l}</button>`).join("")}</div>`}
   <span class="scl num" id="scl">${scrubLabel()}</span>
   ${scrub.val?`<button class="link" id="screset">Reset</button>`:""}${!tr&&scrub.val?`<button class="btn primary" id="scapply" style="height:28px">Use this time</button>`:""}</div>
-  ${tr?"":`<div class="sclive num" id="sclive">${liveHTML()}</div><div id="sens">${sensHTML()}</div>`}`}
+  ${tr?"":`<div class="sclive num" id="sclive">${liveHTML()}</div>${panelOf(view)==="btr"?"":`<button class="linkbtn" data-btrgo style="margin:4px 0 6px">Open BTR mode · charts and event dashas together</button><div id="sens">${sensHTML()}</div>`}`}`}
 function liveHTML(){if(!D||scrub.mode!=="birth")return"";const P=ppOf(),c9=D.charts.D9.lagna,c10=D.charts.D10.lagna;
   return`<span><small class="sc">Lagna</small>${SIGNS[D.asc.sign]} ${Math.floor(D.asc.deg)}°${String(Math.floor(D.asc.deg%1*60)).padStart(2,"0")}′</span><span><small class="sc">D9</small>${SIGNS[c9]}</span><span><small class="sc">D10</small>${SIGNS[c10]}</span><span><small class="sc">Moon</small>${D.planets.find(r=>r.name==="Moon").nakshatra} ${D.planets.find(r=>r.name==="Moon").pada}</span>${P?`<span class="${P.moonRule.ok?"ok":"no"}"><small class="sc">Pranapada</small>${P.moonRule.ok?"✓":"✗"} ${ordn(P.moonRule.from)} from D9 Moon</span>`:""}`}
 function scrubLabel(){if(scrub.mode==="tr"){const d=new Date(Date.now()+scrub.val*864e5);return scrub.val?`${d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} <span class="mut">· ${scrub.val>0?"+":""}${Math.abs(scrub.val)>=60?(scrub.val/30.44).toFixed(0)+" mo":scrub.val+" d"}</span>`:"Today"}
@@ -1996,7 +2031,7 @@ function sensHTML(){if(!AST)return"";const B=scrub.base||D;if(!scrub.sens||scrub
   return`<div class="sens"><div class="sc" style="margin-bottom:8px">How far the birth time can move before…</div>
   ${bar("D1 lagna",S.lagna.D1.before,S.lagna.D1.after)}${bar("D9 lagna",S.lagna.D9.before,S.lagna.D9.after)}${bar("D10 lagna",S.lagna.D10.before,S.lagna.D10.after)}${bar("D60 lagna",S.lagna.D60.before,S.lagna.D60.after)}${bar("Moon pada",S.moonPada.before,S.moonPada.after)}
   <p class="mut small" style="margin:8px 0 0">The bar shows ±1 hour. Short spans (red) mean that chart needs an accurate birth time; step with − and + (or the ← → keys) to see what changes.</p>
-  <button class="linkbtn" data-act2="rect" style="margin-top:10px">Rectify from life events…</button></div>`}
+  <button class="linkbtn" data-act2="rect" style="margin-top:10px">Rectify from life events…</button>${panelOf(view)==="btr"?"":` · <button class="linkbtn" data-btrgo>BTR mode</button>`}</div>`}
 function scrubRefresh(full){const box=$("#scrubwrap");if(box&&full)box.innerHTML=scrubHTML();else{const l=$("#scl");if(l)l.innerHTML=scrubLabel();const v=$("#sclive");if(v)v.innerHTML=liveHTML()}}
 function stepScrub(dir){if(scrub.mode!=="birth")return;const v=Math.max(-BLIM,Math.min(BLIM,scrub.val+dir*bstep()));if(v===scrub.val)return;const had=!!scrub.val;scrub.val=v;const r=$("#scr");if(r)r.value=v;applyScrub();if(had!==!!scrub.val)scrubRefresh(true)}
 let stepHold=null;const stopHold=()=>{if(stepHold){clearTimeout(stepHold.t);clearInterval(stepHold.i);stepHold=null}};
@@ -2010,7 +2045,7 @@ function applyScrub(){if(!ENG)return;if(scrub.mode==="tr"){const jd=ENG.msToJd(D
     if(scrub.val&&!showTr){showTr=true;$("#trbtn").classList.add("on")}renderCharts();refreshTransit();const t=$(".trn .sc");if(t&&scrub.val)t.textContent="Transits on "+new Date(Date.now()+scrub.val*864e5).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
   else{const B=scrub.base||D;if(!scrub.base)scrub.base=D;const z=AST.zoneOfMeta(B.meta),ms=ENG.localToJd(B.meta.date,B.meta.time,z).ms+scrub.val*1e3,m=B.meta;
     D=ENG.compute(ENG.localDate(ms,z),ENG.localTime(ms,z),m.lat,m.lon,z.kind==="fixed"?null:m.tz,m.ayanamsa,m.node,z.kind==="fixed"?String(z.off/36e5):null,m.name);avCache=null;
-    renderCharts();const g=$("#glancewrap");if(g)g.innerHTML=glanceHTML();const b=$("#bandwrap");if(b)b.innerHTML=`${dashBand()}${karBand()}`}
+    renderCharts();const be=$("#btrev");if(be)be.innerHTML=btrEventsHTML();const g=$("#glancewrap");if(g)g.innerHTML=glanceHTML();const b=$("#bandwrap");if(b)b.innerHTML=`${dashBand()}${karBand()}`}
   scrubRefresh(false)}
 $("#wrap").addEventListener("input",e=>{if(e.target.id!=="scr")return;scrub.val=+e.target.value;cancelAnimationFrame(scrubRAF);scrubRAF=requestAnimationFrame(()=>{applyScrub();const r=$("#screset"),a=$("#scapply");if(!!scrub.val!==!!r||(scrub.mode==="birth"&&!!scrub.val!==!!a))scrubRefresh(true)})});
 $("#wrap").addEventListener("click",async e=>{const m=e.target.closest("[data-sm]");

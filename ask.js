@@ -669,6 +669,13 @@ function ansMuhurta(D, S, ctx) {
     ul(res.map(r => `<b>${fd(new Date(r.date + "T06:00:00"))}</b> ${r.P.vara.slice(0, 3)} <span class="mut">· ${r.why.join(", ")}${r.window ? " · " + r.window : ""}</span>`)), `At ${place.label}, ${days} days searched${D ? ", with Tara and Chandra bala" : ""}.`, { go: "muhurta" });
 }
 // ---- techniques
+function ansPP(D) {
+  const P = A.pranapada(D); if (!P) return out("Pranapada needs a sunrise at the birth place.");
+  const ok = P.moonRule.ok, w = P.windows.find(x => !(x.s0 <= 0 && x.s1 >= 0)), sec = w ? (w.s0 > 0 ? `${w.s0}–${w.s1} s later` : `${-w.s1}–${-w.s0} s earlier`) : "";
+  return out(`Pranapada is in ${SIGNS[P.sign]} ${Math.floor(P.deg)}° (house ${P.house}), ${SIGNS[P.d9]} in the Navamsa: ${ordn(P.moonRule.from)} from the Navamsa Moon, so the birth time ${ok ? "passes" : "does not pass"} the Pranapada check.`,
+    ul([`<b>From the Moon (D9)</b> ${ordn(P.moonRule.from)} ${P.moonRule.ok ? "✓" : "✗"}`, `<b>From the Navamsa Lagna</b> ${ordn(P.navLagnaRule.from)} ${P.navLagnaRule.ok ? "✓" : "✗"}`, `<b>From the Lagna (D1)</b> ${ordn(P.rasiRule.from)} ${P.rasiRule.ok ? "✓" : "✗"}`,
+      !ok && w ? `<b>Nearest passing time</b> ${sec}` : ""].filter(Boolean)), "Needs the 1st, 5th, 7th or 9th. Sunrise taken as JHora does: centre of the disc, no refraction.");
+}
 function ansKala(D, S, ctx) {
   const K = A.kalachakra(D, ctx.kcm ? ctx.kcm() : "full"), now = Date.now(), m = K.periods.find(p => p.current), a = m && m.sub.find(x => x.current);
   const nx = K.periods.find(p => p.t0 > now), gs = K.periods.filter(p => p.gati && p.t0 > now).slice(0, 3);
@@ -798,7 +805,7 @@ export async function answer(q, ctx) {
   const topical = [...S.kw].some(k => !GENERIC.has(k)) || S.people.length || [...S.flags].some(f => /^F_/.test(f));
   const asking = /\b(what|when|who|whom|where|which|how|is|are|does|do|will|can|kya|kab|kaun|kon|kahan|kaha|kitne|kis|kehra|kithe|kidan)\b/i.test(S.raw);
   const kinds = [S.planets.length, S.vargas.length, S.houses.length, S.lords.length, S.signs.length, S.dates.length].filter(Boolean).length;
-  const special = /ka+la?\s*-?\s*chakra|kalchakra|raa?ja?\s*-?\s*yoga|rajyoga|grade\b|bh?rigu\s*bindu|vargott?ama|chart\s+(from|se)\b|\bjaimini\b|rashi\s*drishti|\bdiary\b|karakam/i.test(S.raw);
+  const special = /pra+n[ae]?\s*-?\s*pada|ka+la?\s*-?\s*chakra|kalchakra|raa?ja?\s*-?\s*yoga|rajyoga|grade\b|bh?rigu\s*bindu|vargott?ama|chart\s+(from|se)\b|\bjaimini\b|rashi\s*drishti|\bdiary\b|karakam/i.test(S.raw);
   const follow = !special && last && (S.flags.has("WHATABOUT") || S.flags.has("AFTERTHAT") || (!asking && !topical && S.toks.length <= 4 && kinds <= 1 && S.planets.length <= 1));
   if (follow) {
     const P = last.S;
@@ -829,6 +836,7 @@ export async function answer(q, ctx) {
     else if (D && /\b(diary|nadi|bhrigu|year by year|saal dar saal)\b/i.test(S.raw)) r = await go("diary", () => { const J = A.jupiterDiary(D, Math.ceil(ageAt(D, Date.now())) + 15, ctx.sex ? ctx.sex() : "M"), now = Date.now(), up = J.filter(x => x.end > now).slice(0, 6);
       return out(`Jupiter now in ${SIGNS[up[0].sign]} (house ${up[0].house})${up[0].over.length ? ", over natal " + list(up[0].over) : ""}${up[0].asp.length ? "; aspecting " + list(up[0].asp.map(a => a.p)) : ""}.`,
         ul(up.map(x => `<b>${fd(x.start)} → ${fd(x.end)}</b> ${SIGNS[x.sign]} <span class="mut">· house ${x.house}${x.over.length ? " · over " + list(x.over) : ""}${x.asp.length ? " · aspects " + list(x.asp.map(a => `${a.p} (${ordn(a.k)})`)) : ""}${x.marriage ? " · marriage transit" : ""}</span>`)), "", { go: "diary" }); });
+    else if (/\bpra+n[ae]?\s*-?\s*pada\b|\bpranpad\b/i.test(S.raw)) r = await go("pp", () => needD(() => ansPP(D), "pp"));
     else if (/\bka+la?\s*-?\s*chakra\b|\bkalchakra\b|\bkcd\b/i.test(S.raw)) r = await go("kala", () => needD(() => ansKala(D, S, ctx), "kala"));
     else if (RAJRE.test(S.raw)) r = await go("raj", () => needD(() => ansRaj(D, S), "raj"));
     else if (has("govt")) r = await go("govt", () => needD(() => ansGovt(D), "govt"));
@@ -899,7 +907,7 @@ export const CATALOGUE = [
   ["Divisional charts", ["Where is Venus in D9?", "What is the D10 lagna?", "Which planets are vargottama?", "10th lord in D10"]],
   ["Yogas & strength", ["Which yogas are in this chart?", "Is there Gajakesari yoga?", "Is this person Manglik?", "Kaal Sarp dosha?", "Strongest planet", "Weakest planet", "Shadbala of Mercury",
     "Strongest house", "Bindus in the 10th house", "Bindus where Jupiter transits next year"]],
-  ["My techniques", ["Raj yoga?", "First grade raj yoga", "Who has second grade rajyoga?", "Jupiter diary", "Bhrigu Bindu", "When will Saturn cross my Bhrigu Bindu?", "Vargottama planets", "Government job yoga?", "When will he get married?", "Shaadi kab hogi?", "Past marriage windows"]],
+  ["Birth time", ["Is my Pranapada right?"]], ["My techniques", ["Raj yoga?", "First grade raj yoga", "Who has second grade rajyoga?", "Jupiter diary", "Bhrigu Bindu", "When will Saturn cross my Bhrigu Bindu?", "Vargottama planets", "Government job yoga?", "When will he get married?", "Shaadi kab hogi?", "Past marriage windows"]],
   ["Varshaphal, KP, Jaimini", ["Varshaphal for 2027", "Varshaphal at age 33", "Sub lord of the 7th cusp", "Ruling planets now", "Arudha Lagna", "Upapada", "Karakamsa"]],
   ["Panchang & Muhurta", ["Today's panchang", "Rahu Kaal today", "Choghadiya now", "Abhijit muhurta", "Panchang for 26 Jan 2027", "Next Purnima", "Next Amavasya", "Next Ekadashi",
     "Good dates for marriage in the next 3 months", "Griha pravesh muhurat", "Best date to buy a car", "Business opening date"]],

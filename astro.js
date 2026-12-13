@@ -799,3 +799,39 @@ export function kalachakra(D, method = "full", toAge = 120) {
   return { method: method === "first" ? "first" : "full", nakshatra: E.NAKSHATRAS[nak], pada: pada + 1, group: KC_GNAME[g0], savya, cycle: cyc0, paramayus: param0, deha, jeeva,
     dehaGrahas: inSign(deha), jeevaGrahas: inSign(jeeva), elapsed, balance: KC_YEARS[cyc0[k]] - inFirst, first: cyc0[k], periods };
 }
+
+// ---------------------------------------------------------------- Pranapada (BPHS 3.71–74, Santhanam)
+// From sunrise, every 15 vighatis (6 minutes) carries Pranapada one sign: 2° a vighati, 5° a minute.
+// Base: the Sun's longitude, + 240° if the Sun is in a fixed sign, + 120° if in a dual sign.
+// Sunrise as JHora takes it: centre of the disc, no refraction.
+// Rectification (SJC / P.V.R. Narasimha Rao): for a human birth Pranapada sits in the 1st, 5th, 7th or 9th from the Moon in the Navamsa.
+// Also shown: the same from the Navamsa Lagna, and trine or 7th from the Lagna in the Rasi (Jyotisha Ratnakara).
+const navOf = lon => { const s = Math.floor(mod(lon, 360) / 30), part = Math.floor((mod(lon, 360) - s * 30) / (10 / 3)); return mod([s, s + 8, s + 4][s % 3] + part, 12); };
+const GOOD_PP = [1, 5, 7, 9];
+function lastSunrise(D) {
+  const jd = D.meta.jd, { lat, lon } = D.meta;
+  let r = E.hinduSunrise(jd - 1.1, lat, lon); if (r == null) return null;
+  for (let i = 0; i < 3; i++) { const n = E.hinduSunrise(r + 0.01, lat, lon); if (n != null && n <= jd) r = n; else break; }
+  return r;
+}
+export function pranapada(D) {
+  const rise = lastSunrise(D); if (rise == null) return null;
+  const sunR = row(D, "Sun"), moR = row(D, "Moon"), sun = sunR.lon, ss = Math.floor(sun / 30);
+  const base = sun + [0, 240, 120][ss % 3];
+  const at = dtMin => { // dtMin minutes from the birth moment
+    const vig = (D.meta.jd - rise) * 1440 / 0.4 + dtMin / 0.4, lonPP = mod(base + (sunR.speed || 1) * dtMin / 1440 + vig * 2, 360);
+    const moon = mod(moR.lon + (moR.speed || 13.2) * dtMin / 1440, 360);
+    return { lon: lonPP, d9: navOf(lonPP), moonD9: navOf(moon) };
+  };
+  const now = at(0), lagD9 = D.charts.D9.lagna, sign = Math.floor(now.lon / 30);
+  const fromMoon = countR(now.moonD9, now.d9), fromLagD9 = countR(lagD9, now.d9), fromLag = countR(D.asc.sign, sign);
+  // nearest birth times (to the second, within ± 6 minutes) that satisfy the Moon rule in the Navamsa
+  const wins = []; let open = null;
+  for (let s = -360; s <= 360; s++) { const x = at(s / 60), ok = GOOD_PP.includes(countR(x.moonD9, x.d9));
+    if (ok && !open) open = { s0: s, d9: x.d9 }; if ((!ok || s === 360) && open) { wins.push({ ...open, s1: ok ? s : s - 1 }); open = null; } }
+  wins.sort((a, b) => Math.min(Math.abs(a.s0), Math.abs(a.s1), a.s0 <= 0 && a.s1 >= 0 ? 0 : 1e9) - Math.min(Math.abs(b.s0), Math.abs(b.s1), b.s0 <= 0 && b.s1 >= 0 ? 0 : 1e9));
+  return { lon: now.lon, sign, deg: now.lon - sign * 30, house: countR(D.asc.sign, sign), d9: now.d9, moonD9: now.moonD9, lagD9,
+    sunrise: rise, minutesFromSunrise: (D.meta.jd - rise) * 1440,
+    moonRule: { from: fromMoon, ok: GOOD_PP.includes(fromMoon) }, navLagnaRule: { from: fromLagD9, ok: GOOD_PP.includes(fromLagD9) },
+    rasiRule: { from: fromLag, ok: GOOD_PP.includes(fromLag) }, windows: wins.slice(0, 4) };
+}

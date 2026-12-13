@@ -155,10 +155,10 @@ function calcUt(jd, id, flags) {
   if (r < 0) throw new Error(M.UTF8ToString(buf.serr));
   return Array.from(F64(buf.xx, 6));
 }
-function riseTrans(jd0, which, lat, lon) {
+function riseTrans(jd0, which, lat, lon, bits = 0) {
   F64(buf.geo, 3).set([lon, lat, 0]);
   const r = M.ccall("swe_rise_trans", "number", ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number"],
-    [jd0, 0, 0, FLG_MOSEPH, which, buf.geo, 0, 0, buf.tret, buf.serr]);
+    [jd0, 0, 0, FLG_MOSEPH, which | bits, buf.geo, 0, 0, buf.tret, buf.serr]);
   return r >= 0 ? F64(buf.tret, 1)[0] : null;
 }
 
@@ -418,4 +418,6 @@ export function angles(jd, lat, lon, hsys = "W", key = "lahiri") {
 }
 // next sunrise and sunset after jd0 at a place
 export function sunEvents(jd0, lat, lon) { return { rise: riseTrans(jd0, 1, lat, lon), set: riseTrans(jd0, 2, lat, lon) }; }
+// Hindu sunrise as JHora defines it: centre of the disc, no refraction (Swiss Ephemeris SE_BIT_HINDU_RISING)
+export function hinduSunrise(jd0, lat, lon) { return riseTrans(jd0, 1, lat, lon, 128 | 256 | 512); }
 export { nakInfo, SIGN_LORD, VIM_ORDER, VIM_YEARS, NAKSHATRAS, PLANETS, EXALT, OWN, FRIENDS, dignity as dignityOf };

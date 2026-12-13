@@ -462,6 +462,7 @@ svg.chart .bbm{fill:var(--accent);font-weight:600;font-size:.82em}
 .kcdj{display:grid;grid-template-columns:1fr 1fr 2fr;gap:22px;margin:4px 0 26px;padding:14px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}.kcdj>div{display:flex;flex-direction:column;gap:2px;min-width:0}.kcdj b{font:600 17px var(--serif)}
 .kcnext{margin:18px 0 6px;color:var(--accent)}.seg.kcm button{white-space:nowrap}
 @media (max-width:760px){.kcdj{grid-template-columns:1fr 1fr}.kcdj>div:last-child{grid-column:1/-1}.seg.kcm{display:flex;width:100%}.seg.kcm button{flex:1;white-space:normal;font-size:12px}}
+.ppbox{margin-top:22px;padding-top:14px;border-top:1px solid var(--hair)}.ppw{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--hair);font-size:13.5px}.ppw .btn{margin-left:auto}
 .trow.sub{padding-left:22px}.trow.sub b{font-weight:500}
 .tbars{display:grid;grid-template-columns:1fr 1fr;gap:28px}.tbar{border-top:1px solid var(--rule);padding-top:12px;min-width:0}.tbar.on .tbh b{color:var(--ben)}
 .tbh{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}.tbh small{display:block}.tbh b{font:600 19px var(--serif)}
@@ -648,6 +649,7 @@ function tokens(code,detail,withTr,X=D){
   if(!c.noPlanets)PL.forEach(p=>{const row=X.planets.find(r=>r.name===p);const dg=detail?` ${Math.floor(row.deg)}°`:"";const r=detail&&row.retro&&p!=="Rahu"&&p!=="Ketu"?"ᴿ":"";t[c.planets[p]].push({s:AB[p]+r+dg,c:X.nature[p]==="benefic"?"ben":"mal",p:X===D?p:null})});
   if(c.extra)c.extra.forEach(k=>t[k.sign].push({s:k.s,c:"tr"}));
   if(X===D&&code==="D1"&&detail)t[Math.floor(bbLon()/30)].push({s:"BB",c:"bbm",p:"BB"});
+  if(X===D&&((code==="D1"&&detail)||code==="D9")){const P=ppOf();if(P)t[code==="D1"?P.sign:P.d9].push({s:"PP",c:"bbm",p:"PP"})}
   if(withTr&&transit)PL.forEach(p=>t[transit[p]].push({s:AB[p],c:"tr"}));
   return t}
 function textBlock(toks,cx,cy,per,detail){
@@ -663,7 +665,7 @@ function highlights(code){
     aspectsOn(c,sel.sign).forEach(a=>{const s=c.planets[a.p];if(s!==sel.sign&&s!==ls_)l.push([s,"asp"])});
     l.push([sel.sign,"sel"]);l.push([ls_,"glow"]);if(ls_!==sel.sign)arrow=[sel.sign,ls_];
     label=[ls_,ls_===sel.sign?"Lord in own house":`${lord} · lord of ${hseOf(c,sel.sign)}`];
-  }else if(sel.p==="BB"){l.push([Math.floor(bbLon()/30),"sel"])}else{aspectsBy(c,sel.p).forEach(a=>l.push([a.sign,"asp"]));l.push([c.planets[sel.p],"sel"])}
+  }else if(sel.p==="BB"){l.push([Math.floor(bbLon()/30),"sel"])}else if(sel.p==="PP"){const P=ppOf();if(P)l.push([code==="D9"?P.d9:P.sign,"sel"])}else{aspectsBy(c,sel.p).forEach(a=>l.push([a.sign,"asp"]));l.push([c.planets[sel.p],"sel"])}
   return{list:l,arrow,label,keep:new Set(l.map(x=>x[0]))}}
 function chartSVG(code,detail,withTr,X=D){
   const c=X===D?eff(code):X.charts[code],T=tokens(code,detail,withTr,X),hl=X===D?highlights(code):{list:[],arrow:null,label:null,keep:null};
@@ -702,7 +704,17 @@ function popHouse(code,sign){
 function popBB(code){const c=eff(code),l=bbLon(),s=Math.floor(l/30),d=l-s*30,n=Math.floor(l/(360/27)),pd=Math.floor((l%(360/27))/(360/108))+1;
   return`<div class="dh"><h6>Bhrigu Bindu</h6><small>${SIGNS[s]} · house ${hseOf(c,s)}</small></div><div class="dc">${fld("Position",`<span class="num">${Math.floor(d)}°${String(Math.floor(d%1*60)).padStart(2,"0")}′</span>`)}${fld("Nakshatra",`${NAKN[n]} ${pd}`)}${fld("Sign lord",chip(SL[s]))}
   ${fld("Transits",`<button class="linkbtn" data-go="tech">See when Jupiter, Saturn, Rahu and Ketu pass over it</button>`)}</div>${xbtn}`}
-function popPlanet(code,p){if(p==="BB")return popBB(code);
+let ppC={k:null,v:null};
+function ppOf(){if(!AST||!D)return null;const k=D.meta.jd+"|"+D.meta.lat+"|"+D.meta.lon+"|"+D.meta.ayanamsa;if(ppC.k!==k){let v=null;try{v=AST.pranapada(D)}catch{}ppC={k,v}}return ppC.v}
+function ppWinHTML(P,useBtn){const base=D.meta.time,[h,m,s0]=base.split(":").map(Number),t=sec=>{let x=h*3600+m*60+(s0||0)+sec;x=((x%86400)+86400)%86400;return`${String(Math.floor(x/3600)).padStart(2,"0")}:${String(Math.floor(x/60)%60).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`};
+  return P.windows.map(w=>`<div class="ppw"><span class="num">${t(w.s0)} – ${t(w.s1)}</span><span class="mut">${w.s0<=0&&w.s1>=0?"includes the recorded time":`${w.s0>0?"+":""}${w.s0>0?w.s0:w.s1} s`} · PP in ${SIGNS[w.d9]}, ${ordn(((w.d9-P.moonD9+12)%12)+1)} from the Moon</span>${useBtn&&!(w.s0<=0&&w.s1>=0)?`<button class="btn" data-ruse="${((w.s0+w.s1)/2/60).toFixed(4)}" data-rwhy="pp">Use ${t(Math.round((w.s0+w.s1)/2))}</button>`:""}</div>`).join("")}
+function ppSummary(P){const r=(o,t)=>`<div class="trow">${`<span class="tk ${o.ok?"y":"n"}">${o.ok?"✓":"✗"}</span>`}<div><b>${t}</b><span class="mut">${ordn(o.from)} · needs 1st, 5th, 7th or 9th</span></div></div>`;
+  return r(P.moonRule,"From the Moon in the Navamsa")+r(P.navLagnaRule,"From the Navamsa Lagna")+r(P.rasiRule,"From the Lagna in the Rasi")}
+function popPP(code){const P=ppOf();if(!P)return"";const c=eff(code),s=code==="D9"?P.d9:P.sign;
+  return`<div class="dh"><h6>Pranapada</h6><small>${SIGNS[s]} · house ${hseOf(c,s)}</small></div><div class="dc">${fld("Rasi",`${SIGNS[P.sign]} <span class="num">${Math.floor(P.deg)}°${String(Math.floor(P.deg%1*60)).padStart(2,"0")}′</span>`)}${fld("Navamsa",SIGNS[P.d9])}${fld("Since sunrise",`<span class="num">${Math.floor(P.minutesFromSunrise/60)}h ${Math.round(P.minutesFromSunrise%60)}m</span>`)}
+  <div style="margin:8px 0">${ppSummary(P)}</div>${P.moonRule.ok?"":`<p class="mut small">Nearest times that pass the Moon rule:</p>${ppWinHTML(P,false)}`}
+  ${fld("Rectify",`<button class="linkbtn" data-ppfix>Open rectification</button>`)}</div>${xbtn}`}
+function popPlanet(code,p){if(p==="BB")return popBB(code);if(p==="PP")return popPP(code);
   const c=eff(code),s=c.planets[p],row=D.planets.find(r=>r.name===p),by=aspectsBy(c,p),on=aspectsOn(c,s).filter(a=>a.p!==p),f=D.functional[p];
   const same=PL.filter(q=>q!==p&&c.planets[q]===s);
   let h=`<div class="dh"><h6><span class="dot ${kc(nat(p))}"></span>${p}</h6><small>${code} ${c.name} · ${SIGNS[s]} · house ${hseOf(c,s)}</small></div><div class="dc">`;
@@ -1190,7 +1202,8 @@ function drawRect(){const ev=rectEvents(),T=AST.LIFE_EVENTS,B=rectBase(),ok=ev.f
   <p class="mut small" style="margin-top:-6px">Add events whose dates you know. Every birth time around ${B.meta.time.slice(0,5)} is tried and ranked by how well its dashas (to pratyantar), divisional charts, KP cusp sub lords and transits fit the events. Three or more events give a useful answer.</p>
   <div class="revs">${ev.map((e,i)=>`<div class="rev"><select data-ri="${i}" data-rf="type">${Object.entries(T).map(([k,v])=>`<option value="${k}" ${k===e.type?"selected":""}>${v.label}</option>`).join("")}</select><input type="date" data-ri="${i}" data-rf="date" value="${e.date||""}" max="${new Date().toISOString().slice(0,10)}"><button class="ib" data-rdel="${i}" title="Remove">✕</button></div>`).join("")}</div>
   <div class="racts"><button class="btn" id="radd">Add event</button><span class="sp"></span><label class="mut small">Search ± <select id="rwin"><option value="30">30</option><option value="60" selected>60</option><option value="120">120</option></select> min</label><button class="btn primary" id="rgo" ${ok<2||rectBusy?"disabled":""}>${rectBusy?"Searching…":"Find birth time"}</button></div>
-  <div id="rres">${rectRes?rectResHTML():ok<2?`<p class="mut small">Add at least two dated events.</p>`:""}</div>`}
+  <div id="rres">${rectRes?rectResHTML():ok<2?`<p class="mut small">Add at least two dated events.</p>`:""}</div>
+  ${(()=>{const P=B===D?ppOf():null;return P?`<div class="ppbox"><h3 class="sc">Pranapada check · to the second</h3><p class="mut small">For a human birth Pranapada sits in the 1st, 5th, 7th or 9th from the Moon in the Navamsa. It moves a navamsa about every 40 seconds, so this settles the seconds once the minute is known.</p>${ppSummary(P)}<p class="mut small" style="margin-top:10px">Times within ± 6 minutes that pass the Moon rule, nearest first:</p>${ppWinHTML(P,true)}</div>`:""})()}`}
 function rectResHTML(){const R=rectRes,rs=R.rows,mx=Math.max(...rs.map(r=>r.total)),mn=Math.min(...rs.map(r=>r.total)),W=640,H=80,x=o=>(o-R.win*-1)/(2*R.win)*W,y=v=>H-6-(v-mn)/Math.max(1e-6,mx-mn)*(H-14);
   const top=[];[...rs].sort((a,b)=>b.total-a.total).forEach(r=>{if(top.length<3&&!top.some(t=>Math.abs(t.off-r.off)<=4))top.push(r)});
   const rec=rs.find(r=>r.off===0),rank=[...rs].sort((a,b)=>b.total-a.total).findIndex(r=>r.off===0)+1;
@@ -1210,9 +1223,11 @@ $("#rectm").addEventListener("click",async e=>{if(e.target.closest("#radd")){rec
   const d=e.target.closest("[data-rdel]");if(d){rectEvents().splice(+d.dataset.rdel,1);rectRes=null;const r=rectRec();if(r){r.updated=Date.now();await saveLib()}drawRect();return}
   if(e.target.closest("#rgo")){runRect();return}
   const u=e.target.closest("[data-ruse]");if(u){const C=AST.candidateChart(rectBase(),+u.dataset.ruse),t=C.meta.time,d=C.meta.date,rec=rectRec();
-    if(!await ask({title:`Set the birth time to ${t.slice(0,5)}?`,text:`${rec?"The saved chart is updated; ":""}the old time was ${rectBase().meta.time.slice(0,5)}. You can change it back in Edit birth details.`,confirm:true,ok:"Use this time"}))return;
-    scrub.base=null;scrub.val=0;form={...form,date:d,time:t};if(rec){Object.assign(rec,{date:d,time:t,updated:Date.now()});(rec.notes=rec.notes||[]).push({id:uid(),t:Date.now(),text:`Birth time rectified to ${t.slice(0,5)} from life events (was ${rectRes?.base}).`});await saveLib()}
-    $("#rectm").classList.remove("on");toast(`Birth time set to ${t.slice(0,5)}`);show(form)}});
+    const pp=u.dataset.rwhy==="pp",ts=pp?t:t.slice(0,5);
+    if(!await ask({title:`Set the birth time to ${ts}?`,text:`${rec?"The saved chart is updated; ":""}the old time was ${rectBase().meta.time.slice(0,5)}. You can change it back in Edit birth details.`,confirm:true,ok:"Use this time"}))return;
+    scrub.base=null;scrub.val=0;form={...form,date:d,time:t};if(rec){Object.assign(rec,{date:d,time:t,updated:Date.now()});(rec.notes=rec.notes||[]).push({id:uid(),t:Date.now(),text:pp?`Birth time set to ${t} so Pranapada falls in a trine or the 7th from the Navamsa Moon (was ${rectBase().meta.time}).`:`Birth time rectified to ${t.slice(0,5)} from life events (was ${rectRes?.base}).`});await saveLib()}
+    $("#rectm").classList.remove("on");toast(`Birth time set to ${ts}`);show(form)}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-ppfix]")){clearSel?.();openRect()}});
 
 /* =====================================================================
    Consultation mode

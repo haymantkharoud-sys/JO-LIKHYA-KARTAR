@@ -881,6 +881,16 @@ function vimAt(moon, Y) {
   return { md, ad, pd, sd };
 }
 const ordH = h => h + (h === 1 ? "st" : h === 2 ? "nd" : h === 3 ? "rd" : "th");
+// ---------------------------------------------------------------- Varga Chatushtaya (Skanda Hora; Saunaka Hora, Prasnaratna)
+// Multiply the sidereal Lagna by 9, 12, 81 (Kunda, Prasna Marga) and 108, drop whole circles; each result should fall in the
+// Moon's birth nakshatra or a trine of it (the 10th or 19th nakshatra from it). Two or more of the four passing = time accepted.
+// Also shown, for comparison only: SJC's Kunda reading (Visti Larsen / Sanjay Rath), Kunda sign in trine or 7th from the Rasi Lagna.
+export function vargaChatushtaya(asc, moon) {
+  const NK = 360 / 27, mn = Math.floor(mod(moon, 360) / NK);
+  const mults = [9, 12, 81, 108].map(m => { const lon = mod(asc * m, 360), n = Math.floor(lon / NK); return { m, lon, n, nak: NAKS[n], from: mod(n - mn, 27) + 1, ok: mod(n - mn, 9) === 0 }; });
+  const count = mults.filter(x => x.ok).length, k = mults[2], ks = Math.floor(k.lon / 30), from = countR(Math.floor(mod(asc, 360) / 30), ks);
+  return { moonNak: NAKS[mn], mults, count, ok: count >= 2, kunda: k, sjc: { sign: ks, from, ok: [1, 5, 7, 9].includes(from) } };
+}
 export function btrMarriage(D, dates, range = 0) {
   const { lat, lon } = D.meta, jd0 = D.meta.jd, ayan = D.meta.ayanamsa, node = D.meta.node, zone = zoneOfMeta(D.meta);
   const mjs = dates.filter(Boolean).map(d => E.msToJd(E.localToJd(d, "12:00:00", zone).ms)).filter(j => j > jd0);
@@ -899,14 +909,18 @@ export function btrMarriage(D, dates, range = 0) {
     const pp = mod(P.lon + 5 * s / 60 + sunSp * s / 86400, 360), ppH = countR(d9, navOf(pp)), ppOk = [1, 5, 9].includes(ppH);
     const ev = mjs.map(mj => { const bj = jd0 + s / 86400, Y = E.dashaYear() === "true" ? E.dashaClock(bj, ayan).years(mj) : (mj - bj) / 365.25, v = vimAt(moon, Y);
       const ok = { ad: Q.has(v.ad), pd: Q.has(v.pd), sd: Q.has(v.sd), diff: v.pd !== v.sd }; return { ...v, ok, pass: ok.ad && ok.pd && ok.sd && ok.diff }; });
-    return { s, lag, d9, Q, ppH, ppOk, ev, pass: ppOk && ev.every(x => x.pass) };
+    const vc = vargaChatushtaya(asc, moon), mp = ppOk && ev.every(x => x.pass);
+    return { s, lag, d9, Q, ppH, ppOk, ev, vc, mp, pass: mp && vc.ok };
   };
   const here = evalAt(0);
   if (!range) return { here };
-  const wins = []; let open = null;
-  for (let s = -range; s <= range; s++) { const ok = evalAt(s).pass; if (ok && !open) open = { s0: s }; if (open && (!ok || s === range)) { open.s1 = ok ? s : s - 1; wins.push(open); open = null; } }
+  const wins = []; let open = null, mpN = 0, vcN = 0, mpNear = null, vcNear = null;
+  const nearer = (a, s) => a == null || Math.abs(s) < Math.abs(a) ? s : a;
+  for (let s = -range; s <= range; s++) { const x = evalAt(s), ok = x.pass;
+    if (x.mp) { mpN++; mpNear = nearer(mpNear, s); } if (x.vc.ok) { vcN++; vcNear = nearer(vcNear, s); }
+    if (ok && !open) open = { s0: s }; if (open && (!ok || s === range)) { open.s1 = ok ? s : s - 1; wins.push(open); open = null; } }
   const dist = w => w.s0 <= 0 && w.s1 >= 0 ? 0 : Math.min(Math.abs(w.s0), Math.abs(w.s1));
   wins.sort((a, b) => dist(a) - dist(b));
   const best = wins[0] ? (wins[0].s0 <= 0 && wins[0].s1 >= 0 ? 0 : Math.abs(wins[0].s0) < Math.abs(wins[0].s1) ? wins[0].s0 : wins[0].s1) : null;
-  return { here, wins: wins.slice(0, 6), best, bestEval: best != null ? evalAt(best) : null };
+  return { here, wins: wins.slice(0, 6), best, bestEval: best != null ? evalAt(best) : null, diag: { mpN, vcN, mpNear, vcNear } };
 }

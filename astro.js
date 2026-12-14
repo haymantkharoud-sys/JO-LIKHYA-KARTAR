@@ -866,15 +866,47 @@ export function marriageBTR(D, ms) {
   const A = chk(ad), P = chk(pd), S = chk(sd), diff = pd.lord !== sd.lord;
   return { Q, ad: A, pd: P, sd: S, diff, ok: A.ok && P.ok && S.ok && diff, sdEnds: sd.t1, sdStarts: sd.t0 };
 }
-// birth times within ± rangeMin (step stepSec) where every marriage date passes; returns windows of offsets in seconds
-export async function marriageBTRScan(B, dates, rangeMin = 30, stepSec = 15, onProgress) {
-  const zone = zoneOfMeta(B.meta), ms = dates.map(d => E.localToJd(d, "12:00:00", zone).ms), N = Math.round(rangeMin * 60 / stepSec), pass = [];
-  for (let i = -N; i <= N; i++) {
-    const C = candidateChart(B, i * stepSec / 60); pass.push(ms.every(m => marriageBTR(C, m).ok));
-    if ((i + N) % 20 === 0) { onProgress && onProgress((i + N) / (2 * N)); await new Promise(r => setTimeout(r, 0)); }
-  }
-  const wins = []; let s0 = null;
-  pass.forEach((ok, k) => { const off = (k - N) * stepSec; if (ok && s0 == null) s0 = off; if ((!ok || k === pass.length - 1) && s0 != null) { wins.push({ s0, s1: ok ? off : off - stepSec }); s0 = null; } });
+// Second-by-second search (used by Run): Moon and nodes interpolated from minute samples, Lagna from the houses call each second,
+// Pranapada analytic (5° a minute); cross-checked against full recomputes.
+// On each marriage date: antardasha, pratyantar and sookshma lords must each be Venus, the 1st, 7th or 12th lord (D1),
+// or Rahu/Ketu sitting in the 1st, 7th or 12th (they give their dispositor's results); pratyantar ≠ sookshma.
+// Hard rule at that time: Pranapada in the 1st, 5th or 9th house of the Navamsa (from the Navamsa Lagna).
+function vimAt(moon, Y) {
+  const NK = 360 / 27, n = Math.floor(mod(moon, 360) / NK), i = n % 9, frac = (mod(moon, 360) - n * NK) / NK;
+  let e = Y + frac * VY[VO[i]], k = 0;
+  while (e >= VY[VO[(i + k) % 9]] && k < 27) e -= VY[VO[(i + k++) % 9]];
+  const md = VO[(i + k) % 9];
+  const sub = (lord, span, x) => { const st = VO.indexOf(lord); for (let j = 0; j < 9; j++) { const l = VO[(st + j) % 9], d = span * VY[l] / 120; if (x < d || j === 8) return [l, x, d]; x -= d; } };
+  const [ad, e2, dA] = sub(md, VY[md], e), [pd, e3, dP] = sub(ad, dA, e2), [sd] = sub(pd, dP, e3);
+  return { md, ad, pd, sd };
+}
+const ordH = h => h + (h === 1 ? "st" : h === 2 ? "nd" : h === 3 ? "rd" : "th");
+export function btrMarriage(D, dates, range = 0) {
+  const { lat, lon } = D.meta, jd0 = D.meta.jd, ayan = D.meta.ayanamsa, node = D.meta.node, zone = zoneOfMeta(D.meta);
+  const mjs = dates.filter(Boolean).map(d => E.msToJd(E.localToJd(d, "12:00:00", zone).ms)).filter(j => j > jd0);
+  const P = pranapada(D); if (!P || !mjs.length) return null;
+  const N = Math.ceil(range / 60) + 1, smp = new Map();
+  const S = k => { if (!smp.has(k)) smp.set(k, E.bodies(jd0 + k * 60 / 86400, ayan, node)); return smp.get(k); };
+  const lerp = (a, b, f) => mod(a + (mod(b - a + 180, 360) - 180) * f, 360);
+  const sunSp = row(D, "Sun").speed || 1;
+  const evalAt = s => {
+    const k = Math.floor(s / 60), f = s / 60 - k, A = S(k), B = S(k + 1);
+    const moon = lerp(A.Moon.lon, B.Moon.lon, f), rahu = lerp(A.Rahu.lon, B.Rahu.lon, f);
+    const asc = E.angles(jd0 + s / 86400, lat, lon, "W", ayan).asc, lag = Math.floor(asc / 30), d9 = navOf(asc);
+    const Q = new Map([["Venus", "karaka"]]);
+    for (const h of [1, 7, 12]) { const L = SL[mod(lag + h - 1, 12)]; Q.set(L, (Q.has(L) ? Q.get(L) + ", " : "") + ordH(h) + " lord"); }
+    for (const [nd, nl] of [["Rahu", rahu], ["Ketu", mod(rahu + 180, 360)]]) { const h = countR(lag, Math.floor(nl / 30)); if ([1, 7, 12].includes(h)) Q.set(nd, `in ${ordH(h)}, for ${SL[Math.floor(nl / 30)]}`); }
+    const pp = mod(P.lon + 5 * s / 60 + sunSp * s / 86400, 360), ppH = countR(d9, navOf(pp)), ppOk = [1, 5, 9].includes(ppH);
+    const ev = mjs.map(mj => { const bj = jd0 + s / 86400, Y = E.dashaYear() === "true" ? E.dashaClock(bj, ayan).years(mj) : (mj - bj) / 365.25, v = vimAt(moon, Y);
+      const ok = { ad: Q.has(v.ad), pd: Q.has(v.pd), sd: Q.has(v.sd), diff: v.pd !== v.sd }; return { ...v, ok, pass: ok.ad && ok.pd && ok.sd && ok.diff }; });
+    return { s, lag, d9, Q, ppH, ppOk, ev, pass: ppOk && ev.every(x => x.pass) };
+  };
+  const here = evalAt(0);
+  if (!range) return { here };
+  const wins = []; let open = null;
+  for (let s = -range; s <= range; s++) { const ok = evalAt(s).pass; if (ok && !open) open = { s0: s }; if (open && (!ok || s === range)) { open.s1 = ok ? s : s - 1; wins.push(open); open = null; } }
   const dist = w => w.s0 <= 0 && w.s1 >= 0 ? 0 : Math.min(Math.abs(w.s0), Math.abs(w.s1));
-  return wins.sort((a, b) => dist(a) - dist(b));
+  wins.sort((a, b) => dist(a) - dist(b));
+  const best = wins[0] ? (wins[0].s0 <= 0 && wins[0].s1 >= 0 ? 0 : Math.abs(wins[0].s0) < Math.abs(wins[0].s1) ? wins[0].s0 : wins[0].s1) : null;
+  return { here, wins: wins.slice(0, 6), best, bestEval: best != null ? evalAt(best) : null };
 }

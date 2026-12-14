@@ -475,6 +475,9 @@ svg.chart .bbm{fill:var(--accent);font-weight:600;font-size:.82em}
 .bdn{margin:2px 0 6px}.bdr{display:grid;grid-template-columns:240px 1fr 150px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--hair);font-size:13px}.bdr .bdl{display:flex;align-items:baseline;gap:8px}.bdr .bdl small{width:76px}
 .bdr.fit .bdl b{color:var(--ben)}.bdh{display:flex;gap:14px;flex-wrap:wrap}.bl small{color:var(--muted);margin-right:3px}.bl .hm{color:var(--ben);font-weight:600}.bdt{text-align:right;font-size:12px}
 #btrsens{margin-top:24px}
+.mbr{border-left:3px solid var(--mal);padding:8px 12px;margin:2px 0 10px;background:color-mix(in srgb,var(--mal) 6%,transparent)}.mbr.pass{border-color:var(--ben);background:color-mix(in srgb,var(--ben) 7%,transparent)}
+.mbh{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.mbcs{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}.mbc.y{color:var(--ben)}.mbc.n{color:var(--mal)}.mbc i{color:var(--muted);font-style:normal;font-size:12px}
+.mfind{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0 6px}#btrmf h3{margin-top:14px}
 @media (max-width:1100px){.btrtrio{grid-template-columns:1fr 1fr}.btrtrio .fig:last-child{grid-column:1/-1;max-width:420px}}
 @media (max-width:760px){.btrtrio{grid-template-columns:1fr}.bdr{grid-template-columns:1fr;gap:3px}.bdt{text-align:left}.bevh input{width:auto;flex:1}}
 .trow.sub{padding-left:22px}.trow.sub b{font-weight:500}
@@ -1766,6 +1769,7 @@ function btrView(){if(scrub.mode!=="birth"){resetScrub();scrub.mode="birth"}if(!
   <div class="trio btrtrio" id="trio" data-btr="1">${fig("D1",{detail:true})}${fig("D9",{detail:true})}${fig("D10")}</div>
   <div class="btrevh"><h3 class="sc">Event dates · Vimshottari on each date</h3><button class="btn" data-badd>Add event</button></div>
   <div id="btrev">${btrEventsHTML()}</div>
+  <div class="mfind"><button class="btn" data-mfind>Find birth times by your marriage rule</button><span class="mut small">Scans ± 30 minutes in 15-second steps; every marriage date entered must pass.</span></div><div id="btrmf"></div>
   <div id="btrsens">${sensHTML()}</div></div>`}
 function btrLord(p,code,ev,counts){const c=D.charts[code],h=hseOf(c,c.planets[p]),own=isNode(p)?ownHouses(code,SL[c.planets[p]]):ownHouses(code,p),hs=counts&&ev?ev.houses:[],fit=hs.includes(h)||own.some(x=>hs.includes(x)),m=x=>hs.includes(x)?`<b class="hm">${x}</b>`:x;
   return{fit,html:`<span class="bl"><small>${code}</small> in ${m(h)} · ${isNode(p)?"via "+SL[c.planets[p]]+" ":""}rules ${own.map(m).join(", ")||"–"}</span>`}}
@@ -1775,15 +1779,29 @@ function btrEventsHTML(){const T=AST.LIFE_EVENTS,ev=rectEvents(),z=AST.zoneOfMet
     let body=`<p class="mut small">Enter the date to see the dashas running then.</p>`;
     if(e.date){const ms=ENG.localToJd(e.date,"12:00:00",z).ms,M=D.vimshottari.mahadashas,md=M.find(m=>Date.parse(m.start)<=ms&&ms<Date.parse(m.end)),ad=md&&md.sub.find(a=>Date.parse(a.start)<=ms&&ms<Date.parse(a.end)),pd=ad&&ad.sub.find(x=>Date.parse(x.start)<=ms&&ms<Date.parse(x.end)),sd=pd?AST.vimChildren(D,pd).find(x=>x.t0<=ms&&ms<x.t1):null,E1=T[e.type];
       if(!md)body=`<p class="mut small">That date is outside the dasha table.</p>`;else{
-        const lv=[["Mahadasha",md],["Antardasha",ad],["Pratyantar",pd],["Sookshma",sd]].filter(x=>x[1]),vg=E1.varga&&D.charts[E1.varga]?E1.varga:null;
+        const mar=e.type==="marriage",lv=[["Mahadasha",md],["Antardasha",ad],["Pratyantar",pd],["Sookshma",sd]].filter(x=>x[1]&&!(mar&&x[0]==="Mahadasha")),vg=E1.varga&&D.charts[E1.varga]?E1.varga:null;
         let fits=0;const rows=lv.map(([t,x])=>{const a=btrLord(x.lord,"D1",E1,true),b=btrLord(x.lord,"D9",E1,vg==="D9"),c=vg&&vg!=="D9"?btrLord(x.lord,vg,E1,true):null,f=a.fit||(vg==="D9"&&b.fit)||(c&&c.fit)||(E1.karaka||[]).includes(x.lord);if(t!=="Mahadasha"&&f)fits++;
           const left=x.t0?(x.t1-ms)/864e5:(Date.parse(x.end)-ms)/864e5,into=x.t0?(ms-x.t0)/864e5:(ms-Date.parse(x.start))/864e5;
           return`<div class="bdr ${f?"fit":""}"><span class="bdl"><small class="sc">${t}</small><b data-lord="${x.lord}">${x.lord}</b>${(E1.karaka||[]).includes(x.lord)?'<em class="chip b">karaka</em>':""}</span><span class="bdh">${a.html}${b.html}${c?c.html:""}</span><span class="bdt mut num">${Math.round(into)} d in · ${Math.round(left)} d left</span></div>`}).join("");
-        body=`<div class="bdn mut small">${E1.label}: houses ${E1.houses.join(", ")} in D1${vg?" and "+vg:""}${E1.karaka?" · karaka "+E1.karaka.join(", "):""} · <b>${fits} of ${lv.length-1}</b> sub-period lords (antar, pratyantar, sookshma) link to them</div>${rows}`}}
+        const MB=mar?AST.marriageBTR(D,ms):null,ck=(t,x)=>`<span class="mbc ${x.ok?"y":"n"}">${x.ok?"✓":"✗"} ${t} <b>${x.lord}</b>${x.ok?` <i>${x.why}</i>`:""}</span>`;
+        const rule=MB&&!MB.out?`<div class="mbr ${MB.ok?"pass":"fail"}"><div class="mbh"><b>${MB.ok?"✓ Passes":"✗ Fails"} your marriage rule</b><span class="mut small">Antardasha, pratyantar and sookshma of ${Object.entries(MB.Q).map(([p,w])=>`${p} (${w.join(", ")})`).join(", ")}; pratyantar ≠ sookshma</span></div>
+          <div class="mbcs">${ck("Antardasha",MB.ad)}${ck("Pratyantar",MB.pd)}${ck("Sookshma",MB.sd)}<span class="mbc ${MB.diff?"y":"n"}">${MB.diff?"✓":"✗"} Pratyantar ≠ sookshma</span></div></div>`:"";
+        body=rule+`<div class="bdn mut small">${E1.label}: houses ${E1.houses.join(", ")} in D1${vg?" and "+vg:""}${E1.karaka?" · karaka "+E1.karaka.join(", "):""} · <b>${fits} of ${lv.filter(x=>x[0]!=="Mahadasha").length}</b> sub-period lords (antar, pratyantar, sookshma) link to them</div>${rows}`}}
     return`<div class="bev"><div class="bevh">${sel}${inp}<button class="ib" data-bdel="${i}" title="Remove">✕</button></div>${body}</div>`}).join("")||`<p class="mut">Add an event with a known date.</p>`}
 $("#wrap").addEventListener("change",async e=>{const t=e.target;if(t.dataset.bf==null)return;const ev=rectEvents()[+t.dataset.bi];ev[t.dataset.bf]=t.value;rectRes=null;const r=rectRec();if(r){r.updated=Date.now();await saveLib()}const b=$("#btrev");if(b)b.innerHTML=btrEventsHTML()});
 $("#wrap").addEventListener("click",async e=>{if(e.target.closest("[data-badd]")){rectEvents().push({type:"job",date:""});$("#btrev").innerHTML=btrEventsHTML();return}
   const d=e.target.closest("[data-bdel]");if(d){rectEvents().splice(+d.dataset.bdel,1);rectRes=null;const r=rectRec();if(r){r.updated=Date.now();await saveLib()}$("#btrev").innerHTML=btrEventsHTML()}});
+document.addEventListener("click",async e=>{
+  if(e.target.closest("[data-mfind]")){const B=scrub.base||D,dates=rectEvents().filter(x=>x.type==="marriage"&&x.date).map(x=>x.date),box=$("#btrmf");
+    if(!dates.length){box.innerHTML=`<p class="mut small">Add a marriage event with its date first.</p>`;return}
+    box.innerHTML=`<p class="mut small">Scanning… <span id="mfp">0%</span></p>`;
+    const W=await AST.marriageBTRScan(B,dates,30,15,f=>{const x=$("#mfp");if(x)x.textContent=Math.round(f*100)+"%"});
+    const bt=B.meta.time.length===5?B.meta.time+":00":B.meta.time,[h,m,s0]=bt.split(":").map(Number),T=sec=>{let x=h*3600+m*60+s0+sec;x=((x%86400)+86400)%86400;return`${String(Math.floor(x/3600)).padStart(2,"0")}:${String(Math.floor(x/60)%60).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`};
+    box.innerHTML=W.length?`<h3 class="sc">Birth times that pass for ${dates.length>1?"all "+dates.length+" marriage dates":"the marriage date"}</h3>${W.slice(0,8).map(w=>{const mid=Math.round((w.s0+w.s1)/2/15)*15;return`<div class="ppw"><span class="num">${T(w.s0)} – ${T(w.s1)}</span><span class="mut">${w.s0<=0&&w.s1>=0?"includes the recorded time":(w.s0>0?"+":"−")+fmtOff(Math.abs(w.s0>0?w.s0:w.s1)).slice(1)} · ${fmtOff(w.s1-w.s0+15).slice(1)} long</span><button class="btn" data-muse="${mid}">Use ${T(mid)}</button></div>`}).join("")}`:`<p class="mut">No birth time within ± 30 minutes passes for ${dates.length>1?"every marriage date":"this marriage date"}.</p>`;return}
+  const u=e.target.closest("[data-muse]");if(u){const B=scrub.base||D,C=AST.candidateChart(B,+u.dataset.muse/60),t=C.meta.time,d=C.meta.date,rec=rectRec(),was=B.meta.time;
+    if(!await ask({title:`Set the birth time to ${t}?`,text:`${rec?"The saved chart is updated; ":""}the old time was ${was}. You can change it back in Edit birth details.`,confirm:true,ok:"Use this time"}))return;
+    scrub.base=null;scrub.val=0;form={...form,date:d,time:t};if(rec){Object.assign(rec,{date:d,time:t,updated:Date.now()});(rec.notes=rec.notes||[]).push({id:uid(),t:Date.now(),text:`Birth time set to ${t} by the marriage dasha rule (was ${was}).`});await saveLib()}
+    toast(`Birth time set to ${t}`);show(form)}});
 /* ---- Kalachakra dasha ---- */
 const kcMethod=()=>ls.get("kcm","full")==="first"?"first":"full";
 function kalaView(){const K=AST.kalachakra(D,kcMethod()),end=E_life(),P=K.periods.filter(p=>p.t0<end),cur=P.find(x=>x.current),ca=cur&&cur.sub.find(x=>x.current),cp=ca&&ca.sub&&ca.sub.find(x=>x.current);

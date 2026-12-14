@@ -846,3 +846,35 @@ export function vimChildren(D, item) {
   const t0 = item.t0 ?? E.localToJd(item.start, "00:00:00", zone).ms, t1 = item.t1 ?? E.localToJd(item.end, "00:00:00", zone).ms; let t = t0;
   return order.map(l => { const d = (t1 - t0) * VY[l] / 120, it = mk(l, t, t + d); t += d; return it; });
 }
+
+// ---------------------------------------------------------------- BTR through the marriage date (the user's technique, D1)
+// On the marriage date: antardasha, pratyantar and sookshma must each be of Venus (karaka) or the 1st, 7th or 12th lord;
+// Rahu or Ketu sitting in the 1st, 7th or 12th also qualify (they give their dispositor's results); a planet merely sitting
+// there does not. Pratyantar and sookshma may not be the same planet (antardasha and pratyantar may). Mahadasha is not used.
+export function marriageQualifiers(D) {
+  const lag = D.asc.sign, L = h => SL[mod(lag + h - 1, 12)], why = {};
+  const add = (p, w) => { (why[p] = why[p] || []).push(w); };
+  add("Venus", "karaka"); [[1, "1st"], [7, "7th"], [12, "12th"]].forEach(([h, n]) => add(L(h), `${n} lord`));
+  for (const n of ["Rahu", "Ketu"]) { const h = row(D, n).house; if ([1, 7, 12].includes(h)) add(n, `in the ${ordn(h)}`); }
+  return why;
+}
+export function marriageBTR(D, ms) {
+  const Q = marriageQualifiers(D), M = D.vimshottari.mahadashas, inP = x => Date.parse(x.start) <= ms && ms < Date.parse(x.end);
+  const md = M.find(inP), ad = md && md.sub.find(inP), pd = ad && ad.sub.find(inP), sd = pd ? vimChildren(D, pd).find(x => x.t0 <= ms && ms < x.t1) : null;
+  if (!ad || !pd || !sd) return { ok: false, out: true, Q };
+  const chk = x => ({ lord: x.lord, ok: !!Q[x.lord], why: Q[x.lord] ? Q[x.lord].join(", ") : "" });
+  const A = chk(ad), P = chk(pd), S = chk(sd), diff = pd.lord !== sd.lord;
+  return { Q, ad: A, pd: P, sd: S, diff, ok: A.ok && P.ok && S.ok && diff, sdEnds: sd.t1, sdStarts: sd.t0 };
+}
+// birth times within ± rangeMin (step stepSec) where every marriage date passes; returns windows of offsets in seconds
+export async function marriageBTRScan(B, dates, rangeMin = 30, stepSec = 15, onProgress) {
+  const zone = zoneOfMeta(B.meta), ms = dates.map(d => E.localToJd(d, "12:00:00", zone).ms), N = Math.round(rangeMin * 60 / stepSec), pass = [];
+  for (let i = -N; i <= N; i++) {
+    const C = candidateChart(B, i * stepSec / 60); pass.push(ms.every(m => marriageBTR(C, m).ok));
+    if ((i + N) % 20 === 0) { onProgress && onProgress((i + N) / (2 * N)); await new Promise(r => setTimeout(r, 0)); }
+  }
+  const wins = []; let s0 = null;
+  pass.forEach((ok, k) => { const off = (k - N) * stepSec; if (ok && s0 == null) s0 = off; if ((!ok || k === pass.length - 1) && s0 != null) { wins.push({ s0, s1: ok ? off : off - stepSec }); s0 = null; } });
+  const dist = w => w.s0 <= 0 && w.s1 >= 0 ? 0 : Math.min(Math.abs(w.s0), Math.abs(w.s1));
+  return wins.sort((a, b) => dist(a) - dist(b));
+}

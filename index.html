@@ -145,6 +145,10 @@ svg.chart .glab text{fill:var(--on-accent);font:600 10.5px var(--sans);text-anch
 .detail .dh small{color:var(--muted);font-size:12px}
 .detail .dc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 26px;flex:1}
 .detail .f{font-size:13px}.detail .f small{display:block;margin-bottom:4px}
+.detail .mh{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 26px;border-top:1px solid var(--hair);padding-top:10px;margin-top:2px}
+.detail .mhh,.detail .mhf,.detail .mhd{grid-column:1/-1}.detail .mhh small{margin:0}.detail .mhf{font-size:13px;font-weight:600}
+.detail .mhd>summary{cursor:pointer;font-size:12.5px;color:var(--muted);list-style:none;padding:2px 0}.detail .mhd>summary::-webkit-details-marker{display:none}.detail .mhd>summary::after{content:" ›"}.detail .mhd[open]>summary::after{content:" ⌄"}
+.detail .mhd[open]{display:grid;gap:8px}.detail .mhd .f{max-width:72ch}
 .chip{display:inline-block;padding:1px 9px;border-radius:6px;font-size:12px;font-weight:500;background:var(--fill);margin:0 4px 3px 0;white-space:nowrap}
 .chip.b{background:color-mix(in srgb,var(--ben) 12%,transparent);color:var(--ben)}
 .chip.m{background:color-mix(in srgb,var(--mal) 11%,transparent);color:var(--mal)}
@@ -709,6 +713,63 @@ function chips(list,fmt){return list.length?list.map(fmt).join(""):'<span class=
 const chip=(p,extra="")=>`<span class="chip ${kc(nat(p))}">${p}${extra}</span>`;
 const fld=(k,v)=>`<div class="f"><small class="sc">${k}</small>${v}</div>`;
 const xbtn=`<button class="ib x" data-unsel title="Close (Esc)">✕</button>`;
+/* ---------- S.K. Mehta portfolios (New Dimensions in Hindu Astrology, ch. XII and XV) ---------- */
+const MH={
+ Jupiter:{nat:"Most benefic of all. The guru: sober, polite, liberal, sympathetic, religious, a true devotee",col:"Yellow",met:"Platinum",gem:"Yellow sapphire",dir:"North-east",
+  body:"Back, hip and feet",looks:"Courts, education, schools, colleges, universities, administration, public ceremonies, temples, devotion, pilgrimage, oils, fats, sugar, son, fortune, donations, sea voyages, long journeys, foreign tours",
+  prof:"Teachers, principals, priests, judges, explorers, scientists, writers, oil and fat merchants"},
+ Venus:{nat:"Second benefic: planet of sex, love and beauty; a poet and selfless lover who brings brotherhood",col:"White",met:"Silver",gem:"Diamond",dir:"South-east",
+  body:"Face, kidneys and urinary parts",looks:"Dancing, singing, love, sex, beauty, ornaments, music and instruments, luxuries, relaxation, arts, acting, animals, decoration, cleanliness, character, engagements, wife, marriage, married life, young age, servants, friends, astrology, medical science, vehicles, accidents",
+  prof:"Poets, stage and screen actors, directors, singers, dancers, veterinary doctors, astrologers, automobile engineers, bus and railway drivers, dairy and poultry farmers"},
+ Moon:{nat:"Third benefic: cold, calm and quiet, loves peace and needs mothering; its effects on the mind are momentary",col:"White",met:"Silver",gem:"Pearl",dir:"North-west",dirNote:"classical; the book prints north-east",
+  body:"Chest, especially the lungs; mind and emotions",looks:"External personality, mother, motherland, money, eyes, ships, sea ports, liquids, nurses, women servants, property, mental peace, imagination, sensations, anxiety",
+  prof:"Ship builders and captains, sea-port staff, fishermen, nurses, ward boys, psychologists, psychiatrists, naturopaths, general merchants"},
+ Mercury:{nat:"Fourth benefic: talkative and tactful but not harmful; a perfect businessman with intellect, argument and analysis (Jupiter writes, Mercury edits and publishes)",col:"Green",met:"Bronze",gem:"Emerald",dir:"North",
+  body:"Throat, breathing, skin, arms, brain and memory, large intestines",looks:"Senses, memory, brain, breathing, throat, skin, arms, maternal uncles, younger brothers and sisters, short journeys, large intestines, business",
+  prof:"Postmasters, businessmen, fitters, publishers, editors, speakers, transporters"},
+ Saturn:{nat:"Most malefic: serious, cautious, selfish and cunning, with the solidity to reach its targets; holds life's mysteries",col:"Blue",met:"Mild steel",gem:"Blue sapphire",dir:"West",
+  body:"Legs, especially the knees and from knee to feet",looks:"Age, death, enemies, quarrels, politics, rank in government, gases, aeroplanes, sources of income, poverty, caves, cemeteries, barren land, tantra, electronics, law",
+  prof:"Farmers, politicians, lawyers, leaders, ministers, servants, pilots, space scientists, electronic engineers (and beggars)"},
+ Mars:{nat:"Second malefic: a soldier who counter-attacks; stamina and energy, bold, adamant and self-confident; its anger lasts",col:"Red",met:"Copper",gem:"Coral",dir:"South",
+  body:"Skull, blood and testicles",looks:"Land, boldness, hard work, younger brothers and sisters, fire, anger, infections, surgery, machines",
+  prof:"Policemen, army, mechanical and metallurgical engineers, chemists, barbers, blacksmiths, machinists, masons, players and athletes"},
+ Sun:{nat:"Third malefic: the king or head of any society; angry like Mars, but its anger passes quickly",col:"Red",met:"Gold",gem:"Ruby",dir:"East",dirNote:"classical; not given in the book",
+  body:"Eyes, heart and upper abdomen",looks:"Soul, father, king, children, self-control, willpower, glory, health, forests, mountains, anger, fire, ambition, discipline, sovereignty, clothes, woollens, textiles",
+  prof:"Chairmen, presidents, governors, leaders, discoverers, excavators, welders, cloth merchants, goldsmiths"},
+ Rahu:{nat:"A point without mass, like Saturn in nature. Acts suddenly: quarrels, mental disturbance, sudden injury, loss, theft, a death linked to its house; also sudden gains by lottery or speculation",col:"Black",gem:"Gomed (hessonite)",
+  body:"Sudden troubles: accidents, heart attack, paralysis, fits",looks:"Results of the lord of the sign it occupies"},
+ Ketu:{nat:"A point without mass, like Rahu but less harmful. Sudden events, losses and disturbances",col:"Black",gem:"Cat's eye",
+  body:"Sudden troubles: accidents, heart attack, paralysis, fits",looks:"Results of the lord of the sign it occupies"}};
+const MHH=[null,
+ {m:"Longevity, stamina, health, stature and status, complexion, fame or defame, virtues, character, soul and nature",b:"Head (the skull, not the brain)",s:"Sports and physical training",p:"Athletes, players, racers"},
+ {m:"Finance, inheritance, deposits, gems and ornaments, limitations, face and charm, speech and voice, love affairs",b:"Face, especially the left eye",s:"Economics, mathematics, computer science",p:"Screen actors, accountants, cashiers, economists, bank, sales-tax, income-tax and customs staff, storekeepers, mathematicians, computer scientists"},
+ {m:"Hard work, boldness, courage, patience, short journeys, younger brothers and sisters, materialism; a manufacturing unit; breathing problems",b:"Throat and arms",s:"Arts, military science, painting, physics",p:"Singers, writers, soldiers, painters, sketch artists (whoever holds a pen, gun or brush)"},
+ {m:"Mother, motherland and mother tongue, land, house, home, happiness and mental peace, vehicles, accidents, the public, animals, birds, agriculture, dairy and poultry",b:"Chest, especially the lungs",s:"Home science, psychology, sociology, civil and automobile engineering, agriculture, botany, zoology, geography",p:"Hotels, restaurants, timber and forest produce, building materials, household goods; psychologists, farmers, transport, airline and railway staff, automobile and civil engineers, contractors, architects"},
+ {m:"Education, intelligence, children, training, brain; lottery, speculation, love affairs; how one handles other people",b:"Upper abdomen, brain and heart",s:"Education, gynaecology",p:"Teachers, principals, education-department staff, gynaecologists, journalists, advertising"},
+ {m:"Quarrels, digestion, diseases, chemicals, enemies, servants, pains, loans",b:"Lower abdomen: large intestines, pancreas, liver",s:"Chemistry, biology, law, higher medical study",p:"Doctors, compounders, nurses, lawyers, judges, court and law-department staff; dealers in sanitary ware, leather, rubber, oils and fats, plastics, medicines"},
+ {m:"Sexual life, husband or wife, married life, engagement, marriage, character, private business, friends; the spouse's nature and health",b:"Genitals, kidneys; diabetes and sexual diseases",s:"Business management",p:"Own private business, or service in a private company (not government)"},
+ {m:"Death and its cause, age, underground wealth, ancient and historical things, old systems of medicine, fame after death, losses in business",b:"Testicles and anus",s:"History, archaeology, geology, old systems of medicine",p:"Historians, archaeologists, geologists, mining, scrap dealers"},
+ {m:"Religion, fortune, luck, faith in God, pilgrimage, religious and other languages, spiritualism",b:"Hip and back",s:"Old religious books, religious institutions",p:"Priests, pujaris, religious teachers"},
+ {m:"Father, profession, status, rank in government, politics, power, management, elections",b:"Knees",s:"Political science, philosophy",p:"Philosophers, MPs, government servants, politicians, managers"},
+ {m:"Profits, gains, income and its sources, elder brothers and sisters",b:"Legs from knee to foot",s:"Commerce",p:"Earning through trade and commerce"},
+ {m:"Losses outside business, expenses, bad habits, long journeys, foreign tours, investments, theft, guests",b:"Feet",s:"Foreign languages",p:"Work abroad or far from home"}];
+const MH_SIGNBODY=["Head","Face","Throat and arms","Chest and lungs","Heart, brain and upper abdomen","Intestines, lower abdomen and liver","Sexual parts, kidneys and prostate","Testicles","Back and hip","Knees","Legs from knee to foot","Feet"];
+/* Mehta's falls: the whole element of the classical fall sign (Mercury: Leo, as he advises) */
+const MH_FALL={Sun:[6,10,2],Saturn:[0,4,8],Mars:[3,7,11],Moon:[3,7,11],Jupiter:[9,1,5],Venus:[5,9,1],Mercury:[4,8,0]};
+const MH_OWNFALL={Moon:3,Venus:1,Mars:7};
+const MH_MAL=["Sun","Mars","Saturn","Rahu","Ketu"];
+function mhFallen(c,p){const s=c.planets[p];if(!(MH_FALL[p]||[]).includes(s))return false;if(MH_OWNFALL[p]!==s)return true;
+  return PL.some(q=>q!==p&&MH_MAL.includes(q)&&c.planets[q]===s)||aspectsOn(c,s).some(a=>a.p!==p&&MH_MAL.includes(a.p))}
+const mhHead=`<div class="mhh"><small class="sc">S.K. Mehta</small></div>`;
+function mhPlanet(c,p,code){const m=MH[p];if(!m)return"";const s=c.planets[p],dn=m.dirNote?` <span class="mut">(${m.dirNote})</span>`:"";
+  let gem=m.gem;if(code==="D1"&&MH_FALL[p]&&mhFallen(c,p)){const h=hseOf(c,s);gem+=` <span class="m">· ⚠ in its fall here; Mehta advises against this gem, strengthen ${SL[s]} (lord of house ${h}) instead</span>`}
+  let o=mhHead+`<div class="mhf">${[m.col,m.met,m.dir?m.dir+dn:null].filter(Boolean).join(" · ")}</div>`+fld("Gem",gem);
+  if(p==="Rahu"||p==="Ketu")o+=fld("Gives results of",`${chip(SL[s])} <span class="mut">lord of ${SIGNS[s]}</span>`);
+  o+=fld("Body",m.body);
+  o+=`<details class="mhd"><summary>More</summary>${fld("Nature",m.nat)}${m.looks&&p!=="Rahu"&&p!=="Ketu"?fld("Looks after",m.looks):""}${m.prof?fld("Professions",m.prof):""}</details>`;
+  return`<div class="mh">${o}</div>`}
+function mhHouse(c,sign){const h=hseOf(c,sign),x=MHH[h];
+  return`<div class="mh">${mhHead}${fld("Matters",x.m)}${fld("Body",`${x.b} <span class="mut">· ${SIGNS[sign]}: ${MH_SIGNBODY[sign].toLowerCase()}</span>`)}<details class="mhd"><summary>More</summary>${fld("Subjects",x.s)}${fld("Professions",x.p)}</details></div>`}
 function popHouse(code,sign){
   const c=eff(code),h=hseOf(c,sign),lord=SL[sign],lsign=c.planets[lord],lh=hseOf(c,lsign);
 
@@ -717,7 +778,7 @@ function popHouse(code,sign){
   return`<div class="dh"><h6>House ${h} · ${SIGNS[sign]}</h6><small>${code} ${c.name}${c.lagna===sign?" · Lagna":""}</small></div><div class="dc">
   ${fld("Lord",`${chip(lord)} in house ${lh} · ${SIGNS[lsign]}${lsign===sign?" (own house)":""}${dg?` <span class="mut">· ${dg}</span>`:""}`)}
   ${aspMode==="jaimini"?fld("Aspected by",as.length?as.map(a=>a.p).join(", "):'<span class="mut">No planet aspects this house</span>')
-    :as.length?fld("Benefic aspects",chips(ben,a=>chip(a.p," "+ord(a.k))))+fld("Malefic aspects",chips(mal,a=>chip(a.p," "+ord(a.k)))):fld("Aspects",'<span class="mut">No planetary aspects on this house</span>')}</div>${xbtn}`}
+    :as.length?fld("Benefic aspects",chips(ben,a=>chip(a.p," "+ord(a.k))))+fld("Malefic aspects",chips(mal,a=>chip(a.p," "+ord(a.k)))):fld("Aspects",'<span class="mut">No planetary aspects on this house</span>')}${mhHouse(c,sign)}</div>${xbtn}`}
 function popBB(code){const c=eff(code),l=bbLon(),s=Math.floor(l/30),d=l-s*30,n=Math.floor(l/(360/27)),pd=Math.floor((l%(360/27))/(360/108))+1;
   return`<div class="dh"><h6>Bhrigu Bindu</h6><small>${SIGNS[s]} · house ${hseOf(c,s)}</small></div><div class="dc">${fld("Position",`<span class="num">${Math.floor(d)}°${String(Math.floor(d%1*60)).padStart(2,"0")}′</span>`)}${fld("Nakshatra",`${NAKN[n]} ${pd}`)}${fld("Sign lord",chip(SL[s]))}
   ${fld("Transits",`<button class="linkbtn" data-go="tech">See when Jupiter, Saturn, Rahu and Ketu pass over it</button>`)}</div>${xbtn}`}
@@ -745,7 +806,7 @@ function popPlanet(code,p){if(p==="BB")return popBB(code);if(p==="PP")return pop
   else h+=fld("Aspects",by.map(a=>`${ord(a.k)} → ${SS[a.sign]}${a.on.length?" ("+a.on.map(q=>AB[q]).join(", ")+")":""}`).join("<br>"));
   if(aspMode!=="jaimini")h+=fld("Aspected by",chips(on,a=>chip(a.p," "+ord(a.k))));
   if(code!=="D9")h+=fld("In D9",SIGNS[D.charts.D9.planets[p]]);
-  return h+`</div>${xbtn}`}
+  return h+mhPlanet(c,p,code)+`</div>${xbtn}`}
 const detEl=()=>$("#chartm").classList.contains("on")?$("#cmdetail"):$("#detail");
 function showDetail(html){$$(".detail").forEach(d=>d.classList.remove("on"));const d=detEl();if(!d)return;d.innerHTML=html;d.classList.add("on");
   const r=d.getBoundingClientRect();if(r.bottom>innerHeight-10&&!$("#chartm").classList.contains("on"))d.scrollIntoView({behavior:"smooth",block:"nearest"})}

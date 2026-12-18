@@ -4,6 +4,7 @@
 import * as E from "./engine.js";
 import * as A from "./astro.js";
 
+const __ord=n=>{n=+n;return n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th")};
 const PL = A.PL, SIGNS = A.SIGNS, SL = E.SIGN_LORD, NAKS = E.NAKSHATRAS, VIM = E.VIM_ORDER;
 const mod = (a, n) => ((a % n) + n) % n, YD = 365.25, DAYMS = 86400000;
 const ordn = A.ordn, countR = (a, b) => mod(b - a, 12) + 1;
@@ -334,7 +335,7 @@ function ansTransitOver(D, S, ctx) {
   const rows = [];
   if (tgt.sign != null) {
     const sp = signSpans(D, mover, [tgt.sign], j0, j1, 12);
-    sp.forEach(s => rows.push({ jd: s.jd0, html: `<b>${mover} in ${SIGNS[s.sign]}</b> <span class="mut">${fdj(s.jd0)} → ${s.jd1 ? fdj(s.jd1) : "beyond the range"}${s.jd1 ? " · " + span(s.jd0, s.jd1) : ""}</span>` }));
+    sp.forEach(s => rows.push({ jd: s.jd0, html: `<b>${mover} in ${SIGNS[s.sign]}</b> <span class="mut">${fdj(s.jd0)} – ${s.jd1 ? fdj(s.jd1) : "beyond the range"}${s.jd1 ? " · " + span(s.jd0, s.jd1) : ""}</span>` }));
   }
   let exact = [];
   if (tgt.lon != null) exact = exactPasses(D, mover, tgt.lon, j0, j1, 12);
@@ -356,9 +357,9 @@ function ansIngress(D, S) {
   if (!sp.length) return out(`${p} does not enter ${tg.label} ${rg.label || "in the years searched"}.`);
   const nowIn = sp[0].jd0 <= E.msToJd(Date.now()) + 0.5 && !S.cursor;
   const title = nowIn ? `${p} is in ${tg.label} now, until ${sp[0].jd1 ? fdj(sp[0].jd1) : "beyond the range"}.` : `${p} enters ${tg.label} on ${fdj(sp[0].jd0)}${sp[0].jd1 ? ` and stays until ${fdj(sp[0].jd1)} (${span(sp[0].jd0, sp[0].jd1)})` : ""}.`;
-  const body = ul(sp.map(s => `<b>${fdj(s.jd0)} → ${s.jd1 ? fdj(s.jd1) : "…"}</b> <span class="mut">${s.jd1 ? span(s.jd0, s.jd1) + " · " : ""}${s.jd1 && s.jd1 - s.jd0 < 120 && ["Jupiter", "Saturn", "Mars"].includes(p) ? "short retrograde visit · " : ""}dasha ${dashaAt(D, E.jdToMs(s.jd0)).str}</span>`));
+  const body = ul(sp.map(s => `<b>${fdj(s.jd0)} – ${s.jd1 ? fdj(s.jd1) : "…"}</b> <span class="mut">${s.jd1 ? span(s.jd0, s.jd1) + " · " : ""}${s.jd1 && s.jd1 - s.jd0 < 120 && ["Jupiter", "Saturn", "Mars"].includes(p) ? "short retrograde visit · " : ""}dasha ${dashaAt(D, E.jdToMs(s.jd0)).str}</span>`));
   const hh = tg.sign != null ? countR(D.asc.sign, tg.sign) : null, hm = countR(R(D, "Moon").sign, tg.sign);
-  return out(title, body, `${SIGNS[tg.sign]} is house ${hh} from the Lagna and ${hm} from the Moon.`, { cursor: sp[0].jd1 || sp[0].jd0 + 1 });
+  return out(title, body, `${SIGNS[tg.sign]} is the ${__ord(hh)} house from the Lagna and ${hm} from the Moon.`, { cursor: sp[0].jd1 || sp[0].jd0 + 1 });
 }
 function ansTransitAspect(D, S) {
   const p = S.planets[0].p, pts = natalPoints(D, S, true), tg = pts[0]; if (!tg || tg.sign == null) return null;
@@ -367,7 +368,7 @@ function ansTransitAspect(D, S) {
   const sp = signSpans(D, p, from, E.msToJd(rg.a), E.msToJd(rg.b), 14);
   if (!sp.length) return out(`${p} does not aspect ${tg.label} ${rg.label || "in the years searched"}.`);
   const title = `${p} next aspects ${tg.label} from ${fdj(sp[0].jd0)} (from ${SIGNS[sp[0].sign]}, its ${ordn(countR(sp[0].sign, tg.sign))} aspect).`;
-  return out(title, ul(sp.map(s => `<b>${fdj(s.jd0)} → ${s.jd1 ? fdj(s.jd1) : "…"}</b> <span class="mut">from ${SIGNS[s.sign]} · ${ordn(countR(s.sign, tg.sign))} aspect · dasha ${dashaAt(D, E.jdToMs(s.jd0)).str}</span>`)), `Sign-based graha drishti of ${p}: ${asp.map(ordn).join(", ")}.`, { hl: tg.p });
+  return out(title, ul(sp.map(s => `<b>${fdj(s.jd0)} – ${s.jd1 ? fdj(s.jd1) : "…"}</b> <span class="mut">from ${SIGNS[s.sign]} · ${ordn(countR(s.sign, tg.sign))} aspect · dasha ${dashaAt(D, E.jdToMs(s.jd0)).str}</span>`)), `Sign-based graha drishti of ${p}: ${asp.map(ordn).join(", ")}.`, { hl: tg.p });
 }
 function ansWhereTransit(D, S) {
   const tg = S.planets.length === 1 ? natalPoints(D, S, true).find(x => x.sign != null) : null;
@@ -375,7 +376,7 @@ function ansWhereTransit(D, S) {
     if (s0 === tg.sign) { const sp = signSpans(D, p, [tg.sign], E.msToJd(ms0) - 3 * YD, E.msToJd(ms0) + 3 * YD, 6).find(x => x.jd0 <= E.msToJd(ms0) && (!x.jd1 || x.jd1 > E.msToJd(ms0)));
       return out(`Yes — ${p} is in ${tg.label} ${when}${sp ? `, from ${fdj(sp.jd0)} until ${sp.jd1 ? fdj(sp.jd1) : "beyond the range"}` : ""}.`, "", `Dasha ${when}: ${dashaAt(D, ms0).str}.`, { hl: p }); }
     const nx = signSpans(D, p, [tg.sign], E.msToJd(ms0), E.msToJd(ms0) + 35 * YD, 1)[0];
-    return out(`No — ${p} is in ${SIGNS[s0]} ${when}${nx ? `; it reaches ${tg.label} on ${fdj(nx.jd0)}` : ""}.`, "", `${SIGNS[s0]} is house ${countR(D.asc.sign, s0)} from the Lagna and ${countR(R(D, "Moon").sign, s0)} from the Moon.`, { hl: p }); }
+    return out(`No — ${p} is in ${SIGNS[s0]} ${when}${nx ? `; it reaches ${tg.label} on ${fdj(nx.jd0)}` : ""}.`, "", `${SIGNS[s0]} is the ${__ord(countR(D.asc.sign, s0))} house from the Lagna and ${countR(R(D, "Moon").sign, s0)} from the Moon.`, { hl: p }); }
   return skyOn(D, S);
 }
 const SKY = { meta: { ayanamsa: "lahiri", node: "mean", jd: 2451545 } };
@@ -383,16 +384,16 @@ function skyOn(D, S) {
   const X = D || SKY, ms = pointMs(X, S), jd = E.msToJd(ms), B = E.bodies(jd, X.meta.ayanamsa, X.meta.node), now = Date.now();
   const tense = Math.abs(ms - now) < 36e5 * 12 ? "is" : ms < now ? "was" : "will be", ps = S.planets.length ? S.planets.map(x => x.p) : PL;
   const nak = l => { const n = Math.floor(l / (360 / 27)); return `${NAKS[n]} ${Math.floor((l % (360 / 27)) / (360 / 108)) + 1}`; };
-  const rel = s => D ? ` · house ${countR(D.asc.sign, s)} from Lagna, ${countR(R(D, "Moon").sign, s)} from Moon` : "";
+  const rel = s => D ? ` · ${__ord(countR(D.asc.sign, s))} house from Lagna, ${countR(R(D, "Moon").sign, s)} from Moon` : "";
   const retro = p => B[p].speed < 0 && !["Rahu", "Ketu"].includes(p);
   const span = p => { if (p === "Moon") return ""; const s = Math.floor(B[p].lon / 30), st = STEP[p] * 2, f = j => Math.floor(lonAt(X, j, p).lon / 30);
     let a = jd; while (f(a - st) === s && jd - a < 3 * YD) a -= st; let b = jd; while (f(b + st) === s && b - jd < 3 * YD) b += st;
     const bis = (lo, hi, inside) => { for (let i = 0; i < 25; i++) { const m = (lo + hi) / 2; if ((f(m) === s) === inside) lo = m; else hi = m; } return (lo + hi) / 2; };
-    return ` (in ${SIGNS[s]} ${fdj(bis(a, a - st, true))} → ${fdj(bis(b, b + st, true))})`; };
+    return ` (in ${SIGNS[s]} ${fdj(bis(a, a - st, true))} – ${fdj(bis(b, b + st, true))})`; };
   const rows = ps.map(p => { const s = Math.floor(B[p].lon / 30); return `<b>${p}</b> ${lonStr(B[p].lon)}${retro(p) ? " R" : ""} <span class="mut">· ${nak(B[p].lon)}${rel(s)}</span>`; });
   const f = D ? festival(D, S) : null, when = f ? f.name : tense === "is" && Math.abs(ms - now) < 36e5 ? "now" : `on ${fd(ms)}`;
   const one = ps.length === 1 ? (() => { const p = ps[0], s = Math.floor(B[p].lon / 30);
-    return `${p} ${tense} in ${SIGNS[s]} ${deg(B[p].lon)}${retro(p) ? " (retrograde)" : ""} ${when}, in ${nak(B[p].lon)}${span(p)}${D ? `; house ${countR(D.asc.sign, s)} from the Lagna, ${countR(R(D, "Moon").sign, s)} from the Moon` : ""}.`; })()
+    return `${p} ${tense} in ${SIGNS[s]} ${deg(B[p].lon)}${retro(p) ? " (retrograde)" : ""} ${when}, in ${nak(B[p].lon)}${span(p)}${D ? `; ${__ord(countR(D.asc.sign, s))} house from the Lagna, ${countR(R(D, "Moon").sign, s)} from the Moon` : ""}.`; })()
     : `Where the grahas ${tense === "was" ? "were" : tense === "will be" ? "will be" : "are"} ${when}${D ? ", against this chart" : ""}.`;
   const md = D && E.jdToMs(D.meta.jd) <= ms ? dashaAt(D, ms) : null;
   return out(one, ps.length > 1 ? ul(rows) : "", `Sidereal (Lahiri), mean node.${md && md.md ? ` Dasha then: ${md.str}.` : ""}`);
@@ -401,7 +402,7 @@ function ansRetro(D, S) {
   const p = (S.planets[0] || { p: "Mercury" }).p; if (["Sun", "Moon", "Rahu", "Ketu"].includes(p)) return out(`${p} ${["Rahu", "Ketu"].includes(p) ? "always moves backward (the nodes are always retrograde in mean motion)" : "is never retrograde"}.`);
   const jd = nowJd(), sp = lonAt(D, jd, p).speed, rg = rangeOf(D, S, 6), st = stations(D, p, E.msToJd(Math.max(rg.a, Date.now() - 1e3)), E.msToJd(rg.b), 10);
   const natal = R(D, p).retro;
-  const rows = []; for (let i = 0; i < st.length; i++) if (st[i].to === "retrograde") rows.push(`<b>${fdj(st[i].jd)} → ${st[i + 1] ? fdj(st[i + 1].jd) : "…"}</b> <span class="mut">retrograde from ${lonStr(lonAt(D, st[i].jd, p).lon)}${st[i + 1] ? " to " + lonStr(lonAt(D, st[i + 1].jd, p).lon) : ""}</span>`);
+  const rows = []; for (let i = 0; i < st.length; i++) if (st[i].to === "retrograde") rows.push(`<b>${fdj(st[i].jd)} – ${st[i + 1] ? fdj(st[i + 1].jd) : "…"}</b> <span class="mut">retrograde from ${lonStr(lonAt(D, st[i].jd, p).lon)}${st[i + 1] ? " to " + lonStr(lonAt(D, st[i + 1].jd, p).lon) : ""}</span>`);
   const nxt = st.find(x => x.to === "retrograde"), dir = st.find(x => x.to === "direct");
   const title = sp < 0 ? `${p} is retrograde now, turning direct on ${dir ? fdj(dir.jd) : "a date beyond the range"}.` : `${p} is direct now; next retrograde ${nxt ? "from " + fdj(nxt.jd) : "not within the range"}.`;
   return out(title, ul(rows), `In the birth chart ${p} is ${natal ? "retrograde" : "direct"}.`);
@@ -417,27 +418,27 @@ function ansStay(D, S) {
   const s = tg ? tg.sign : Math.floor(lonAt(D, jd, p).lon / 30), sp = signSpans(D, p, [s], jd - 2 * YD * (p === "Saturn" ? 2 : 1), jd + 35 * YD, 6).filter(x => !x.jd1 || x.jd1 > jd);
   if (!sp.length) return null;
   return out(`${p} is in ${SIGNS[s]} ${sp[0].jd0 <= jd ? "now" : "from " + fdj(sp[0].jd0)} until ${sp[0].jd1 ? fdj(sp[0].jd1) : "beyond the range"}${sp[0].jd1 ? ` (${span(Math.max(sp[0].jd0, sp[0].jd0), sp[0].jd1)} in all)` : ""}.`,
-    ul(sp.map(x => `<b>${fdj(x.jd0)} → ${x.jd1 ? fdj(x.jd1) : "…"}</b> <span class="mut">${x.jd1 ? span(x.jd0, x.jd1) : ""}</span>`)));
+    ul(sp.map(x => `<b>${fdj(x.jd0)} – ${x.jd1 ? fdj(x.jd1) : "…"}</b> <span class="mut">${x.jd1 ? span(x.jd0, x.jd1) : ""}</span>`)));
 }
 function ansSadeSati(D, S) {
   const b = D.meta.jd, segs = A.ingresses(D, "Saturn", b - 3 * YD, b + 100 * YD).segs, SS = A.sadeSati(D, segs), now = nowJd();
   const cur = SS.phases.find(x => x.jd0 <= now && now < x.jd1), spell = SS.spells.find(x => x.jd1 > now);
   const wantDhaiya = S.kw.has("dhaiya");
   if (wantDhaiya) { const ph = SS.phases.filter(x => !x.kind.startsWith("Sade") && x.jd1 > now).slice(0, 6);
-    return out(cur && !cur.kind.startsWith("Sade") ? `${cur.kind} is running until ${fdj(cur.jd1)}.` : `Next Dhaiya: ${ph[0] ? `${ph[0].kind} from ${fdj(ph[0].jd0)} to ${fdj(ph[0].jd1)}` : "none ahead"}.`, ul(ph.map(x => `<b>${x.kind}</b> <span class="mut">${fdj(x.jd0)} → ${fdj(x.jd1)}</span>`))); }
+    return out(cur && !cur.kind.startsWith("Sade") ? `${cur.kind} is running until ${fdj(cur.jd1)}.` : `Next Dhaiya: ${ph[0] ? `${ph[0].kind} from ${fdj(ph[0].jd0)} to ${fdj(ph[0].jd1)}` : "none ahead"}.`, ul(ph.map(x => `<b>${x.kind}</b> <span class="mut">${fdj(x.jd0)} – ${fdj(x.jd1)}</span>`))); }
   const life = SS.spells.filter(x => x.jd1 > b);
   const title = cur && cur.kind.startsWith("Sade") ? `Sade Sati is running now (${cur.kind.split("· ")[1]} phase), ending ${fdj(SS.spells.find(x => x.jd0 <= now && now < x.jd1)?.jd1 || cur.jd1)}.`
     : spell ? `Next Sade Sati: ${fdj(spell.jd0)} to ${fdj(spell.jd1)}.` : "No more Sade Sati in the life span searched.";
   const phases = SS.phases.filter(x => x.kind.startsWith("Sade") && x.jd1 > now).slice(0, 3);
-  return out(title, (phases.length ? `<p class="mut">Phases</p>` + ul(phases.map(x => `<b>${x.kind.split("· ")[1]}</b> <span class="mut">${fdj(x.jd0)} → ${fdj(x.jd1)} · Saturn in ${SIGNS[x.sign]}</span>`)) : "")
-    + `<p class="mut">Every Sade Sati in this life</p>` + ul(life.map(x => `<b>${fdj(x.jd0)} → ${fdj(x.jd1)}</b> <span class="mut">age ${Math.max(0, ageAt(D, E.jdToMs(x.jd0))).toFixed(0)}–${ageAt(D, E.jdToMs(x.jd1)).toFixed(0)}${x.jd1 < now ? " · past" : x.jd0 <= now ? " · now" : ""}</span>`)),
+  return out(title, (phases.length ? `<p class="mut">Phases</p>` + ul(phases.map(x => `<b>${x.kind.split("· ")[1]}</b> <span class="mut">${fdj(x.jd0)} – ${fdj(x.jd1)} · Saturn in ${SIGNS[x.sign]}</span>`)) : "")
+    + `<p class="mut">Every Sade Sati in this life</p>` + ul(life.map(x => `<b>${fdj(x.jd0)} – ${fdj(x.jd1)}</b> <span class="mut">age ${Math.max(0, ageAt(D, E.jdToMs(x.jd0))).toFixed(0)}–${ageAt(D, E.jdToMs(x.jd1)).toFixed(0)}${x.jd1 < now ? " · past" : x.jd0 <= now ? " · now" : ""}</span>`)),
     `Saturn in the 12th, 1st and 2nd from the natal Moon (${SIGNS[R(D, "Moon").sign]}).`, { hl: "Saturn" });
 }
 function ansEclipse(D, S) {
   const rg = rangeOf(D, S, 6), ec = eclipses(D, E.msToJd(rg.a), E.msToJd(rg.b)), pts = natalPoints(D, S, false);
   const tgts = pts.length ? pts : [...PL.map(p => ({ label: `natal ${p}`, lon: R(D, p).lon, sign: R(D, p).sign })), { label: "the Lagna", lon: D.asc.lon ?? D.asc.sign * 30 + D.asc.deg, sign: D.asc.sign }];
   const rows = ec.map(e => { const hits = tgts.filter(t => t.lon != null ? Math.abs(w180(e.lon - t.lon)) <= 5 : t.sign === Math.floor(e.lon / 30)).map(t => t.label);
-    return { e, hits, html: `<b>${e.kind} eclipse · ${fdj(e.jd)}</b> <span class="mut">${lonStr(e.lon)} · house ${countR(D.asc.sign, Math.floor(e.lon / 30))}${hits.length ? " · on " + list(hits) : ""}</span>` }; });
+    return { e, hits, html: `<b>${e.kind} eclipse · ${fdj(e.jd)}</b> <span class="mut">${lonStr(e.lon)} · ${__ord(countR(D.asc.sign, Math.floor(e.lon / 30)))} house${hits.length ? " · on " + list(hits) : ""}</span>` }; });
   const on = rows.filter(r => r.hits.length);
   const title = pts.length ? (on.length ? `Next eclipse on ${pts[0].label}: ${on[0].e.kind.toLowerCase()} eclipse, ${fdj(on[0].e.jd)}.` : `No eclipse falls on ${pts[0].label} ${rg.label || "in the years searched"}.`) : (rows.length ? `Next eclipse: ${rows[0].e.kind.toLowerCase()}, ${fdj(rows[0].e.jd)}.` : "No eclipses in the range.");
   return out(title, ul((pts.length ? on : rows).slice(0, 12).map(r => r.html)), "Eclipses found from new and full moons close to the nodes; 'on' means within 5° of a natal point.");
@@ -450,7 +451,7 @@ function ansDasha(D, S) {
     const Y = (sys === "yogini" ? A.yogini(D) : A.chara(D)).periods, nm = x => x.name ? `${x.name} (${x.lord})` : `${SIGNS[x.sign]}${x.lord ? " (" + x.lord + ")" : ""}`;
     const cur = Y.find(x => x.t0 <= ms && ms < x.t1), sub = cur?.sub?.find(x => x.t0 <= ms && ms < x.t1), i = Y.indexOf(cur);
     return out(cur ? `${sys === "yogini" ? "Yogini" : "Chara"} dasha ${isNow ? "now" : "on " + fd(ms)}: ${nm(cur)}${sub ? " › " + nm(sub) : ""}, until ${fd(cur.t1)}.` : `That date is outside the ${sys} table.`,
-      cur ? ul(Y.slice(i, i + 5).map(x => `<b>${nm(x)}</b> <span class="mut">${fd(x.t0)} → ${fd(x.t1)}</span>`)) : "", "", { go: sys });
+      cur ? ul(Y.slice(i, i + 5).map(x => `<b>${nm(x)}</b> <span class="mut">${fd(x.t0)} – ${fd(x.t1)}</span>`)) : "", "", { go: sys });
   }
   // a named lord: when does its period start?
   const p = S.planets[0]?.p, lvlA = S.kw.has("antar"), lvlP = S.kw.has("praty");
@@ -461,23 +462,23 @@ function ansDasha(D, S) {
     if (lvlP) { const md = at.md, ad = at.ad; M.forEach(m => m.sub.forEach(a => (a.sub || []).forEach(x => { if (x.lord === p && new Date(x.end) > now && new Date(x.start) < now + 4 * YD * DAYMS) rows.push({ a: new Date(x.start), b: new Date(x.end), t: `${m.lord} – ${a.lord} – ${p}` }); }))); }
     rows.sort((x, y) => x.a - y.a); const fut = rows.filter(r => r.b > now), cur = fut.find(r => r.a <= now), nx = fut.find(r => r.a > now);
     const title = cur ? `${cur.t} is running now, until ${fd(cur.b)}${nx ? `; the next ${p} period is ${nx.t} from ${fd(nx.a)}` : ""}.` : nx ? `${nx.t} starts on ${fd(nx.a)} and runs to ${fd(nx.b)}.` : `No more ${p} periods in the dasha table.`;
-    return out(title, ul(fut.slice(0, 8).map(r => `<b>${r.t}</b> <span class="mut">${fd(r.a)} → ${fd(r.b)} · age ${ageAt(D, +r.a).toFixed(0)}${r.a <= now ? " · running" : ""}</span>`)), "", { hl: p });
+    return out(title, ul(fut.slice(0, 8).map(r => `<b>${r.t}</b> <span class="mut">${fd(r.a)} – ${fd(r.b)} · age ${ageAt(D, +r.a).toFixed(0)}${r.a <= now ? " · running" : ""}</span>`)), "", { hl: p });
   }
   if (p && (S.kw.has("meaning") || /\b(mean|means|meaning|result|effect|phal)\b/i.test(S.raw))) {
     const m = M.find(x => x.lord === p && new Date(x.end) > now) || M.find(x => x.lord === p);
-    return out(`${p} ${lvlA ? "antardasha" : "mahadasha"}${m ? `: ${fd(new Date(m.start))} → ${fd(new Date(m.end))}` : ""}.`, dashaMeaning(D, p), "Houses it rules and occupies in D1, D9 and D10, with its dignity and nature.", { hl: p });
+    return out(`${p} ${lvlA ? "antardasha" : "mahadasha"}${m ? `: ${fd(new Date(m.start))} – ${fd(new Date(m.end))}` : ""}.`, dashaMeaning(D, p), "Houses it rules and occupies in D1, D9 and D10, with its dignity and nature.", { hl: p });
   }
   // what comes after / remaining
   if (S.kw.has("after") || S.flags.has("AFTERTHAT")) {
     const i = M.indexOf(at.md), ads = at.md.sub, j = ads.indexOf(at.ad), nAD = ads[j + 1] || M[i + 1]?.sub[0], nMD = M[i + 1];
     return out(`After ${at.ad?.lord} antardasha (ends ${fd(new Date(at.ad.end))}) comes ${nAD ? (ads[j + 1] ? `${at.md.lord} – ${nAD.lord}` : `${M[i + 1].lord} – ${nAD.lord}`) : "the end of the table"}, from ${nAD ? fd(new Date(nAD.start)) : ""}.`,
-      ul([...(ads.slice(j + 1, j + 5).map(a => `<b>${at.md.lord} – ${a.lord}</b> <span class="mut">${fd(new Date(a.start))} → ${fd(new Date(a.end))}</span>`)), nMD ? `<b>${nMD.lord} mahadasha</b> <span class="mut">${fd(new Date(nMD.start))} → ${fd(new Date(nMD.end))}</span>` : ""].filter(Boolean)));
+      ul([...(ads.slice(j + 1, j + 5).map(a => `<b>${at.md.lord} – ${a.lord}</b> <span class="mut">${fd(new Date(a.start))} – ${fd(new Date(a.end))}</span>`)), nMD ? `<b>${nMD.lord} mahadasha</b> <span class="mut">${fd(new Date(nMD.start))} – ${fd(new Date(nMD.end))}</span>` : ""].filter(Boolean)));
   }
   if (S.kw.has("left")) return out(`${at.md.lord} mahadasha ends on ${fd(new Date(at.md.end))}: ${span(E.msToJd(now), E.msToJd(+new Date(at.md.end)))} left. ${at.ad.lord} antardasha ends on ${fd(new Date(at.ad.end))}.`);
   const md = at.md; if (!md) return out("That date is outside the dasha table.");
   const meaning = dashaMeaning(D, md.lord, at.ad?.lord);
   return out(`${isNow ? "Running now" : (festival(D, S)?.name || "On " + fd(ms))}: ${at.str}.`,
-    ul([`<b>${md.lord} mahadasha</b> <span class="mut">${fd(new Date(md.start))} → ${fd(new Date(md.end))}</span>`, at.ad ? `<b>${at.ad.lord} antardasha</b> <span class="mut">${fd(new Date(at.ad.start))} → ${fd(new Date(at.ad.end))}</span>` : "", at.pd ? `<b>${at.pd.lord} pratyantar</b> <span class="mut">${fd(new Date(at.pd.start))} → ${fd(new Date(at.pd.end))}</span>` : "", at.sd ? `<b>${at.sd.lord} sookshma</b> <span class="mut">${fd(at.sd.t0)} → ${fd(at.sd.t1)}</span>` : ""].filter(Boolean)) + meaning,
+    ul([`<b>${md.lord} mahadasha</b> <span class="mut">${fd(new Date(md.start))} – ${fd(new Date(md.end))}</span>`, at.ad ? `<b>${at.ad.lord} antardasha</b> <span class="mut">${fd(new Date(at.ad.start))} – ${fd(new Date(at.ad.end))}</span>` : "", at.pd ? `<b>${at.pd.lord} pratyantar</b> <span class="mut">${fd(new Date(at.pd.start))} – ${fd(new Date(at.pd.end))}</span>` : "", at.sd ? `<b>${at.sd.lord} sookshma</b> <span class="mut">${fd(at.sd.t0)} – ${fd(at.sd.t1)}</span>` : ""].filter(Boolean)) + meaning,
     `Vimshottari from the Moon in ${D.vimshottari.moon_nakshatra}.`, { hl: md.lord, go: "vim" });
 }
 function housesOf(D, code, p) {          // houses a graha rules and occupies in a varga, counted from that varga's lagna
@@ -504,13 +505,13 @@ function ansPlanet(D, S) {
     const c = D.charts[code], s = c.planets[p], h = countR(c.lagna, s), vg = s === r.sign;
     return out(`In ${code} (${c.name}) ${p} is in ${SIGNS[s]}, the ${ordn(h)} house from that chart's lagna (${SIGNS[c.lagna]}).`, vg && code === "D9" ? `<p>${p} is vargottama (same sign in D1 and D9).</p>` : "", `${c.name}: ${c.signifies}.`, { hl: p, go: "vargas" });
   }
-  const h = housesOf(D, "D1", p), f = D.functional[p], asp = D.aspects.filter(a => a.from === p).map(a => `${a.type} → house ${a.house} (${a.sign_name})${a.targets?.length ? " on " + a.targets.join(", ") : ""}`);
+  const h = housesOf(D, "D1", p), f = D.functional[p], asp = D.aspects.filter(a => a.from === p).map(a => `${a.type} → ${__ord(a.house)} house (${a.sign_name})${a.targets?.length ? " on " + a.targets.join(", ") : ""}`);
   const conj = D.planets.filter(x => x.sign === r.sign && x.name !== p).map(x => x.name), d9 = D.charts.D9.planets[p], d10 = D.charts.D10.planets[p];
   const flags = [r.retro && "retrograde", r.combust && "combust", r.vargottama && "vargottama"].filter(Boolean);
   return out(`${p} is in ${r.sign_name} ${r.deg_str}, the ${ordn(r.house)} house, in ${r.nakshatra} pada ${r.pada}.`,
     ul([`<b>Dignity</b> ${r.dignity}${flags.length ? " · " + flags.join(", ") : ""}`, `<b>Nature</b> ${D.nature[p]} · ${f?.label || ""}`, `<b>Rules</b> ${h.own.length ? h.own.map(ordn).join(" and ") + " house" : "no house (node; acts through " + SL[r.sign] + ")"}`,
       `<b>Nakshatra lord</b> ${r.nak_lord} · sign lord ${r.sign_lord}`, `<b>With</b> ${conj.length ? list(conj) : "no other graha"}`, `<b>Aspects</b> ${asp.length ? asp.join("; ") : "none"}`,
-      `<b>D9</b> ${SIGNS[d9]} (house ${countR(D.charts.D9.lagna, d9)}) · <b>D10</b> ${SIGNS[d10]} (house ${countR(D.charts.D10.lagna, d10)})`]), "", { hl: p });
+      `<b>D9</b> ${SIGNS[d9]} (${__ord(countR(D.charts.D9.lagna, d9))} house) · <b>D10</b> ${SIGNS[d10]} (${__ord(countR(D.charts.D10.lagna, d10))} house)`]), "", { hl: p });
 }
 function ansLord(D, S) {
   const l = S.lords[0], ref = refSign(D, S), s = mod(ref + l.h - 1, 12), p = SL[s], r = R(D, p), h = countR(ref, r.sign);
@@ -519,7 +520,7 @@ function ansLord(D, S) {
   return out(`The ${ordn(l.h)} lord from ${refName(S)} is ${p} (${SIGNS[s]} is the ${ordn(l.h)}), placed in the ${ordn(h)} house in ${r.sign_name} ${r.deg_str}.`,
     ul([`<b>Dignity</b> ${r.dignity}${r.retro ? ", retrograde" : ""}${r.combust ? ", combust" : ""}`, `<b>${ordn(l.h)} house topics</b> ${HSIG[l.h]}`, `<b>Placed in</b> the ${ordn(h)}: ${HSIG[h]}`,
       `<b>Nakshatra</b> ${r.nakshatra} ${r.pada} (lord ${r.nak_lord})`, `<b>With</b> ${list(D.planets.filter(x => x.sign === r.sign && x.name !== p).map(x => x.name)) || "no other graha"}`,
-      `<b>Dasha</b> ${(() => { const m = D.vimshottari.mahadashas.find(m => m.lord === p && new Date(m.end) > Date.now()); return m ? `${p} mahadasha ${fd(new Date(m.start))} → ${fd(new Date(m.end))}` : "no future mahadasha in the table"; })()}`]), "", { hl: p });
+      `<b>Dasha</b> ${(() => { const m = D.vimshottari.mahadashas.find(m => m.lord === p && new Date(m.end) > Date.now()); return m ? `${p} mahadasha ${fd(new Date(m.start))} – ${fd(new Date(m.end))}` : "no future mahadasha in the table"; })()}`]), "", { hl: p });
 }
 function ansHouse(D, S) {
   const code = S.vargas[0];
@@ -535,15 +536,15 @@ function ansHouse(D, S) {
 }
 function ansWhoAspects(D, S) {
   const pts = natalPoints(D, S, false), tg = pts[0]; if (!tg || tg.sign == null) return null;
-  const by = D.aspects.filter(a => a.sign === tg.sign).map(a => `${a.from} <span class="mut">(${a.type}, from house ${R(D, a.from).house})</span>`);
+  const by = D.aspects.filter(a => a.sign === tg.sign).map(a => `${a.from} <span class="mut">(${a.type}, from ${__ord(R(D, a.from).house)} house)</span>`);
   return out(by.length ? `${list(D.aspects.filter(a => a.sign === tg.sign).map(a => a.from))} aspect${by.length === 1 ? "s" : ""} ${tg.label}.` : `No graha aspects ${tg.label}.`, by.length ? ul(by) : "", "Graha drishti by sign, special aspects included.");
 }
 function ansWhatAspects(D, S) {
   const p = S.planets[0].p, a = D.aspects.filter(x => x.from === p);
-  return out(`${p} aspects ${list(a.map(x => `the ${ordn(x.house)} house (${x.sign_name})`))}.`, ul(a.map(x => `<b>${x.type} aspect</b> house ${x.house}, ${x.sign_name}${x.targets?.length ? " · on " + list(x.targets) : ""}${x.lagna_aspected ? " · aspects the Lagna" : ""}`)), "", { hl: p });
+  return out(`${p} aspects ${list(a.map(x => `the ${ordn(x.house)} house (${x.sign_name})`))}.`, ul(a.map(x => `<b>${x.type} aspect</b> ${__ord(x.house)} house, ${x.sign_name}${x.targets?.length ? " · on " + list(x.targets) : ""}${x.lagna_aspected ? " · aspects the Lagna" : ""}`)), "", { hl: p });
 }
 function ansLists(D, S) {
-  const pick = (f, label) => { const xs = D.planets.filter(f); return out(xs.length ? `${label}: ${list(xs.map(x => x.name))}.` : `No grahas are ${label.toLowerCase()}.`, ul(xs.map(x => `<b>${x.name}</b> ${x.sign_name} ${x.deg_str} · house ${x.house}`))); };
+  const pick = (f, label) => { const xs = D.planets.filter(f); return out(xs.length ? `${label}: ${list(xs.map(x => x.name))}.` : `No grahas are ${label.toLowerCase()}.`, ul(xs.map(x => `<b>${x.name}</b> ${x.sign_name} ${x.deg_str} · ${__ord(x.house)} house`))); };
   if (S.kw.has("exalted")) return pick(x => x.dignity === "Exalted", "Exalted");
   if (S.kw.has("debilitated")) return pick(x => x.dignity === "Debilitated", "Debilitated");
   if (S.kw.has("combust")) return pick(x => x.combust, "Combust");
@@ -578,7 +579,7 @@ function ansKaraka(D, S) {
 }
 function ansLagnaVarga(D, S) {
   const code = S.vargas[0], c = D.charts[code];
-  return out(`The ${code} (${c.name}) lagna is ${SIGNS[c.lagna]}, lord ${SL[c.lagna]} in ${SIGNS[c.planets[SL[c.lagna]]]}.`, ul(PL.map(p => `<b>${p}</b> ${SIGNS[c.planets[p]]} <span class="mut">· house ${countR(c.lagna, c.planets[p])}</span>`)), c.signifies, { go: "vargas" });
+  return out(`The ${code} (${c.name}) lagna is ${SIGNS[c.lagna]}, lord ${SL[c.lagna]} in ${SIGNS[c.planets[SL[c.lagna]]]}.`, ul(PL.map(p => `<b>${p}</b> ${SIGNS[c.planets[p]]} <span class="mut">· ${__ord(countR(c.lagna, c.planets[p]))} house</span>`)), c.signifies, { go: "vargas" });
 }
 function ansVargottama(D) { const V = A.vargottamaCheck(D);
   return out(V.length ? `Vargottama: ${list(V.map(v => `${v.p} (${v.sav} bindus, ${v.ok ? "gives its results" : "below 25, no use"})`))}.` : "No graha is vargottama.", "", "Your rule: a vargottama graha works only when its sign has at least 25 Sarvashtakavarga bindus.", { go: "tech" }); }
@@ -586,7 +587,7 @@ function ansBB(D, S) {
   const T = A.bbTransits(D, 40), B = T.B, now = Date.now(), want = S.planets.map(x => x.p).filter(p => ["Jupiter", "Saturn", "Rahu", "Ketu"].includes(p));
   const ps = T.passes.filter(x => (S.kw.has("before") ? x.ms < now : x.ms >= now) && (!want.length || want.includes(x.p)));
   const show = S.kw.has("before") ? ps.reverse() : ps, n = show[0];
-  return out(`Bhrigu Bindu: ${SIGNS[B.sign]} ${deg(B.lon)}, ${B.nak} ${B.pada}, house ${B.house}.${n ? ` ${S.kw.has("before") ? "Last" : "Next"} pass: ${n.p} on ${fd(n.ms)} (${n.dasha}).` : ""}`,
+  return out(`Bhrigu Bindu: ${SIGNS[B.sign]} ${deg(B.lon)}, ${B.nak} ${B.pada}, ${__ord(B.house)} house.${n ? ` ${S.kw.has("before") ? "Last" : "Next"} pass: ${n.p} on ${fd(n.ms)} (${n.dasha}).` : ""}`,
     ul(show.slice(0, 8).map(x => `<b>${x.p}</b> ${fd(x.ms)} <span class="mut">· age ${Math.floor(x.age)} · ${x.dasha}</span>`)), "Midpoint of the arc from Rahu forward to the Moon, mean node.", { go: "tech" });
 }
 // ---- yogas, strength, others
@@ -603,7 +604,7 @@ function ansYogas(D, S, ctx) {
 }
 function ansStrength(D, S) {
   const SB = A.shadbala(D), sorted = [...SB.planets].sort((a, b) => b.ratio - a.ratio);
-  if (S.houses.length || (S.kw.has("house") && !S.planets.length)) { const hs = [...SB.houses].sort((a, b) => b.rupas - a.rupas); return out(`Strongest house: the ${ordn(hs[0].h)} (${hs[0].rupas.toFixed(2)} rupas); weakest: the ${ordn(hs.at(-1).h)}.`, ul(hs.map(h => `<b>House ${h.h}</b> ${SIGNS[h.sign]} <span class="mut">${h.rupas.toFixed(2)} rupas</span>`)), "Bhava Bala.", { go: "strength" }); }
+  if (S.houses.length || (S.kw.has("house") && !S.planets.length)) { const hs = [...SB.houses].sort((a, b) => b.rupas - a.rupas); return out(`Strongest house: the ${ordn(hs[0].h)} (${hs[0].rupas.toFixed(2)} rupas); weakest: the ${ordn(hs.at(-1).h)}.`, ul(hs.map(h => `<b>${__ord(h.h)} house</b> ${SIGNS[h.sign]} <span class="mut">${h.rupas.toFixed(2)} rupas</span>`)), "Bhava Bala.", { go: "strength" }); }
   const p = S.planets[0]?.p, x = p && SB.planets.find(y => y.p === p);
   if (x) return out(`${p}: ${x.rupas.toFixed(2)} rupas, ${(x.ratio * 100).toFixed(0)}% of the ${x.required} required — ${x.ratio >= 1 ? "strong enough" : "below the minimum"}.`, ul(["sthana", "dig", "kala", "cheshta", "naisargika", "drik"].map(k => `<b>${k[0].toUpperCase() + k.slice(1)}</b> ${x[k].toFixed(1)} virupas`)), "Shadbala (B.V. Raman).", { hl: p, go: "strength" });
   const weak = S.kw.has("weak") && !S.kw.has("strong");
@@ -623,8 +624,8 @@ function ansVarsha(D, S) {
   let age = d?.kind === "age" ? d.age : d?.kind === "year" ? d.y - new Date(b).getUTCFullYear() : Math.floor(ageAt(D, now));
   if (S.flags.has("T_NEXTYEAR") || (S.kw.has("after") && !d)) age += 1;
   const V = A.varshaphal(D, age);
-  return out(`Varshaphal for age ${age} starts ${fdt(V.ms)}: Varsha Lagna ${V.V.asc.sign_name}, year lord ${V.yearLord.p}, Muntha in ${SIGNS[V.muntha]} (house ${V.munthaHouse}).`,
-    V.mudda ? ul(V.mudda.slice(0, 9).map(m => `<b>${m.lord}</b> <span class="mut">${fd(m.t0)} → ${fd(m.t1)}${m.current ? " · running" : ""}</span>`)) : "", `Year lord: ${V.yearLord.why}. Mudda dasha below.`, { go: "varsha" });
+  return out(`Varshaphal for age ${age} starts ${fdt(V.ms)}: Varsha Lagna ${V.V.asc.sign_name}, year lord ${V.yearLord.p}, Muntha in ${SIGNS[V.muntha]} (${__ord(V.munthaHouse)} house).`,
+    V.mudda ? ul(V.mudda.slice(0, 9).map(m => `<b>${m.lord}</b> <span class="mut">${fd(m.t0)} – ${fd(m.t1)}${m.current ? " · running" : ""}</span>`)) : "", `Year lord: ${V.yearLord.why}. Mudda dasha below.`, { go: "varsha" });
 }
 function ansKP(D, S, ctx) {
   const K = A.kp(D, ctx.kpNow ? ctx.kpNow() : null), Ru = K.ruling;
@@ -633,14 +634,14 @@ function ansKP(D, S, ctx) {
   const h = S.houses[0]?.h || S.nums.find(n => n >= 1 && n <= 12);
   if (h) { const c = K.cusps[h - 1]; return out(`Cusp ${h} (${lonStr(c.lon)}): sign lord ${c.signLord}, star lord ${c.star}, sub lord ${c.sub}.`, "", "Placidus cusps, KP ayanamsa.", { go: "kp" }); }
   const p = S.planets[0]?.p; if (p) { const x = K.planets.find(y => y.p === p), hs = K.sig.filter(c => [c.l1, c.l2, c.l3, c.l4].some(l => l.includes(p))).map(c => c.h);
-    return out(`${p}: in KP house ${x.house}, star lord ${x.star}, sub lord ${x.sub}; signifies houses ${hs.join(", ") || "none"}.`, "", "Significators at four levels: in the star of occupants, occupant, in the star of the owner, owner.", { go: "kp", hl: p }); }
+    return out(`${p}: in KP ${__ord(x.house)} house, star lord ${x.star}, sub lord ${x.sub}; signifies houses ${hs.join(", ") || "none"}.`, "", "Significators at four levels: in the star of occupants, occupant, in the star of the owner, owner.", { go: "kp", hl: p }); }
   return out("KP cusps and significators are in Analysis › KP.", "", "", { go: "kp" });
 }
 function ansJaimini(D, S) {
   const J = A.jaimini(D), q = S.raw.toLowerCase(), al = J.arudhas[0], ulp = J.arudhas[11];
-  if (/upapada|\bul\b/.test(q)) return out(`Upapada (UL) is ${SIGNS[ulp.sign]}, house ${ulp.house} from the Lagna; its lord is ${ulp.lord}.`, "", "", { go: "jaimini" });
-  if (/karakamsa|karakamsha|swamsa/.test(q)) return out(`Karakamsa is ${SIGNS[J.karakamsa]} (the Atmakaraka ${J.AK}'s navamsa sign), house ${J.karakamsaHouse} from the Lagna.`, "", "", { go: "jaimini" });
-  return out(`Arudha Lagna (AL) is ${SIGNS[al.sign]}, house ${al.house} from the Lagna.`, ul(J.arudhas.map(a => `<b>${a.short}</b> ${SIGNS[a.sign]} <span class="mut">· house ${a.house}</span>`)), "", { go: "jaimini" });
+  if (/upapada|\bul\b/.test(q)) return out(`Upapada (UL) is ${SIGNS[ulp.sign]}, ${__ord(ulp.house)} house from the Lagna; its lord is ${ulp.lord}.`, "", "", { go: "jaimini" });
+  if (/karakamsa|karakamsha|swamsa/.test(q)) return out(`Karakamsa is ${SIGNS[J.karakamsa]} (the Atmakaraka ${J.AK}'s navamsa sign), ${__ord(J.karakamsaHouse)} house from the Lagna.`, "", "", { go: "jaimini" });
+  return out(`Arudha Lagna (AL) is ${SIGNS[al.sign]}, ${__ord(al.house)} house from the Lagna.`, ul(J.arudhas.map(a => `<b>${a.short}</b> ${SIGNS[a.sign]} <span class="mut">· ${__ord(a.house)} house</span>`)), "", { go: "jaimini" });
 }
 // ---- panchang & muhurta
 function ansPanchang(D, S, ctx) {
@@ -673,14 +674,14 @@ function ansMuhurta(D, S, ctx) {
 function ansPP(D) {
   const P = A.pranapada(D); if (!P) return out("Pranapada needs a sunrise at the birth place.");
   const ok = P.moonRule.ok, w = P.windows.find(x => !(x.s0 <= 0 && x.s1 >= 0)), sec = w ? (w.s0 > 0 ? `${w.s0}–${w.s1} s later` : `${-w.s1}–${-w.s0} s earlier`) : "";
-  return out(`Pranapada is in ${SIGNS[P.sign]} ${Math.floor(P.deg)}° (house ${P.house}), ${SIGNS[P.d9]} in the Navamsa: ${ordn(P.moonRule.from)} from the Navamsa Moon, so the birth time ${ok ? "passes" : "does not pass"} the Pranapada check.`,
+  return out(`Pranapada is in ${SIGNS[P.sign]} ${Math.floor(P.deg)}° (${__ord(P.house)} house), ${SIGNS[P.d9]} in the Navamsa: ${ordn(P.moonRule.from)} from the Navamsa Moon, so the birth time ${ok ? "passes" : "does not pass"} the Pranapada check.`,
     ul([`<b>From the Moon (D9)</b> ${ordn(P.moonRule.from)} ${P.moonRule.ok ? "✓" : "✗"}`, `<b>From the Navamsa Lagna</b> ${ordn(P.navLagnaRule.from)} ${P.navLagnaRule.ok ? "✓" : "✗"}`, `<b>From the Lagna (D1)</b> ${ordn(P.rasiRule.from)} ${P.rasiRule.ok ? "✓" : "✗"}`,
       !ok && w ? `<b>Nearest passing time</b> ${sec}` : ""].filter(Boolean)), "Needs the 1st, 5th, 7th or 9th. Sunrise taken as JHora does: centre of the disc, no refraction.");
 }
 function ansKala(D, S, ctx) {
   const K = A.kalachakra(D, ctx.kcm ? ctx.kcm() : "full"), now = Date.now(), m = K.periods.find(p => p.current), a = m && m.sub.find(x => x.current);
   const nx = K.periods.find(p => p.t0 > now), gs = K.periods.filter(p => p.gati && p.t0 > now).slice(0, 3);
-  return out(m ? `Kalachakra: ${SIGNS[m.sign]} dasha (${m.lord}) ${fd(m.t0)} → ${fd(m.t1)}${a ? `, ${SIGNS[a.sign]} antardasha till ${fd(a.t1)}` : ""}.` : "Kalachakra dasha.",
+  return out(m ? `Kalachakra: ${SIGNS[m.sign]} dasha (${m.lord}) ${fd(m.t0)} – ${fd(m.t1)}${a ? `, ${SIGNS[a.sign]} antardasha till ${fd(a.t1)}` : ""}.` : "Kalachakra dasha.",
     ul([`<b>Moon</b> ${K.nakshatra} pada ${K.pada} · ${K.group} · paramayus ${K.paramayus}`, `<b>Deha</b> ${SIGNS[K.deha]}${K.dehaGrahas.length ? " (" + list(K.dehaGrahas) + ")" : ""} · <b>Jeeva</b> ${SIGNS[K.jeeva]}${K.jeevaGrahas.length ? " (" + list(K.jeevaGrahas) + ")" : ""}`,
       nx ? `<b>Next</b> ${SIGNS[nx.sign]} from ${fd(nx.t0)}${nx.gati ? " · " + nx.gati + " gati" : ""}` : "", gs.length ? `<b>Gatis ahead</b> ${gs.map(g => `${SIGNS[g.sign]} ${g.gati} (${fd(g.t0)})`).join(", ")}` : ""].filter(Boolean)),
     K.method === "first" ? "First dasha method (B.V. Raman)." : "Full cycle method (BPHS, Santhanam, JHora).", { go: "kala" });
@@ -701,7 +702,7 @@ function ansRaj(D, S) {
 function ansGovt(D) {
   const G = A.govtJob(D), on = G.filter(g => g.yoga), now = Date.now();
   const nxt = on.length ? on[0].timing.find(t => new Date(t.end) > now) : null;
-  return out(on.length ? `Government job technique is present from the ${list(on.map(g => g.from))}${nxt ? `; it activates in ${nxt.level === "Mahadasha" ? nxt.md + " mahadasha" : nxt.md + " – " + nxt.ad} (${fd(new Date(nxt.start))} → ${fd(new Date(nxt.end))})` : ""}.` : "Government job technique is not present from the Lagna or the Moon.",
+  return out(on.length ? `Government job technique is present from the ${list(on.map(g => g.from))}${nxt ? `; it activates in ${nxt.level === "Mahadasha" ? nxt.md + " mahadasha" : nxt.md + " – " + nxt.ad} (${fd(new Date(nxt.start))} – ${fd(new Date(nxt.end))})` : ""}.` : "Government job technique is not present from the Lagna or the Moon.",
     ul(G.map(g => `<b>From the ${g.from}</b> ${g.yoga ? "present" : "not present"} <span class="mut">· A ${g.A.ok ? "✓" : "✗"} · B ${g.B.ok ? "✓" : "✗"} · D ${g.D.ok ? "✓" : "✗"} · 4th lord ${g.L4}</span>`)), "Your technique: 4th lord with Jupiter, or 4th and 9th lords connected with Jupiter on them; timing by the 4th lord's periods.", { go: "tech" });
 }
 function ansMarriage(D, S, ctx) {
@@ -710,10 +711,10 @@ function ansMarriage(D, S, ctx) {
   const M = A.marriageWindows(D, sex), now = Date.now(), rg = rangeOf(D, S, 60);
   const ws = M.windows.filter(w => w.end > Math.max(now, rg.a) && w.start < rg.b), past = S.kw.has("before") ? M.windows.filter(w => w.end < now) : [];
   const show = past.length ? past.reverse() : ws, strong = show.find(w => w.strong);
-  const d = w => `${fd(w.start)} → ${fd(w.end)}`, sup = w => w.strong ? `stronger: ${w.periods.join(", ")} antardasha` : w.mdSupport.length ? `${w.mdSupport.join(", ")} mahadasha support` : "Jupiter transit only";
+  const d = w => `${fd(w.start)} – ${fd(w.end)}`, sup = w => w.strong ? `stronger: ${w.periods.join(", ")} antardasha` : w.mdSupport.length ? `${w.mdSupport.join(", ")} mahadasha support` : "Jupiter transit only";
   const mo = (show.flatMap(w => w.months.filter(m => m.end > now)))[0], best = show.flatMap(w => w.months.filter(m => m.best && m.end > now))[0];
   const title = !show.length ? "No marriage window in the range searched." : `${past.length ? "Most recent" : "Next"} marriage window: ${d(show[0])} (Jupiter in ${SIGNS[show[0].jSign]}, ${show[0].rel}; ${sup(show[0])}).${strong && strong !== show[0] ? ` Next stronger window: ${d(strong)} (${strong.periods.join(", ")} antardasha).` : ""}${!past.length && mo ? ` Next ${M.sub} period: ${d(mo)}${mo.best ? " (best)" : ""}.` : ""}${!past.length && best && best !== mo ? ` Best dates: ${M.sub} in ${SIGNS[best.sign]}, ${d(best)}.` : ""}`;
-  return out(title, ul(show.slice(0, 10).map(w => `<b>${d(w)}</b> <span class="mut">age ${ageAt(D, w.start).toFixed(0)} · Jupiter in ${SIGNS[w.jSign]} (${w.rel}) · ${sup(w)}</span>${w.months.length ? `<br><span class="small">${w.months.map(m => `${M.sub} in ${SIGNS[m.sign]} ${fd(m.start)} → ${fd(m.end)}${m.best ? " <b>· best</b>" : ""}`).join("; ")}</span>` : ""}`)),
+  return out(title, ul(show.slice(0, 10).map(w => `<b>${d(w)}</b> <span class="mut">age ${ageAt(D, w.start).toFixed(0)} · Jupiter in ${SIGNS[w.jSign]} (${w.rel}) · ${sup(w)}</span>${w.months.length ? `<br><span class="small">${w.months.map(m => `${M.sub} in ${SIGNS[m.sign]} ${fd(m.start)} – ${fd(m.end)}${m.best ? " <b>· best</b>" : ""}`).join("; ")}</span>` : ""}`)),
     M.sex === "F" ? `Your technique (female): Jupiter in the 5th, 9th or 7th from natal Mars (${SIGNS[M.mars]}); inside it, Mars in the 5th, 9th or 7th from natal Jupiter (${SIGNS[M.jupiter]}). Stronger with an antardasha of the 7th lord ${M.L7}${M.in7.length ? " or of " + list(M.in7) : ""}.`
       : `Your technique (male): Jupiter over natal Venus (${SIGNS[M.venus]}) or in the 5th, 9th or 7th from it; inside it, Venus in the 5th, 9th or 7th from natal Jupiter (${SIGNS[M.jupiter]}). Stronger with an antardasha of the 7th lord ${M.L7}${M.in7.length ? " or of " + list(M.in7) : ""}.`, { go: "tech" });
 }
@@ -747,8 +748,8 @@ async function ansLibrary(D, S, ctx) {
   for (const x of pool) {
     let C; try { C = await ctx.chartOf(x); } catch { continue; }
     let hit = null;
-    if (S.kw.has("sadesati")) { const SS = A.sadeSati(C, A.ingresses(C, "Saturn", E.msToJd(rg.a) - 900, E.msToJd(rg.b)).segs); const ph = SS.phases.find(p => p.kind.startsWith("Sade") && p.jd1 > E.msToJd(rg.a) && p.jd0 < E.msToJd(rg.b)); if (ph) hit = `${ph.kind} ${fdj(Math.max(ph.jd0, E.msToJd(rg.a)))} → ${fdj(ph.jd1)}`; }
-    else if (S.kw.has("dhaiya")) { const SS = A.sadeSati(C, A.ingresses(C, "Saturn", E.msToJd(rg.a) - 900, E.msToJd(rg.b)).segs); const ph = SS.phases.find(p => !p.kind.startsWith("Sade") && p.jd1 > E.msToJd(rg.a) && p.jd0 < E.msToJd(rg.b)); if (ph) hit = `${ph.kind} ${fdj(ph.jd0)} → ${fdj(ph.jd1)}`; }
+    if (S.kw.has("sadesati")) { const SS = A.sadeSati(C, A.ingresses(C, "Saturn", E.msToJd(rg.a) - 900, E.msToJd(rg.b)).segs); const ph = SS.phases.find(p => p.kind.startsWith("Sade") && p.jd1 > E.msToJd(rg.a) && p.jd0 < E.msToJd(rg.b)); if (ph) hit = `${ph.kind} ${fdj(Math.max(ph.jd0, E.msToJd(rg.a)))} – ${fdj(ph.jd1)}`; }
+    else if (S.kw.has("dhaiya")) { const SS = A.sadeSati(C, A.ingresses(C, "Saturn", E.msToJd(rg.a) - 900, E.msToJd(rg.b)).segs); const ph = SS.phases.find(p => !p.kind.startsWith("Sade") && p.jd1 > E.msToJd(rg.a) && p.jd0 < E.msToJd(rg.b)); if (ph) hit = `${ph.kind} ${fdj(ph.jd0)} – ${fdj(ph.jd1)}`; }
     else if (S.planets.length >= 2 || (S.planets.length === 1 && (S.flags.has("MOONSIGN") || S.kw.has("lagna") || S.lords.length))) {
       const mv = S.planets[0].p, pts = natalPoints(C, S, true), t = pts[0];
       if (t && t.sign != null) { const sp = signSpans(C, mv, [t.sign], E.msToJd(rg.a), E.msToJd(rg.b), 2); if (sp.length) hit = `${mv} in ${SIGNS[t.sign]} (${t.label}) from ${fdj(Math.max(sp[0].jd0, E.msToJd(rg.a)))}`; }
@@ -758,7 +759,7 @@ async function ansLibrary(D, S, ctx) {
     else if (RAJRE.test(S.raw)) { const R = A.rajYoga(C), sec = /second|2nd/i.test(S.raw) && !/first|1st/i.test(S.raw), fst = /first|1st/i.test(S.raw) && !/second|2nd/i.test(S.raw);
       const g = [fst || !sec ? (R.firstOk ? "first grade" : null) : null, sec || !fst ? (R.secondOk ? "second grade" : null) : null].filter(Boolean); if (g.length) hit = g.join(" and "); }
     else if (S.kw.has("govt")) { const g = A.govtJob(C).filter(z => z.yoga); if (g.length) hit = `from the ${list(g.map(z => z.from))}`; }
-    else if (S.kw.has("marriage")) { if (!x.sex) continue; const w = A.marriageWindows(C, x.sex).windows.find(w => w.end > rg.a && w.start < rg.b); if (w) hit = `${fd(w.start)} → ${fd(w.end)}`; }
+    else if (S.kw.has("marriage")) { if (!x.sex) continue; const w = A.marriageWindows(C, x.sex).windows.find(w => w.end > rg.a && w.start < rg.b); if (w) hit = `${fd(w.start)} – ${fd(w.end)}`; }
     else {
       const conds = [];
       if (S.signs.length) { const s = S.signs[0].s; conds.push(S.kw.has("lagna") ? C.asc.sign === s : S.planets[0] ? R(C, S.planets[0].p).sign === s : R(C, "Moon").sign === s); }
@@ -785,13 +786,13 @@ async function ansCompare(D, S, ctx) {
   const other = S.people.find(x => x.id !== ctx.current?.id); if (!other) return null;
   const C = await ctx.chartOf(other), p = S.planets[0]?.p || "Saturn", r = R(D, p);
   return out(`${D.meta.name || "This person"}'s ${p} (${r.sign_name}) falls in ${other.name}'s ${ordn(countR(C.asc.sign, r.sign))} house from the Lagna and ${ordn(countR(R(C, "Moon").sign, r.sign))} from the Moon.`,
-    ul(PL.map(q => { const s = R(D, q).sign; return `<b>${q}</b> ${SIGNS[s]} <span class="mut">→ ${other.name}'s house ${countR(C.asc.sign, s)}</span>`; })), "Open the chart overlay for the full picture.", { hl: p });
+    ul(PL.map(q => { const s = R(D, q).sign; return `<b>${q}</b> ${SIGNS[s]} <span class="mut">→ ${other.name}'s ${__ord(countR(C.asc.sign, s))} house</span>`; })), "Open the chart overlay for the full picture.", { hl: p });
 }
 // ---- a date: what happens
 function ansOnDate(D, S) {
   if (pointMs(D, S) < E.jdToMs(D.meta.jd)) return skyOn(D, { ...S, planets: [] });
   const ms = pointMs(D, S), jd = E.msToJd(ms), B = E.bodies(jd, D.meta.ayanamsa, D.meta.node), at = dashaAt(D, ms), mo = R(D, "Moon").sign, f = festival(D, S);
-  const slow = ["Saturn", "Jupiter", "Rahu", "Ketu"].map(p => { const s = Math.floor(B[p].lon / 30); return `<b>${p}</b> in ${SIGNS[s]} <span class="mut">· house ${countR(D.asc.sign, s)} from Lagna, ${countR(mo, s)} from Moon</span>`; });
+  const slow = ["Saturn", "Jupiter", "Rahu", "Ketu"].map(p => { const s = Math.floor(B[p].lon / 30); return `<b>${p}</b> in ${SIGNS[s]} <span class="mut">· ${__ord(countR(D.asc.sign, s))} house from Lagna, ${countR(mo, s)} from Moon</span>`; });
   const satRel = countR(mo, Math.floor(B.Saturn.lon / 30)), ss = [12, 1, 2].includes(satRel) ? "Sade Sati" : satRel === 4 ? "Kantaka Shani" : satRel === 8 ? "Ashtama Shani" : "";
   return out(`${f ? f.name : fd(ms)}: dasha ${at.str}${ss ? ", " + ss : ""}, age ${ageAt(D, ms).toFixed(1)}.`, ul(slow) + dashaMeaning(D, at.md?.lord, at.ad?.lord), "");
 }
@@ -835,8 +836,8 @@ export async function answer(q, ctx) {
     else if (D && /\bjaimini\b.*\baspect|\brashi\s*drishti\b/i.test(S.raw)) r = await go("jaspect", () => ansJaimini2(D, S));
     else if (D && /\bbh?rigu\s*bindu|\bbb\b/i.test(S.raw)) r = await go("bb", () => ansBB(D, S));
     else if (D && /\b(diary|nadi|bhrigu|year by year|saal dar saal)\b/i.test(S.raw)) r = await go("diary", () => { const J = A.jupiterDiary(D, Math.ceil(ageAt(D, Date.now())) + 15, ctx.sex ? ctx.sex() : "M"), now = Date.now(), up = J.filter(x => x.end > now).slice(0, 6);
-      return out(`Jupiter now in ${SIGNS[up[0].sign]} (house ${up[0].house})${up[0].over.length ? ", over natal " + list(up[0].over) : ""}${up[0].asp.length ? "; aspecting " + list(up[0].asp.map(a => a.p)) : ""}.`,
-        ul(up.map(x => `<b>${fd(x.start)} → ${fd(x.end)}</b> ${SIGNS[x.sign]} <span class="mut">· house ${x.house}${x.over.length ? " · over " + list(x.over) : ""}${x.asp.length ? " · aspects " + list(x.asp.map(a => `${a.p} (${ordn(a.k)})`)) : ""}${x.marriage ? " · marriage transit" : ""}</span>`)), "", { go: "diary" }); });
+      return out(`Jupiter now in ${SIGNS[up[0].sign]} (${__ord(up[0].house)} house)${up[0].over.length ? ", over natal " + list(up[0].over) : ""}${up[0].asp.length ? "; aspecting " + list(up[0].asp.map(a => a.p)) : ""}.`,
+        ul(up.map(x => `<b>${fd(x.start)} – ${fd(x.end)}</b> ${SIGNS[x.sign]} <span class="mut">· ${__ord(x.house)} house${x.over.length ? " · over " + list(x.over) : ""}${x.asp.length ? " · aspects " + list(x.asp.map(a => `${a.p} (${ordn(a.k)})`)) : ""}${x.marriage ? " · marriage transit" : ""}</span>`)), "", { go: "diary" }); });
     else if (/\bpra+n[ae]?\s*-?\s*pada\b|\bpranpad\b/i.test(S.raw)) r = await go("pp", () => needD(() => ansPP(D), "pp"));
     else if (/\bka+la?\s*-?\s*chakra\b|\bkalchakra\b|\bkcd\b/i.test(S.raw)) r = await go("kala", () => needD(() => ansKala(D, S, ctx), "kala"));
     else if (RAJRE.test(S.raw)) r = await go("raj", () => needD(() => ansRaj(D, S), "raj"));

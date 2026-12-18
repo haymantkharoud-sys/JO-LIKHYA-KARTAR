@@ -2,6 +2,7 @@
 // Everything here takes a computed chart D (engine.compute output) and returns plain data.
 import * as E from "./engine.js";
 
+const __ord=n=>{n=+n;return n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th")};
 export const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
 export const PL = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
 export const SEVEN = PL.slice(0, 7);
@@ -705,17 +706,17 @@ export function rajYoga(D) {
   const xch = SEVEN.filter(p => p !== L10 && SL[sgn(D, L10)] === p && SL[sgn(D, p)] === L10);
   const f1 = { ok: !!xch.length, why: xch.length ? `${L10} (10th lord) in sign exchange with ${xch.join(", ")}` : `${L10} (10th lord) is in no sign exchange` };
   const f2 = { ok: ex(L9) && ex(L10), why: `${L9} ${ex(L9) ? "exalted" : "not exalted"}; ${L10} ${ex(L10) ? "exalted" : "not exalted"}` };
-  const f3 = { ok: H(L9) === 9 && H(L10) === 10, why: `${L9} in house ${H(L9)}; ${L10} in house ${H(L10)}` };
+  const f3 = { ok: H(L9) === 9 && H(L10) === 10, why: `${L9} in the ${__ord(H(L9))} house; ${L10} in the ${__ord(H(L10))} house` };
   const in910 = p => [9, 10].includes(H(p));
   const f4ok = (in910(L9) && ex(L10)) || (in910(L10) && ex(L9));
-  const f4 = { ok: L9 !== L10 && f4ok, why: f4ok ? (in910(L9) && ex(L10) ? `${L9} in house ${H(L9)}, ${L10} exalted` : `${L10} in house ${H(L10)}, ${L9} exalted`) : `neither lord sits in the 9th/10th with the other exalted` };
+  const f4 = { ok: L9 !== L10 && f4ok, why: f4ok ? (in910(L9) && ex(L10) ? `${L9} in the ${__ord(H(L9))} house, ${L10} exalted` : `${L10} in the ${__ord(H(L10))} house, ${L9} exalted`) : `neither lord sits in the 9th/10th with the other exalted` };
   const sat = sgn(D, "Saturn"), satAsp = [[9, s9], [10, s10]].filter(([, s]) => asp("Saturn", s) || sat === mod(s + 6, 12)).map(([h]) => h);
-  const gate = { ok: !!satAsp.length, why: satAsp.length ? `Saturn (house ${H("Saturn")}) aspects the ${satAsp.map(ordn).join(" and ")} house` : `Saturn (house ${H("Saturn")}) aspects neither the 9th nor the 10th` };
+  const gate = { ok: !!satAsp.length, why: satAsp.length ? `Saturn (${__ord(H("Saturn"))} house) aspects the ${satAsp.map(ordn).join(" and ")} house` : `Saturn (${__ord(H("Saturn"))} house) aspects neither the 9th nor the 10th` };
   const dus = [...new Set([L9, L10, "Saturn"])].filter(p => [6, 8, 12].includes(H(p)));
   const clean = { ok: !dus.length, why: dus.length ? `${dus.map(p => `${p} in the ${ordn(H(p))}`).join(", ")}` : "none of the 9th lord, 10th lord and Saturn is in the 6th, 8th or 12th" };
-  const a = { ok: (L9 === "Mars" || L10 === "Mars") && H("Mars") === 3, why: L9 === "Mars" || L10 === "Mars" ? `Mars (lord of ${L9 === "Mars" ? "9th" : "10th"}) in house ${H("Mars")}${H("Mars") === 3 ? ", aspecting the 9th and 10th" : ""}` : "Mars rules neither the 9th nor the 10th" };
+  const a = { ok: (L9 === "Mars" || L10 === "Mars") && H("Mars") === 3, why: L9 === "Mars" || L10 === "Mars" ? `Mars (lord of ${L9 === "Mars" ? "9th" : "10th"}) in the ${__ord(H("Mars"))} house${H("Mars") === 3 ? ", aspecting the 9th and 10th" : ""}` : "Mars rules neither the 9th nor the 10th" };
   const b9 = [L9, L10].filter(p => [9, 10, 11].includes(H(p)));
-  const b = { ok: !!b9.length, why: b9.length ? b9.map(p => `${p} in house ${H(p)}`).join(", ") : `${both} not in the 9th, 10th or 11th` };
+  const b = { ok: !!b9.length, why: b9.length ? b9.map(p => `${p} in the ${__ord(H(p))} house`).join(", ") : `${both} not in the 9th, 10th or 11th` };
   const c9 = [L9, L10].filter(ex);
   const c = { ok: !!c9.length, why: c9.length ? `${[...new Set(c9)].join(" and ")} exalted` : "neither lord exalted" };
   const js = connections(D, "Jupiter", "Saturn"), first4 = f1.ok || f2.ok || f3.ok || f4.ok;
@@ -724,7 +725,7 @@ export function rajYoga(D) {
   const f5 = { ok: clean.ok && ((gate.ok && (a.ok || b.ok || c.ok)) || d.ok), gate, clean, parts: { a, b, c, d } };
   const first = [f1, f2, f3, f4];
   // Second grade
-  const s1 = { ok: !!connections(D, L9, L10).length && in910(L9) && in910(L10), why: `${L9} in house ${H(L9)}, ${L10} in house ${H(L10)}${L9 !== L10 && connections(D, L9, L10).length ? "; " + connections(D, L9, L10).join(", ") : ""}` };
+  const s1 = { ok: !!connections(D, L9, L10).length && in910(L9) && in910(L10), why: `${L9} in the ${__ord(H(L9))} house, ${L10} in the ${__ord(H(L10))} house${L9 !== L10 && connections(D, L9, L10).length ? "; " + connections(D, L9, L10).join(", ") : ""}` };
   const exIn = s => D.planets.filter(r => SEVEN.includes(r.name) && r.sign === s && r.dignity === "Exalted").map(r => r.name);
   const e9 = exIn(s9), e10 = exIn(s10);
   const s2 = { ok: !!e9.length && !!e10.length, why: `9th: ${e9.join(", ") || "no exalted graha"}; 10th: ${e10.join(", ") || "no exalted graha"}` };

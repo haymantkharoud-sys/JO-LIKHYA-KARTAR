@@ -255,7 +255,7 @@ export function compute(date, time, lat, lon, tz, ayanamsa = "lahiri", node = "m
     const h = owned[p], tri = h.filter(x => x === 5 || x === 9), ken = h.filter(x => [4, 7, 10].includes(x)), dus = h.filter(x => [6, 8, 12].includes(x));
     let lab, kind;
     if (tri.length && ken.length) { lab = "Yogakaraka (kendra + trikona lord)"; kind = "benefic"; }
-    else if (tri.length || h.includes(1)) { lab = "Functional benefic (lagna/trikona lord)"; kind = "benefic"; }
+    else if (tri.length || h.includes(1)) { lab = "Functional benefic (lord of the Lagna or a trikona)"; kind = "benefic"; }
     else if (dus.length && !((p === "Sun" || p === "Moon") && dus.length === 1 && dus[0] === 8)) { lab = "Functional malefic (dusthana lord)"; kind = "malefic"; }
     else if (h.some(x => x === 3 || x === 11)) { lab = "Functional malefic (3rd/11th lord)"; kind = "malefic"; }
     else if (ken.length) { lab = "Neutral (kendra lord" + (nature[p] === "benefic" ? ", kendradhipati dosha)" : ")"); kind = "neutral"; }

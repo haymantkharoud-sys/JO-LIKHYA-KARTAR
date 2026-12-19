@@ -1,6 +1,6 @@
 // Jo Likhya Kartar — Ask: offline question answering over the open chart, the sky and the library.
 // No AI service: questions are read with a vocabulary (English, Hindi, Punjabi in Roman letters), then answered
-// by the app's own calculations.
+// by the app’s own calculations.
 import * as E from "./engine.js";
 import * as A from "./astro.js";
 
@@ -481,7 +481,7 @@ function ansDasha(D, S) {
     ul([`<b>${md.lord} mahadasha</b> <span class="mut">${fd(new Date(md.start))} – ${fd(new Date(md.end))}</span>`, at.ad ? `<b>${at.ad.lord} antardasha</b> <span class="mut">${fd(new Date(at.ad.start))} – ${fd(new Date(at.ad.end))}</span>` : "", at.pd ? `<b>${at.pd.lord} pratyantar</b> <span class="mut">${fd(new Date(at.pd.start))} – ${fd(new Date(at.pd.end))}</span>` : "", at.sd ? `<b>${at.sd.lord} sookshma</b> <span class="mut">${fd(at.sd.t0)} – ${fd(at.sd.t1)}</span>` : ""].filter(Boolean)) + meaning,
     `Vimshottari from the Moon in ${D.vimshottari.moon_nakshatra}.`, { hl: md.lord, go: "vim" });
 }
-function housesOf(D, code, p) {          // houses a graha rules and occupies in a varga, counted from that varga's lagna
+function housesOf(D, code, p) {          // houses a graha rules and occupies in a varga, counted from that varga’s lagna
   const c = D.charts[code], lag = c.lagna, at = c.planets[p], owner = ["Rahu", "Ketu"].includes(p) ? SL[at] : p;
   const own = []; for (let s = 0; s < 12; s++) if (SL[s] === owner) own.push(countR(lag, s));
   return { in: countR(lag, at), own };
@@ -503,7 +503,7 @@ function ansPlanet(D, S) {
     return out(`${yes ? "Yes" : "No"} — natal ${p} is in ${r.sign_name} (the ${ordn(r.house)} house), ${r.nakshatra} pada ${r.pada}.`, "", tg.sign != null && !yes ? `${tg.label} is ${SIGNS[tg.sign]}.` : "", { hl: p }); }
   if (code && code !== "D1") {
     const c = D.charts[code], s = c.planets[p], h = countR(c.lagna, s), vg = s === r.sign;
-    return out(`In ${code} (${c.name}) ${p} is in ${SIGNS[s]}, the ${ordn(h)} house from that chart's lagna (${SIGNS[c.lagna]}).`, vg && code === "D9" ? `<p>${p} is vargottama (same sign in D1 and D9).</p>` : "", `${c.name}: ${c.signifies}.`, { hl: p, go: "vargas" });
+    return out(`In ${code} (${c.name}) ${p} is in ${SIGNS[s]}, the ${ordn(h)} house from that chart’s lagna (${SIGNS[c.lagna]}).`, vg && code === "D9" ? `<p>${p} is vargottama (same sign in D1 and D9).</p>` : "", `${c.name}: ${c.signifies}.`, { hl: p, go: "vargas" });
   }
   const h = housesOf(D, "D1", p), f = D.functional[p], asp = D.aspects.filter(a => a.from === p).map(a => `${a.type} → ${__ord(a.house)} house (${a.sign_name})${a.targets?.length ? " on " + a.targets.join(", ") : ""}`);
   const conj = D.planets.filter(x => x.sign === r.sign && x.name !== p).map(x => x.name), d9 = D.charts.D9.planets[p], d10 = D.charts.D10.planets[p];
@@ -556,7 +556,7 @@ function ansLists(D, S) {
 }
 function ansConj(D, S) {
   const p = S.planets[0].p, r = R(D, p), w = D.planets.filter(x => x.sign === r.sign && x.name !== p);
-  if (S.planets[1]) { const q = S.planets[1].p, c = A.connections(D, p, q); return out(c.length ? `${p} and ${q} are connected: ${c.join(", ")}.` : `${p} and ${q} have no direct connection in D1.`, "", "Same sign, aspect, trine, exchange or one in the other's sign.", { hl: p }); }
+  if (S.planets[1]) { const q = S.planets[1].p, c = A.connections(D, p, q); return out(c.length ? `${p} and ${q} are connected: ${c.join(", ")}.` : `${p} and ${q} have no direct connection in D1.`, "", "Same sign, aspect, trine, exchange or one in the other’s sign.", { hl: p }); }
   return out(w.length ? `${p} is with ${list(w.map(x => x.name))} in ${r.sign_name}.` : `${p} has no other graha in ${r.sign_name}.`, ul(w.map(x => `<b>${x.name}</b> ${x.deg_str} · ${Math.abs(x.lon - r.lon).toFixed(1)}° apart`)), "", { hl: p });
 }
 function ansBasics(D, S) {
@@ -616,7 +616,7 @@ function ansBindus(D, S) {
   let tg = pts.find(x => x.sign != null);
   if (!tg && S.planets[0] && (S.kw.has("transit") || S.dates.length || S.flags.has("T_NEXTYEAR"))) { const p = S.planets[0].p, ms = pointMs(D, S), s = Math.floor(lonAt(D, E.msToJd(ms), p).lon / 30); tg = { label: `${SIGNS[s]} (where ${p} transits ${S.dates.length || S.flags.size ? "then" : "now"})`, sign: s, p }; }
   if (tg) { const bav = S.planets[0] && AV.bav[S.planets[0].p] ? AV.bav[S.planets[0].p][tg.sign] : null;
-    return out(`${tg.label}: ${AV.sav[tg.sign]} bindus in Sarvashtakavarga${bav != null ? `, ${bav} in ${S.planets[0].p}'s own table` : ""}${AV.sav[tg.sign] >= 28 ? " — strong" : AV.sav[tg.sign] < 25 ? " — weak" : ""}.`, "", "28 or more is strong, under 25 weak; a transiting graha with 4+ of its own bindus gives good results.", { go: "ashtaka" }); }
+    return out(`${tg.label}: ${AV.sav[tg.sign]} bindus in Sarvashtakavarga${bav != null ? `, ${bav} in ${S.planets[0].p}’s own table` : ""}${AV.sav[tg.sign] >= 28 ? " — strong" : AV.sav[tg.sign] < 25 ? " — weak" : ""}.`, "", "28 or more is strong, under 25 weak; a transiting graha with 4+ of its own bindus gives good results.", { go: "ashtaka" }); }
   return out(`Sarvashtakavarga by house: ${AV.sav.map((v, s) => `${countR(D.asc.sign, s)}: ${v}`).sort((a, b) => parseInt(a) - parseInt(b)).join(" · ")}.`, "", "", { go: "ashtaka" });
 }
 function ansVarsha(D, S) {
@@ -640,7 +640,7 @@ function ansKP(D, S, ctx) {
 function ansJaimini(D, S) {
   const J = A.jaimini(D), q = S.raw.toLowerCase(), al = J.arudhas[0], ulp = J.arudhas[11];
   if (/upapada|\bul\b/.test(q)) return out(`Upapada (UL) is ${SIGNS[ulp.sign]}, ${__ord(ulp.house)} house from the Lagna; its lord is ${ulp.lord}.`, "", "", { go: "jaimini" });
-  if (/karakamsa|karakamsha|swamsa/.test(q)) return out(`Karakamsa is ${SIGNS[J.karakamsa]} (the Atmakaraka ${J.AK}'s navamsa sign), ${__ord(J.karakamsaHouse)} house from the Lagna.`, "", "", { go: "jaimini" });
+  if (/karakamsa|karakamsha|swamsa/.test(q)) return out(`Karakamsa is ${SIGNS[J.karakamsa]} (the Atmakaraka ${J.AK}’s navamsa sign), ${__ord(J.karakamsaHouse)} house from the Lagna.`, "", "", { go: "jaimini" });
   return out(`Arudha Lagna (AL) is ${SIGNS[al.sign]}, ${__ord(al.house)} house from the Lagna.`, ul(J.arudhas.map(a => `<b>${a.short}</b> ${SIGNS[a.sign]} <span class="mut">· ${__ord(a.house)} house</span>`)), "", { go: "jaimini" });
 }
 // ---- panchang & muhurta
@@ -703,11 +703,11 @@ function ansGovt(D) {
   const G = A.govtJob(D), on = G.filter(g => g.yoga), now = Date.now();
   const nxt = on.length ? on[0].timing.find(t => new Date(t.end) > now) : null;
   return out(on.length ? `Government job technique is present from the ${list(on.map(g => g.from))}${nxt ? `; it activates in ${nxt.level === "Mahadasha" ? nxt.md + " mahadasha" : nxt.md + " – " + nxt.ad} (${fd(new Date(nxt.start))} – ${fd(new Date(nxt.end))})` : ""}.` : "Government job technique is not present from the Lagna or the Moon.",
-    ul(G.map(g => `<b>From the ${g.from}</b> ${g.yoga ? "present" : "not present"} <span class="mut">· A ${g.A.ok ? "✓" : "✗"} · B ${g.B.ok ? "✓" : "✗"} · D ${g.D.ok ? "✓" : "✗"} · 4th lord ${g.L4}</span>`)), "Your technique: 4th lord with Jupiter, or 4th and 9th lords connected with Jupiter on them; timing by the 4th lord's periods.", { go: "tech" });
+    ul(G.map(g => `<b>From the ${g.from}</b> ${g.yoga ? "present" : "not present"} <span class="mut">· A ${g.A.ok ? "✓" : "✗"} · B ${g.B.ok ? "✓" : "✗"} · D ${g.D.ok ? "✓" : "✗"} · 4th lord ${g.L4}</span>`)), "Your technique: 4th lord with Jupiter, or 4th and 9th lords connected with Jupiter on them; timing by the 4th lord’s periods.", { go: "tech" });
 }
 function ansMarriage(D, S, ctx) {
   const sex = ctx.sex ? ctx.sex() : "";
-  if (!sex) return out("Is this a male or a female chart? Set it in Analysis › My techniques (or Edit birth details), then ask again.", "", "The marriage technique uses Venus for a man's chart and Mars for a woman's.", { go: "tech" });
+  if (!sex) return out("Is this a male or a female chart? Set it in Analysis › My techniques (or Edit birth details), then ask again.", "", "The marriage technique uses Venus for a man’s chart and Mars for a woman's.", { go: "tech" });
   const M = A.marriageWindows(D, sex), now = Date.now(), rg = rangeOf(D, S, 60);
   const ws = M.windows.filter(w => w.end > Math.max(now, rg.a) && w.start < rg.b), past = S.kw.has("before") ? M.windows.filter(w => w.end < now) : [];
   const show = past.length ? past.reverse() : ws, strong = show.find(w => w.strong);
@@ -785,8 +785,8 @@ async function ansMilan(D, S, ctx) {
 async function ansCompare(D, S, ctx) {
   const other = S.people.find(x => x.id !== ctx.current?.id); if (!other) return null;
   const C = await ctx.chartOf(other), p = S.planets[0]?.p || "Saturn", r = R(D, p);
-  return out(`${D.meta.name || "This person"}'s ${p} (${r.sign_name}) falls in ${other.name}'s ${ordn(countR(C.asc.sign, r.sign))} house from the Lagna and ${ordn(countR(R(C, "Moon").sign, r.sign))} from the Moon.`,
-    ul(PL.map(q => { const s = R(D, q).sign; return `<b>${q}</b> ${SIGNS[s]} <span class="mut">→ ${other.name}'s ${__ord(countR(C.asc.sign, s))} house</span>`; })), "Open the chart overlay for the full picture.", { hl: p });
+  return out(`${D.meta.name || "This person"}’s ${p} (${r.sign_name}) falls in ${other.name}’s ${ordn(countR(C.asc.sign, r.sign))} house from the Lagna and ${ordn(countR(R(C, "Moon").sign, r.sign))} from the Moon.`,
+    ul(PL.map(q => { const s = R(D, q).sign; return `<b>${q}</b> ${SIGNS[s]} <span class="mut">→ ${other.name}’s ${__ord(countR(C.asc.sign, s))} house</span>`; })), "Open the chart overlay for the full picture.", { hl: p });
 }
 // ---- a date: what happens
 function ansOnDate(D, S) {
@@ -911,10 +911,10 @@ export const CATALOGUE = [
     "Strongest house", "Bindus in the 10th house", "Bindus where Jupiter transits next year"]],
   ["Birth time", ["Is my Pranapada right?"]], ["My techniques", ["Raj yoga?", "First grade raj yoga", "Who has second grade rajyoga?", "Jupiter diary", "Bhrigu Bindu", "When will Saturn cross my Bhrigu Bindu?", "Vargottama planets", "Government job yoga?", "When will he get married?", "Shaadi kab hogi?", "Past marriage windows"]],
   ["Varshaphal, KP, Jaimini", ["Varshaphal for 2027", "Varshaphal at age 33", "Sub lord of the 7th cusp", "Ruling planets now", "Arudha Lagna", "Upapada", "Karakamsa"]],
-  ["Panchang & Muhurta", ["Today's panchang", "Rahu Kaal today", "Choghadiya now", "Abhijit muhurta", "Panchang for 26 Jan 2027", "Next Purnima", "Next Amavasya", "Next Ekadashi",
+  ["Panchang & Muhurta", ["Today’s panchang", "Rahu Kaal today", "Choghadiya now", "Abhijit muhurta", "Panchang for 26 Jan 2027", "Next Purnima", "Next Amavasya", "Next Ekadashi",
     "Good dates for marriage in the next 3 months", "Griha pravesh muhurat", "Best date to buy a car", "Business opening date"]],
   ["Library", ["Which clients have Sade Sati next year?", "Who has Jupiter over their Moon this month?", "Who starts a new mahadasha next year?", "Who has Leo Lagna?", "Who has Moon in Rohini?",
-    "Who has government job yoga?", "Match Aman and Simran", "Where does this Saturn fall in Aman's chart?"]],
+    "Who has government job yoga?", "Match Aman and Simran", "Where does this Saturn fall in Aman’s chart?"]],
   ["Birth time", ["How sensitive is the birth time?"]],
 ];
 export function suggest(q) {

@@ -169,8 +169,8 @@ export function gulika(D) {
 
 // ---------------------------------------------------------------- transits over time
 export function signAt(jd, p, D) { return Math.floor(E.bodies(jd, D.meta.ayanamsa, D.meta.node)[p].lon / 30); }
-export function ingresses(D, p, jd0, jd1) {
-  const step = p === "Jupiter" ? 2 : p === "Saturn" ? 4 : 4, out = [], key = D.meta.ayanamsa, node = D.meta.node;
+export function ingresses(D, p, jd0, jd1, stepIn) {
+  const step = stepIn || (p === "Jupiter" ? 2 : p === "Saturn" ? 4 : 4), out = [], key = D.meta.ayanamsa, node = D.meta.node;
   const sg = jd => Math.floor(E.bodies(jd, key, node)[p].lon / 30);
   let a = jd0, sa = sg(a);
   const segs = [{ sign: sa, jd0, jd1: null }];
@@ -237,7 +237,7 @@ export function varshaphal(D, age, place = null) {
   const ben = uniq.filter(c => c.aspect === "benefic"), mal = uniq.filter(c => c.aspect === "malefic");
   const pick = ben.length ? ben[0] : mal.length ? mal[0] : uniq[0];
   const yearLord = { p: pick.p, why: ben.length === 1 ? "the only office-bearer aspecting the Varsha Lagna with a friendly aspect" : ben.length > 1 ? "first in priority among those with a friendly aspect on the Varsha Lagna" : mal.length ? "aspects the Varsha Lagna (inimical aspect)" : "no office-bearer aspects the Varsha Lagna; first in priority" };
-  // Mudda dasha: Vimshottari compressed into one year, seeded from the natal Moon's nakshatra lord progressed by completed years
+  // Mudda dasha: Vimshottari compressed into one year, seeded from the natal Moon’s nakshatra lord progressed by completed years
   const [, , frac] = E.nakInfo(D.planets[1].lon), seed = VO[(VO.indexOf(D.vimshottari.birth_lord) + age) % 9];
   // the Varsha year runs solar return to solar return; its divisions follow the dasha year setting
   const C = E.dashaClock(jd, D.meta.ayanamsa), at = y => E.jdToMs(C.at(y)), mudda = []; let y = 0, t = ms, i0 = VO.indexOf(seed);
@@ -245,7 +245,7 @@ export function varshaphal(D, age, place = null) {
     const l = VO[(i0 + k) % 9], full = VY[l] / 120, d = k === 0 ? full * (1 - frac) : full, e = at(y + d);
     mudda.push({ lord: l, t0: t, t1: e, start: E.localDate(t, zone), end: E.localDate(e, zone) }); y += d; t = e;
   }
-  // the first lord's elapsed share is carried over to close the year
+  // the first lord’s elapsed share is carried over to close the year
   const end = at(1);
   if (t < end) mudda.push({ lord: seed, t0: t, t1: end, start: E.localDate(t, zone), end: E.localDate(end, zone) });
   mark(mudda);
@@ -265,7 +265,7 @@ export function sensitivity(D, maxMin = 180, stepSec = 20) {
       for (const [c, n] of codes) if (open.has(c) && E.vargaSign(a, n) !== base[c]) { res[c][dir < 0 ? "before" : "after"] = s / 60; open.delete(c); }
     }
   }
-  // Moon's pada (moves the dasha balance and nakshatra-based readings)
+  // Moon’s pada (moves the dasha balance and nakshatra-based readings)
   const moonAt = jd => E.bodies(jd, m.ayanamsa, m.node).Moon.lon, [n0, p0] = E.nakInfo(moonAt(m.jd)), pd = { before: null, after: null };
   for (const dir of [-1, 1]) for (let mnt = 5; mnt <= 24 * 60; mnt += 5) { const [n, p] = E.nakInfo(moonAt(m.jd + dir * mnt / 1440)); if (n !== n0 || p !== p0) { pd[dir < 0 ? "before" : "after"] = mnt; break; } }
   return { lagna: res, moonPada: pd, maxMin };
@@ -364,7 +364,7 @@ export function muhurta(event, place, fromDate, days = 60, person = null, key = 
   return out;
 }
 
-// ---------------------------------------------------------------- Shadbala & Bhava Bala (B.V. Raman's method)
+// ---------------------------------------------------------------- Shadbala & Bhava Bala (B.V. Raman’s method)
 const DEEP_EX = { Sun: 10, Moon: 33, Mars: 298, Mercury: 165, Jupiter: 95, Venus: 357, Saturn: 200 };
 const MT_SIGN = { Sun: 4, Moon: 1, Mars: 0, Mercury: 5, Jupiter: 8, Venus: 6, Saturn: 10 };
 const NAISARGIKA = { Sun: 60, Moon: 51.43, Venus: 42.86, Jupiter: 34.29, Mercury: 25.71, Mars: 17.14, Saturn: 8.57 };
@@ -378,7 +378,7 @@ function compoundRel(D, a, b) {        // 2 great friend … -2 great enemy
   const sa = signOf(D, a), sb = signOf(D, b), d = mod(sb - sa, 12) + 1, temp = [2, 3, 4, 10, 11, 12].includes(d) ? 1 : -1;
   return natRel(a, b) + temp;
 }
-// Parashara drishti value (virupas) of a planet at lon a on a point at lon b, with Raman's special-aspect additions
+// Parashara drishti value (virupas) of a planet at lon a on a point at lon b, with Raman’s special-aspect additions
 export function drishti(p, a, b) {
   const d = mod(b - a, 360); let v = 0;
   if (d >= 30 && d < 60) v = (d - 30) / 2; else if (d >= 60 && d < 90) v = d - 60 + 15; else if (d >= 90 && d < 120) v = (120 - d) / 2 + 30;
@@ -467,7 +467,7 @@ export function shadbala(D) {
   const planets = SEVEN.map(p => { const k = comp[p], total = k.sthana + k.dig + k.kala + k.cheshta + k.naisargika + k.drik, rupas = total / 60;
     return { p, ...k, total, rupas, required: REQUIRED_RUPAS[p], ratio: rupas / REQUIRED_RUPAS[p],
       ishta: Math.sqrt(Math.max(0, k.uchcha) * Math.max(0, Math.min(60, k.cheshta))), kashta: Math.sqrt(Math.max(0, 60 - k.uchcha) * Math.max(0, 60 - Math.min(60, k.cheshta))) }; });
-  // ---- Bhava Bala: lord's shadbala + bhava dig bala + bhava drishti bala
+  // ---- Bhava Bala: lord’s shadbala + bhava dig bala + bhava drishti bala
   const C = chalit(D), byP = Object.fromEntries(planets.map(x => [x.p, x]));
   const houses = C.madhya.map((md, i) => {
     const s = Math.floor(md / 30), d = md - s * 30, lord = SL[s], adhipati = byP[lord] ? byP[lord].total : 0;
@@ -482,7 +482,7 @@ export function shadbala(D) {
   return { planets, houses, lords: { abda, masa, vara, hora } };
 }
 
-// ---------------------------------------------------------------- My Techniques (the user's own rules)
+// ---------------------------------------------------------------- My Techniques (the user’s own rules)
 const sgn = (D, p) => row(D, p).sign;
 const aspectsSigns = (D, p) => D.aspects.filter(a => a.from === p).map(a => a.sign);
 // every way two grahas are connected in D1
@@ -494,19 +494,19 @@ export function connections(D, a, b) {
   if (ab && ba) out.push("mutual aspect"); else if (ab) out.push(`${a} aspects ${b}`); else if (ba) out.push(`${b} aspects ${a}`);
   if (d === 5 || d === 9) out.push("trine");
   if (SL[sa] === b && SL[sb] === a) out.push("sign exchange");
-  else { if (SL[sa] === b) out.push(`${a} in ${b}'s sign`); if (SL[sb] === a) out.push(`${b} in ${a}'s sign`); }
+  else { if (SL[sa] === b) out.push(`${a} in ${b}’s sign`); if (SL[sb] === a) out.push(`${b} in ${a}’s sign`); }
   return out;
 }
-// Jupiter's link to a graha: same sign, Jupiter's aspect, or trine
+// Jupiter’s link to a graha: same sign, Jupiter’s aspect, or trine
 export function jupiterLink(D, p) {
   if (p === "Jupiter") return ["is Jupiter"];
   const js = sgn(D, "Jupiter"), ps = sgn(D, p), d = countR(js, ps), out = [];
   if (js === ps) out.push("same sign");
-  if (aspectsSigns(D, "Jupiter").includes(ps)) out.push(`Jupiter's ${ordn(d)} aspect`);
+  if (aspectsSigns(D, "Jupiter").includes(ps)) out.push(`Jupiter’s ${ordn(d)} aspect`);
   if ((d === 5 || d === 9) && !out.length) out.push("trine");
   return out;
 }
-// a graha's link to a sign: placed in it, aspects it, trine to it, or connected with its lord
+// a graha’s link to a sign: placed in it, aspects it, trine to it, or connected with its lord
 function signLink(D, p, s) {
   const ps = sgn(D, p), d = countR(ps, s), out = [];
   if (ps === s) out.push(`in ${SIGNS[s]}`);
@@ -540,8 +540,8 @@ export function govtJob(D) {
       timing: yoga ? lordPeriods(D, L4) : [] };
   });
 }
-// Marriage timing (the user's technique)
-//  Male:   Jupiter transits natal Venus's sign or the 5th/9th/7th from Venus (the year); inside it, Venus transits the 5th/9th/7th
+// Marriage timing (the user’s technique)
+//  Male:   Jupiter transits natal Venus’s sign or the 5th/9th/7th from Venus (the year); inside it, Venus transits the 5th/9th/7th
 //          from natal Jupiter (the month).
 //  Female: Jupiter transits the 5th/9th/7th from natal Mars (the year); inside it, Mars transits the 5th/9th/7th from natal Jupiter.
 //  A window is stronger when an antardasha of the 7th lord or of a graha in the 7th (from the Lagna) runs inside it.
@@ -603,8 +603,8 @@ export const LIFE_EVENTS = {
   vehicle: { label: "Bought a vehicle", houses: [4, 11], karaka: ["Venus"], varga: "D4", cusp: 4, good: true },
   education: { label: "Degree or exam success", houses: [4, 5, 9, 11], karaka: ["Mercury", "Jupiter"], varga: "D24", cusp: 4, good: true },
   abroad: { label: "Moved abroad or long travel", houses: [3, 9, 12], karaka: ["Rahu"], varga: "D4", cusp: 12, good: true },
-  father: { label: "Father's death", houses: [3, 4, 8, 10], karaka: ["Sun"], varga: "D12", cusp: 9, good: false },
-  mother: { label: "Mother's death", houses: [5, 8, 10, 11], karaka: ["Moon"], varga: "D12", cusp: 4, good: false },
+  father: { label: "Father’s death", houses: [3, 4, 8, 10], karaka: ["Sun"], varga: "D12", cusp: 9, good: false },
+  mother: { label: "Mother’s death", houses: [5, 8, 10, 11], karaka: ["Moon"], varga: "D12", cusp: 4, good: false },
   accident: { label: "Accident or surgery", houses: [6, 8, 12], karaka: ["Mars", "Saturn", "Rahu"], varga: "D30", cusp: 8, good: false },
   illness: { label: "Serious illness", houses: [6, 8, 12], karaka: ["Saturn", "Rahu"], varga: "D30", cusp: 6, good: false },
   loss: { label: "Job loss or financial loss", houses: [8, 12, 5], karaka: ["Saturn"], varga: "D10", cusp: 12, good: false },
@@ -663,7 +663,7 @@ export function jupiterDiary(D, toAge = 90, sex = "M") {
     const over = at(s.sign), asp = [5, 7, 9].flatMap(k => at(mod(s.sign + k - 1, 12)).map(p => ({ p, k })));
     const md = lordsAt(D, E.jdToMs(s.jd0));
     return { jd0: s.jd0, jd1: s.jd1, start: E.jdToMs(s.jd0), end: E.jdToMs(s.jd1), sign: s.sign, house: countR(lag, s.sign), fromMoon: countR(mo, s.sign),
-      over, asp, marriage: sex === "F" ? (TRI7[countR(sgn(D, "Mars"), s.sign)] ? `${TRI7[countR(sgn(D, "Mars"), s.sign)]} from natal Mars` : null) : VENUS_REL[countR(v, s.sign)] || null, dasha: md.filter(Boolean).slice(0, 2).join(" – "), age0: (s.jd0 - b) / YD, age1: (s.jd1 - b) / YD };
+      over, asp, marriage: sex === "F" ? (TRI7[countR(sgn(D, "Mars"), s.sign)] ? `${TRI7[countR(sgn(D, "Mars"), s.sign)]} from natal Mars` : null) : VENUS_REL[countR(v, s.sign)] || null, dasha: md.filter(Boolean).slice(0, 2).join(" › "), age0: (s.jd0 - b) / YD, age1: (s.jd1 - b) / YD };
   });
 }
 
@@ -690,14 +690,14 @@ export function bbTransits(D, years = 30) {
   return { B, passes: out.sort((a, b) => a.jd - b.jd) };
 }
 
-// ---------------------------------------------------------------- Vargottama with the Ashtakavarga check (the user's rule)
+// ---------------------------------------------------------------- Vargottama with the Ashtakavarga check (the user’s rule)
 // A vargottama graha gives its results only when its sign has 25 or more Sarvashtakavarga bindus.
 export function vargottamaCheck(D) {
   const sav = ashtakavarga(D).sav;
   return D.planets.filter(r => r.vargottama).map(r => ({ p: r.name, sign: r.sign, house: r.house, sav: sav[r.sign], ok: sav[r.sign] >= 25 }));
 }
 
-// ---------------------------------------------------------------- Raj Yoga, First and Second Grade (the user's rules, D1 from the Lagna)
+// ---------------------------------------------------------------- Raj Yoga, First and Second Grade (the user’s rules, D1 from the Lagna)
 export function rajYoga(D) {
   const lag = D.asc.sign, s9 = mod(lag + 8, 12), s10 = mod(lag + 9, 12), L9 = SL[s9], L10 = SL[s10];
   const R = p => row(D, p), H = p => R(p).house, ex = p => R(p).dignity === "Exalted", asp = (p, s) => aspectsSigns(D, p).includes(s);
@@ -720,8 +720,8 @@ export function rajYoga(D) {
   const c9 = [L9, L10].filter(ex);
   const c = { ok: !!c9.length, why: c9.length ? `${[...new Set(c9)].join(" and ")} exalted` : "neither lord exalted" };
   const js = connections(D, "Jupiter", "Saturn"), first4 = f1.ok || f2.ok || f3.ok || f4.ok;
-  const d = { ok: !!js.length && (first4 || gate.ok), why: js.length ? `Jupiter and Saturn: ${js.join(", ")}${!(first4 || gate.ok) ? " — but it counts only with one of rules 1–4 or Saturn's aspect on the 9th/10th" : ""}` : "Jupiter and Saturn are not associated" };
-  // 5: (a), (b), (c) need Saturn's aspect on the 9th or 10th; (d) needs that or one of rules 1–4; all need the 6/8/12 check
+  const d = { ok: !!js.length && (first4 || gate.ok), why: js.length ? `Jupiter and Saturn: ${js.join(", ")}${!(first4 || gate.ok) ? " — but it counts only with one of rules 1–4 or Saturn’s aspect on the 9th/10th" : ""}` : "Jupiter and Saturn are not associated" };
+  // 5: (a), (b), (c) need Saturn’s aspect on the 9th or 10th; (d) needs that or one of rules 1–4; all need the 6/8/12 check
   const f5 = { ok: clean.ok && ((gate.ok && (a.ok || b.ok || c.ok)) || d.ok), gate, clean, parts: { a, b, c, d } };
   const first = [f1, f2, f3, f4];
   // Second grade
@@ -739,12 +739,12 @@ export function rajYoga(D) {
 }
 
 // ---------------------------------------------------------------- Kalachakra dasha (BPHS; full-cycle fraction method)
-// Researched Dec 2026 against BPHS (Santhanam, G.C. Sharma), PVR Narasimha Rao's tutorial and JHora, Sanjay Rath (SJC 2005),
+// Researched Dec 2026 against BPHS (Santhanam, G.C. Sharma), PVR Narasimha Rao’s tutorial and JHora, Sanjay Rath (SJC 2005),
 // Sumeet Chugh, Maitreya (Saravali) and PyJHora. The most widely followed reading:
-//  · the Moon's nakshatra pada picks one of 16 nine-sign cycles (4 groups × 4 padas); Revati is in the Ashwini group (BPHS 46.58)
-//  · balance: the fraction of the pada the Moon has crossed × the cycle's paramayus has already elapsed at birth
-//  · antardashas: the same cycle's nine signs, starting from the dasha sign, each = dasha years × sign years ÷ paramayus
-//  · after the ninth sign the next pada's cycle follows (pada 4 passes to pada 1 of the other group in the same chakra)
+//  · the Moon’s nakshatra pada picks one of 16 nine-sign cycles (4 groups × 4 padas); Revati is in the Ashwini group (BPHS 46.58)
+//  · balance: the fraction of the pada the Moon has crossed × the cycle’s paramayus has already elapsed at birth
+//  · antardashas: the same cycle’s nine signs, starting from the dasha sign, each = dasha years × sign years ÷ paramayus
+//  · after the ninth sign the next pada’s cycle follows (pada 4 passes to pada 1 of the other group in the same chakra)
 //  · gatis (BPHS): Manduka Vi→Cn, Le→Ge; Markati Le→Cn (a turn back at Cancer/Leo); Simhavalokana Pi→Sc, Sg→Ar (and mirrors)
 export const KC_YEARS = [7, 16, 9, 21, 5, 9, 16, 7, 10, 4, 4, 10];
 const KC_GROUP = (() => { const g = Array(27); [0, 2, 6, 8, 12, 14, 18, 20, 24, 26].forEach(n => g[n] = 0); [1, 7, 13, 19, 25].forEach(n => g[n] = 1);
@@ -767,7 +767,7 @@ function kcGati(a, b, prevDir) {
 }
 const kcDir = (a, b) => { const d = mod(b - a, 12); return d === 0 ? 0 : d <= 6 ? 1 : -1; };
 // method "full": the pada fraction is applied to the whole cycle (BPHS as translated by Santhanam; JHora; Sanjay Rath; Sumeet Chugh)
-// method "first": the pada fraction is applied to the cycle's first dasha only (B.V. Raman; Phaladeepika 22.10)
+// method "first": the pada fraction is applied to the cycle’s first dasha only (B.V. Raman; Phaladeepika 22.10)
 export function kalachakra(D, method = "full", toAge = 120) {
   const mo = row(D, "Moon").lon, P = 360 / 108, pi = Math.floor(mo / P), nak = Math.floor(pi / 4), pada = pi % 4, frac = (mo - pi * P) / P;
   const g0 = KC_GROUP[nak], cyc0 = KC_CYCLES[g0][pada], param0 = kcParam(g0, pada), savya = g0 < 2;
@@ -777,7 +777,7 @@ export function kalachakra(D, method = "full", toAge = 120) {
   if (method !== "first") while (k < 8 && acc + KC_YEARS[cyc0[k]] <= elapsed) acc += KC_YEARS[cyc0[k++]];
   const inFirst = method === "first" ? frac * KC_YEARS[cyc0[0]] : elapsed - acc;
   const stampY = y => { const t = dms_(D, y); return { t, s: stamp(t, zone) }; };
-  // sub-periods: the cycle's nine signs from position i, each = span × years ÷ paramayus
+  // sub-periods: the cycle’s nine signs from position i, each = span × years ÷ paramayus
   const subs = (g, p, i, y0, span, depth) => { const c = KC_CYCLES[g][p], par = kcParam(g, p), out = []; let y = y0, prevDir = 0, prev = null;
     for (let j = 0; j < 9; j++) { const ix = (i + j) % 9, s = c[ix], dur = span * KC_YEARS[s] / par, a = stampY(y), b = stampY(y + dur);
       const gati = prev == null ? null : kcGati(prev, s, prevDir);
@@ -803,7 +803,7 @@ export function kalachakra(D, method = "full", toAge = 120) {
 
 // ---------------------------------------------------------------- Pranapada (BPHS 3.71–74, Santhanam)
 // From sunrise, every 15 vighatis (6 minutes) carries Pranapada one sign: 2° a vighati, 5° a minute.
-// Base: the Sun's longitude, + 240° if the Sun is in a fixed sign, + 120° if in a dual sign.
+// Base: the Sun’s longitude, + 240° if the Sun is in a fixed sign, + 120° if in a dual sign.
 // Sunrise as JHora takes it: centre of the disc, no refraction.
 // Rectification (SJC / P.V.R. Narasimha Rao): for a human birth Pranapada sits in the 1st, 5th, 7th or 9th from the Moon in the Navamsa.
 // Also shown: the same from the Navamsa Lagna, and trine or 7th from the Lagna in the Rasi (Jyotisha Ratnakara).
@@ -838,7 +838,7 @@ export function pranapada(D) {
 }
 
 // ---------------------------------------------------------------- Vimshottari below pratyantar: sookshma (and prana), on demand
-// Each level splits its parent in the Vimshottari order from the parent's lord, in proportion to the lords' years (÷ 120).
+// Each level splits its parent in the Vimshottari order from the parent’s lord, in proportion to the lords' years (÷ 120).
 export function vimChildren(D, item) {
   const order = VO.slice(VO.indexOf(item.lord)).concat(VO.slice(0, VO.indexOf(item.lord))), now = Date.now(), zone = zoneOfMeta(D.meta);
   const mk = (l, a, b, y0, y) => ({ lord: l, start: stamp(a, zone), end: stamp(b, zone), t0: a, t1: b, y0, y, current: a <= now && now < b });
@@ -848,9 +848,9 @@ export function vimChildren(D, item) {
   return order.map(l => { const d = (t1 - t0) * VY[l] / 120, it = mk(l, t, t + d); t += d; return it; });
 }
 
-// ---------------------------------------------------------------- BTR through the marriage date (the user's technique, D1)
+// ---------------------------------------------------------------- BTR through the marriage date (the user’s technique, D1)
 // On the marriage date: antardasha, pratyantar and sookshma must each be of Venus (karaka) or the 1st, 7th or 12th lord;
-// Rahu or Ketu sitting in the 1st, 7th or 12th also qualify (they give their dispositor's results); a planet merely sitting
+// Rahu or Ketu sitting in the 1st, 7th or 12th also qualify (they give their dispositor’s results); a planet merely sitting
 // there does not. Pratyantar and sookshma may not be the same planet (antardasha and pratyantar may). Mahadasha is not used.
 export function marriageQualifiers(D) {
   const lag = D.asc.sign, L = h => SL[mod(lag + h - 1, 12)], why = {};
@@ -870,7 +870,7 @@ export function marriageBTR(D, ms) {
 // Second-by-second search (used by Run): Moon and nodes interpolated from minute samples, Lagna from the houses call each second,
 // Pranapada analytic (5° a minute); cross-checked against full recomputes.
 // On each marriage date: antardasha, pratyantar and sookshma lords must each be Venus, the 1st, 7th or 12th lord (D1),
-// or Rahu/Ketu sitting in the 1st, 7th or 12th (they give their dispositor's results); pratyantar ≠ sookshma.
+// or Rahu/Ketu sitting in the 1st, 7th or 12th (they give their dispositor’s results); pratyantar ≠ sookshma.
 // Hard rule at that time: Pranapada in the 1st, 5th or 9th house of the Navamsa (from the Navamsa Lagna).
 function vimAt(moon, Y) {
   const NK = 360 / 27, n = Math.floor(mod(moon, 360) / NK), i = n % 9, frac = (mod(moon, 360) - n * NK) / NK;
